@@ -726,7 +726,7 @@
   const NOUNS = ['Pulsar', 'Voyager', 'Comet', 'Falcon', 'Orion', 'Nomad', 'Spark', 'Phoenix', 'Star', 'Specter', 'Drifter', 'Echo'];
 
   const DISTINGUISHED_USER_ICONS = ['🌟', '🚀', '🌙', '☀️', '🪐', '🔥', '⚡', '🧭', '🦋', '🦊', '🐬', '💎'];
-  const CLIENT_APP_VERSION = '1.8.0';
+  const CLIENT_APP_VERSION = '1.9.0';
 
   function formatUpdateLabel(version) {
     const clean = String(version || '').trim().replace(/^v/i, '');
@@ -735,10 +735,22 @@
 
   const DEFAULT_RELEASE_HISTORY = [
     {
+      version: '1.9.0',
+      label: formatUpdateLabel('1.9.0'),
+      updateNumber: 9,
+      commit: 'latest',
+      title: 'Solar Crown Returns: Switchable Streak Forms',
+      highlights: [
+        'The original orbiting solar crown around profile circles returns by default, sculpted cleanly for both Light and Dark skies',
+        'Shift between the classic solar crown and sculpted embers beside your name anytime through Settings → Streak Style',
+        'Whichever flame path you walk, reaching the pinnacle ignites the very name you wear in your chosen hue'
+      ]
+    },
+    {
       version: '1.8.0',
       label: formatUpdateLabel('1.8.0'),
       updateNumber: 8,
-      commit: 'latest',
+      commit: 'da9fbaa',
       title: 'Embers Beside the Name: Rekindled Hierarchy of Flames',
       highlights: [
         'A hidden Streak returns—this time kindling sculpted embers right beside your user name across the room while keeping profile circles pristine',
@@ -958,6 +970,7 @@
     })(),
     widgetColorsByTheme: null,
     streakMinutes: 0,
+    streakStyle: safeStorageGet('worldchat_streak_style') === 'side-flame' ? 'side-flame' : 'orbit-rays',
     messageMood: 'default',
     stagedFile: null,
     stagedFileUrl: null,
@@ -1042,16 +1055,20 @@
 
   // --- DOM Elements ---
   const onlineCountEl = document.getElementById('online-count');
+  const headerAvatarStreakEl = document.getElementById('header-avatar-streak');
   const userAvatarEl = document.getElementById('user-avatar');
   const userDisplayNameEl = document.getElementById('user-display-name');
   const headerStreakFlameEl = document.getElementById('header-streak-flame');
   const profileDropdownWrapper = document.getElementById('profile-dropdown-wrapper');
   const profileDropdownMenu = document.getElementById('profile-dropdown-menu');
+  const dropdownAvatarStreakEl = document.getElementById('dropdown-avatar-streak');
   const dropdownUserAvatar = document.getElementById('dropdown-user-avatar');
   const dropdownUserName = document.getElementById('dropdown-user-name');
   const dropdownStreakFlameEl = document.getElementById('dropdown-streak-flame');
   const dropdownStreakPill = document.getElementById('dropdown-streak-pill');
   const dropdownStreakCount = document.getElementById('dropdown-streak-count');
+  const toggleStreakStyleBtn = document.getElementById('toggle-streak-style-btn');
+  const streakStyleBadge = document.getElementById('streak-style-badge');
   const editProfileBtn = document.getElementById('edit-profile-btn');
   const openWidgetsBtn = document.getElementById('open-widgets-btn');
   const toggleSoundBtn = document.getElementById('toggle-sound-btn');
@@ -1349,7 +1366,11 @@
     const safeColor = isValidHexColor(color) ? color : '#38bdf8';
     const icon = resolveUserIcon(userIcon, username);
     const validUrl = sanitizeAvatarUrl(avatarUrl, true);
+    const preservedOrbitRing = el.querySelector('.orbit-flame-ring');
     el.innerHTML = '';
+    if (preservedOrbitRing) {
+      el.appendChild(preservedOrbitRing);
+    }
     if (validUrl) {
       el.style.background = 'var(--bg-card)';
       const img = document.createElement('img');
@@ -1378,13 +1399,18 @@
     }
   }
 
-  function buildBubbleAvatarHtml(avatarUrl, username, color, userIcon) {
+  function buildBubbleAvatarHtml(avatarUrl, username, color, userIcon, streakMinutes = 0, userId = '') {
     const safeName = (username || 'Guest').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
     const safeColor = isValidHexColor(color) ? color : '#38bdf8';
     const icon = resolveUserIcon(userIcon, username);
+    const tier = resolveStreakTier(streakMinutes);
+    const orbitCls = tier >= 1 ? ` streak-orbit-${tier}` : '';
+    const orbitHtml = tier >= 1 ? `<div class="orbit-flame-ring" aria-hidden="true">${buildOrbitFlameSvg()}</div>` : '';
+    const userAttr = userId ? ` data-avatar-user-id="${escapeHtml(userId)}"` : '';
     if (avatarUrl) {
       return `
-        <div class="msg-bubble-avatar" title="${safeName} ${icon}" style="background: var(--bg-card);">
+        <div class="msg-bubble-avatar${orbitCls}"${userAttr} title="${safeName} ${icon}" style="background: var(--bg-card);">
+          ${orbitHtml}
           <img src="${avatarUrl}" class="msg-bubble-avatar-img" alt="${safeName}" loading="lazy">
           <span class="msg-distinguished-badge" title="Distinguished icon">${icon}</span>
         </div>
@@ -1393,7 +1419,8 @@
     const topStop = adjustHexColor(safeColor, 18);
     const bottomStop = adjustHexColor(safeColor, -22);
     return `
-      <div class="msg-bubble-avatar" title="${safeName} ${icon}" style="background: linear-gradient(145deg, ${topStop}, ${bottomStop});">
+      <div class="msg-bubble-avatar${orbitCls}"${userAttr} title="${safeName} ${icon}" style="background: linear-gradient(145deg, ${topStop}, ${bottomStop});">
+        ${orbitHtml}
         <span class="msg-bubble-avatar-glyph" aria-hidden="true">${icon}</span>
       </div>
     `;
@@ -1401,8 +1428,60 @@
 
   const STREAK_TIER_THRESHOLDS = [1, 3, 5, 7, 9, 11, 13, 15];
   const STREAK_TIER_CLASSES = STREAK_TIER_THRESHOLDS.map((t) => `streak-flame-${t}`);
+  const STREAK_ORBIT_CLASSES = STREAK_TIER_THRESHOLDS.map((t) => `streak-orbit-${t}`);
   const userStreakMap = new Map();
   let streakFlameUidCounter = 0;
+
+  function getStreakStyleKey(rawStyle) {
+    return rawStyle === 'side-flame' ? 'side-flame' : 'orbit-rays';
+  }
+
+  function buildOrbitFlameSvg() {
+    return (
+      `<svg class="orbit-flame-svg" viewBox="0 0 100 100" aria-hidden="true">` +
+        `<circle class="streak-orbit-aura-circle" cx="50" cy="50" r="39"></circle>` +
+        `<g class="streak-orbit-outer">` +
+          `<path class="streak-orbit-tongue" d="M50,2 C54,11 58,16 55,21 C52,18 48,18 45,21 C42,16 46,11 50,2 Z"/>` +
+          `<path class="streak-orbit-tongue" d="M50,2 C54,11 58,16 55,21 C52,18 48,18 45,21 C42,16 46,11 50,2 Z" transform="rotate(45 50 50)"/>` +
+          `<path class="streak-orbit-tongue" d="M50,2 C54,11 58,16 55,21 C52,18 48,18 45,21 C42,16 46,11 50,2 Z" transform="rotate(90 50 50)"/>` +
+          `<path class="streak-orbit-tongue" d="M50,2 C54,11 58,16 55,21 C52,18 48,18 45,21 C42,16 46,11 50,2 Z" transform="rotate(135 50 50)"/>` +
+          `<path class="streak-orbit-tongue" d="M50,2 C54,11 58,16 55,21 C52,18 48,18 45,21 C42,16 46,11 50,2 Z" transform="rotate(180 50 50)"/>` +
+          `<path class="streak-orbit-tongue" d="M50,2 C54,11 58,16 55,21 C52,18 48,18 45,21 C42,16 46,11 50,2 Z" transform="rotate(225 50 50)"/>` +
+          `<path class="streak-orbit-tongue" d="M50,2 C54,11 58,16 55,21 C52,18 48,18 45,21 C42,16 46,11 50,2 Z" transform="rotate(270 50 50)"/>` +
+          `<path class="streak-orbit-tongue" d="M50,2 C54,11 58,16 55,21 C52,18 48,18 45,21 C42,16 46,11 50,2 Z" transform="rotate(315 50 50)"/>` +
+        `</g>` +
+        `<g class="streak-orbit-inner">` +
+          `<path class="streak-orbit-core" d="M50,7 C53,13 55,17 53,21 L47,21 C45,17 47,13 50,7 Z" transform="rotate(22.5 50 50)"/>` +
+          `<path class="streak-orbit-core" d="M50,7 C53,13 55,17 53,21 L47,21 C45,17 47,13 50,7 Z" transform="rotate(67.5 50 50)"/>` +
+          `<path class="streak-orbit-core" d="M50,7 C53,13 55,17 53,21 L47,21 C45,17 47,13 50,7 Z" transform="rotate(112.5 50 50)"/>` +
+          `<path class="streak-orbit-core" d="M50,7 C53,13 55,17 53,21 L47,21 C45,17 47,13 50,7 Z" transform="rotate(157.5 50 50)"/>` +
+          `<path class="streak-orbit-core" d="M50,7 C53,13 55,17 53,21 L47,21 C45,17 47,13 50,7 Z" transform="rotate(202.5 50 50)"/>` +
+          `<path class="streak-orbit-core" d="M50,7 C53,13 55,17 53,21 L47,21 C45,17 47,13 50,7 Z" transform="rotate(247.5 50 50)"/>` +
+          `<path class="streak-orbit-core" d="M50,7 C53,13 55,17 53,21 L47,21 C45,17 47,13 50,7 Z" transform="rotate(292.5 50 50)"/>` +
+          `<path class="streak-orbit-core" d="M50,7 C53,13 55,17 53,21 L47,21 C45,17 47,13 50,7 Z" transform="rotate(337.5 50 50)"/>` +
+        `</g>` +
+      `</svg>`
+    );
+  }
+
+  function applyOrbitFlameToHostEl(hostEl, streakMinutes) {
+    if (!hostEl) return;
+    const tier = resolveStreakTier(streakMinutes);
+    STREAK_ORBIT_CLASSES.forEach((cls) => hostEl.classList.remove(cls));
+    const existingRing = hostEl.querySelector('.orbit-flame-ring');
+    if (tier >= 1) {
+      hostEl.classList.add(`streak-orbit-${tier}`);
+      if (!existingRing) {
+        const ring = document.createElement('div');
+        ring.className = 'orbit-flame-ring';
+        ring.setAttribute('aria-hidden', 'true');
+        ring.innerHTML = buildOrbitFlameSvg();
+        hostEl.prepend(ring);
+      }
+    } else if (existingRing) {
+      existingRing.remove();
+    }
+  }
 
   function resolveStreakTier(minutes) {
     const mins = Math.max(0, Math.floor(Number(minutes) || 0));
@@ -1589,6 +1668,12 @@
         applyStreakFlameToBadgeEl(badgeEl, nextMins);
       }
     });
+
+    const avatarNodes = messagesList.querySelectorAll('.msg-bubble-avatar[data-avatar-user-id]');
+    avatarNodes.forEach((avatarEl) => {
+      if (avatarEl.getAttribute('data-avatar-user-id') !== userId) return;
+      applyOrbitFlameToHostEl(avatarEl, nextMins);
+    });
   }
 
   function refreshAllIgnitedNamesForTheme() {
@@ -1611,6 +1696,13 @@
         applyStreakFlameToBadgeEl(badgeEl, effectiveMins);
       }
     });
+
+    const avatarNodes = messagesList.querySelectorAll('.msg-bubble-avatar[data-avatar-user-id]');
+    avatarNodes.forEach((avatarEl) => {
+      const uid = avatarEl.getAttribute('data-avatar-user-id') || '';
+      const effectiveMins = getEffectiveUserStreak(uid, 0);
+      applyOrbitFlameToHostEl(avatarEl, effectiveMins);
+    });
   }
 
   function updateHeaderProfile() {
@@ -1618,6 +1710,8 @@
     userDisplayNameEl.innerText = state.username;
 
     const currentStreakMins = Math.max(0, Math.floor(Number(state.streakMinutes) || 0));
+    applyOrbitFlameToHostEl(headerAvatarStreakEl, currentStreakMins);
+
     const headerFlameTheme = applyUserAccentFlameStyles(userDisplayNameEl, state.color, state.theme);
     if (headerFlameTheme && currentStreakMins >= 15) {
       userDisplayNameEl.style.color = headerFlameTheme.baseColor;
@@ -1628,6 +1722,8 @@
     applyStreakFlameToBadgeEl(headerStreakFlameEl, currentStreakMins);
 
     renderAvatarElement(dropdownUserAvatar, state.avatarUrl, state.username, state.color, state.userIcon);
+    applyOrbitFlameToHostEl(dropdownAvatarStreakEl, currentStreakMins);
+
     if (dropdownUserName) {
       dropdownUserName.innerText = state.username;
       const dropFlameTheme = applyUserAccentFlameStyles(dropdownUserName, state.color, state.theme);
@@ -1646,6 +1742,16 @@
     if (dropdownStreakPill) {
       dropdownStreakPill.classList.toggle('lit', currentStreakMins >= 1);
     }
+  }
+
+  function applyStreakStyle(style) {
+    const activeStyle = getStreakStyleKey(style);
+    state.streakStyle = activeStyle;
+    safeStorageSet('worldchat_streak_style', activeStyle);
+    document.documentElement.setAttribute('data-streak-style', activeStyle);
+    updateTogglesUI();
+    updateHeaderProfile();
+    refreshAllIgnitedNamesForTheme();
   }
 
   function updateTogglesUI() {
@@ -1698,6 +1804,25 @@
         if (idleNotifBadge) {
           idleNotifBadge.innerText = 'Off';
           idleNotifBadge.className = 'dropdown-item-badge off';
+        }
+      }
+    }
+
+    // Streak Display Style Toggle & Document Sync
+    const activeStreakStyle = getStreakStyleKey(state.streakStyle);
+    document.documentElement.setAttribute('data-streak-style', activeStreakStyle);
+    if (toggleStreakStyleBtn) {
+      if (activeStreakStyle === 'orbit-rays') {
+        toggleStreakStyleBtn.classList.add('active');
+        if (streakStyleBadge) {
+          streakStyleBadge.innerText = 'Orbit Rays';
+          streakStyleBadge.className = 'dropdown-item-badge on';
+        }
+      } else {
+        toggleStreakStyleBtn.classList.remove('active');
+        if (streakStyleBadge) {
+          streakStyleBadge.innerText = 'Beside Name';
+          streakStyleBadge.className = 'dropdown-item-badge';
         }
       }
     }
@@ -2538,9 +2663,10 @@
         if (spacer) {
           const safeAvatarUrl = sanitizeAvatarUrl(msg.avatarUrl);
           const safeColor = /^#([0-9a-fA-F]{3}|[0-9a-fA-F]{6})$/.test(msg.color) ? msg.color : '#38bdf8';
+          const promotedAvatarStreak = getEffectiveUserStreak(senderId, msg.streakMinutes);
           const slot = document.createElement('div');
           slot.className = 'msg-bubble-avatar-slot';
-          slot.innerHTML = buildBubbleAvatarHtml(safeAvatarUrl, msg.username, safeColor, resolveUserIcon(msg.userIcon, senderId));
+          slot.innerHTML = buildBubbleAvatarHtml(safeAvatarUrl, msg.username, safeColor, resolveUserIcon(msg.userIcon, senderId), promotedAvatarStreak, senderId);
           const promotedAvatarEl = slot.querySelector('.msg-bubble-avatar');
           const promotedImg = promotedAvatarEl && promotedAvatarEl.querySelector('.msg-bubble-avatar-img');
           if (promotedAvatarEl && promotedImg) {
@@ -2966,7 +3092,7 @@
       ? `<div class="msg-author-external" data-author-user-id="${escapeHtml(senderId)}" data-author-color="${escapeHtml(safeAuthorColor)}" style="color: ${safeAuthorFlameTheme.baseColor}"><span class="msg-author-name-text${authorIgnitedClass}" style="${authorStyleAttr}">${safeAuthorName}</span>${buildInlineStreakBadgeHtml(authorStreakMinutes)}</div>`
       : '';
     const avatarSlotHtml = !isConsecutive
-      ? `<div class="msg-bubble-avatar-slot">${buildBubbleAvatarHtml(safeAvatarUrl, msg.username, safeAuthorColor, safeUserIcon)}</div>`
+      ? `<div class="msg-bubble-avatar-slot">${buildBubbleAvatarHtml(safeAvatarUrl, msg.username, safeAuthorColor, safeUserIcon, authorStreakMinutes, senderId)}</div>`
       : `<div class="msg-bubble-avatar-spacer" aria-hidden="true"></div>`;
 
     // Render reply quote block if this message is replying to another message
@@ -3853,6 +3979,20 @@
           ? 'Switched to Neomorphism Light (Serene Alabaster)'
           : 'Switched to Neomorphism Dark (Midnight Harbor)'
       );
+    });
+  }
+
+  if (toggleStreakStyleBtn) {
+    toggleStreakStyleBtn.addEventListener('click', () => {
+      const nextStyle = getStreakStyleKey(state.streakStyle) === 'orbit-rays' ? 'side-flame' : 'orbit-rays';
+      applyStreakStyle(nextStyle);
+      if (nextStyle === 'orbit-rays') {
+        SoundFX.toggleOn();
+        showToast('Streak Style: Orbit Rays (Classic)');
+      } else {
+        SoundFX.toggleOff();
+        showToast('Streak Style: Beside Name');
+      }
     });
   }
 

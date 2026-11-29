@@ -4991,3 +4991,313 @@ body {
     height: 16px;
   }
 }
+
+/*
+ * Classic Orbital Sun-Rays Streak Crown (`Update 1.7.0` Restored Default + Light/Dark Tuning)
+ * Wraps header & dropdown circular avatars in `.streak-avatar-host` and mounts behind
+ * `.msg-bubble-avatar` inside `.msg-bubble-avatar-slot`, scaling across all 8 tiers
+ * with dedicated Serene Alabaster Light contrast stops so bright tiers stay crisp.
+ */
+html[data-streak-style="orbit-rays"] .streak-name-badge {
+  display: none !important;
+}
+
+html[data-streak-style="side-flame"] .orbit-flame-ring {
+  display: none !important;
+}
+
+.streak-avatar-host {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  overflow: visible;
+}
+
+.header-streak-host {
+  --orbit-ctx: 0.80;
+  width: 28px;
+  height: 28px;
+}
+
+.dropdown-streak-host {
+  --orbit-ctx: 0.92;
+  width: 38px;
+  height: 38px;
+}
+
+.header-streak-host .user-avatar,
+.dropdown-streak-host .user-avatar {
+  position: relative;
+  z-index: 2;
+}
+
+.msg-bubble-avatar-slot {
+  position: relative;
+  z-index: 1;
+}
+
+html[data-streak-style="orbit-rays"] .msg-bubble-avatar-slot {
+  margin-left: 4px;
+}
+
+.msg-bubble-avatar {
+  --orbit-ctx: 0.96;
+}
+
+.msg-bubble-avatar .msg-bubble-avatar-img,
+.msg-bubble-avatar .msg-bubble-avatar-glyph {
+  position: relative;
+  z-index: 2;
+}
+
+.msg-bubble-avatar .msg-distinguished-badge {
+  z-index: 4;
+}
+
+.orbit-flame-ring {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 100%;
+  height: 100%;
+  transform: translate(-50%, -50%) scale(calc(var(--orbit-scale, 1.24) * var(--orbit-ctx, 1)));
+  pointer-events: none;
+  z-index: 1;
+  overflow: visible;
+  filter: drop-shadow(0 0 var(--orbit-blur, 5px) var(--orbit-glow, rgba(239, 68, 68, 0.72)));
+  transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1), filter 0.35s ease;
+}
+
+.msg-bubble-avatar > .orbit-flame-ring {
+  z-index: -1;
+}
+
+.orbit-flame-svg {
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  display: block;
+}
+
+.streak-orbit-outer {
+  transform-origin: 50% 50%;
+  animation: streakOrbitOuter 5.5s linear infinite;
+}
+
+.streak-orbit-inner {
+  transform-origin: 50% 50%;
+  animation: streakOrbitInner 3.6s ease-in-out infinite alternate;
+}
+
+.streak-orbit-aura-circle {
+  fill: none;
+  stroke: var(--orbit-rim, #ef4444);
+  stroke-width: var(--orbit-rim-width, 3);
+  opacity: 0.80;
+  animation: streakOrbitAuraPulse 1.8s ease-in-out infinite alternate;
+}
+
+.streak-orbit-tongue {
+  fill: var(--orbit-outer, #dc2626);
+  stroke: var(--orbit-stroke, rgba(255, 255, 255, 0.14));
+  stroke-width: 0.8;
+  stroke-linejoin: round;
+}
+
+.streak-orbit-core {
+  fill: var(--orbit-core, #fca5a5);
+}
+
+@keyframes streakOrbitOuter {
+  0% { transform: rotate(0deg) scale(0.98); }
+  50% { transform: rotate(180deg) scale(1.04); }
+  100% { transform: rotate(360deg) scale(0.98); }
+}
+
+@keyframes streakOrbitInner {
+  0% { transform: rotate(0deg) scale(0.96); opacity: 0.88; }
+  100% { transform: rotate(-28deg) scale(1.06); opacity: 1; }
+}
+
+@keyframes streakOrbitAuraPulse {
+  0% { opacity: 0.58; }
+  100% { opacity: 0.94; }
+}
+
+/* Orbit Tier 1 (1 min): Red Sunburst */
+.streak-orbit-1 {
+  --orbit-scale: 1.24;
+  --orbit-blur: 4px;
+  --orbit-rim-width: 2.5;
+  --orbit-outer: #dc2626;
+  --orbit-core: #fca5a5;
+  --orbit-rim: #ef4444;
+  --orbit-stroke: rgba(254, 202, 202, 0.25);
+  --orbit-glow: rgba(239, 68, 68, 0.72);
+}
+
+/* Orbit Tier 2 (3 min): Vibrant Orange Sunburst */
+.streak-orbit-3 {
+  --orbit-scale: 1.32;
+  --orbit-blur: 6px;
+  --orbit-rim-width: 3;
+  --orbit-outer: #ff6b00;
+  --orbit-core: #fed7aa;
+  --orbit-rim: #fb923c;
+  --orbit-stroke: rgba(254, 215, 170, 0.28);
+  --orbit-glow: rgba(255, 107, 0, 0.80);
+}
+
+/* Orbit Tier 3 (5 min): Yellow Sunburst */
+.streak-orbit-5 {
+  --orbit-scale: 1.40;
+  --orbit-blur: 7px;
+  --orbit-rim-width: 3.4;
+  --orbit-outer: #eab308;
+  --orbit-core: #fef08a;
+  --orbit-rim: #facc15;
+  --orbit-stroke: rgba(254, 249, 195, 0.30);
+  --orbit-glow: rgba(250, 204, 21, 0.84);
+}
+
+/* Orbit Tier 4 (7 min): Yellow-White Sunburst */
+.streak-orbit-7 {
+  --orbit-scale: 1.48;
+  --orbit-blur: 8px;
+  --orbit-rim-width: 3.8;
+  --orbit-outer: #fde047;
+  --orbit-core: #fefce8;
+  --orbit-rim: #fef9c3;
+  --orbit-stroke: rgba(255, 255, 255, 0.38);
+  --orbit-glow: rgba(254, 240, 138, 0.88);
+}
+
+/* Orbit Tier 5 (9 min): Pure White Hot Sunburst */
+.streak-orbit-9 {
+  --orbit-scale: 1.56;
+  --orbit-blur: 9px;
+  --orbit-rim-width: 4.1;
+  --orbit-outer: #e2e8f0;
+  --orbit-core: #ffffff;
+  --orbit-rim: #f8fafc;
+  --orbit-stroke: rgba(255, 255, 255, 0.55);
+  --orbit-glow: rgba(255, 255, 255, 0.92);
+}
+
+/* Orbit Tier 6 (11 min): Blue-White Plasma Sunburst */
+.streak-orbit-11 {
+  --orbit-scale: 1.64;
+  --orbit-blur: 10px;
+  --orbit-rim-width: 4.5;
+  --orbit-outer: #60a5fa;
+  --orbit-core: #f0f9ff;
+  --orbit-rim: #bae6fd;
+  --orbit-stroke: rgba(224, 242, 254, 0.45);
+  --orbit-glow: rgba(147, 197, 253, 0.94);
+}
+
+/* Orbit Tier 7 (13 min): Fiery Hot Blue Sunburst */
+.streak-orbit-13 {
+  --orbit-scale: 1.72;
+  --orbit-blur: 11px;
+  --orbit-rim-width: 4.9;
+  --orbit-outer: #2563eb;
+  --orbit-core: #7dd3fc;
+  --orbit-rim: #38bdf8;
+  --orbit-stroke: rgba(186, 230, 253, 0.42);
+  --orbit-glow: rgba(56, 189, 248, 0.96);
+}
+
+/* Orbit Tier 8 (15+ min): Maximum Blue Inferno Crown */
+.streak-orbit-15 {
+  --orbit-scale: 1.80;
+  --orbit-blur: 13px;
+  --orbit-rim-width: 5.3;
+  --orbit-outer: #1d4ed8;
+  --orbit-core: #bae6fd;
+  --orbit-rim: #38bdf8;
+  --orbit-stroke: rgba(224, 242, 254, 0.52);
+  --orbit-glow: rgba(37, 99, 235, 0.98);
+}
+
+/* Serene Alabaster Light Theme Calibration for Orbital Sun-Rays (Crisp Contrast on Light Cards) */
+:is([data-theme="neomorphism-light"], [data-theme="neomorphism"]) .orbit-flame-ring {
+  filter: drop-shadow(0 1px 1.8px rgba(15, 23, 42, 0.28)) drop-shadow(0 0 var(--orbit-blur, 5px) var(--orbit-glow, rgba(239, 68, 68, 0.45)));
+}
+
+:is([data-theme="neomorphism-light"], [data-theme="neomorphism"]) .streak-orbit-1 {
+  --orbit-outer: #dc2626;
+  --orbit-rim: #ef4444;
+  --orbit-core: #fee2e2;
+  --orbit-stroke: rgba(127, 29, 29, 0.34);
+  --orbit-glow: rgba(220, 38, 38, 0.42);
+}
+
+:is([data-theme="neomorphism-light"], [data-theme="neomorphism"]) .streak-orbit-3 {
+  --orbit-outer: #ea580c;
+  --orbit-rim: #f97316;
+  --orbit-core: #ffedd5;
+  --orbit-stroke: rgba(154, 52, 18, 0.34);
+  --orbit-glow: rgba(234, 88, 12, 0.45);
+}
+
+:is([data-theme="neomorphism-light"], [data-theme="neomorphism"]) .streak-orbit-5 {
+  --orbit-outer: #ca8a04;
+  --orbit-rim: #eab308;
+  --orbit-core: #fef9c3;
+  --orbit-stroke: rgba(133, 77, 14, 0.36);
+  --orbit-glow: rgba(202, 138, 4, 0.46);
+}
+
+:is([data-theme="neomorphism-light"], [data-theme="neomorphism"]) .streak-orbit-7 {
+  --orbit-outer: #a16207;
+  --orbit-rim: #eab308;
+  --orbit-core: #fefce8;
+  --orbit-stroke: rgba(113, 63, 18, 0.40);
+  --orbit-glow: rgba(161, 98, 7, 0.44);
+}
+
+:is([data-theme="neomorphism-light"], [data-theme="neomorphism"]) .streak-orbit-9 {
+  --orbit-outer: #94a3b8;
+  --orbit-rim: #475569;
+  --orbit-core: #ffffff;
+  --orbit-stroke: rgba(30, 41, 59, 0.46);
+  --orbit-glow: rgba(71, 85, 105, 0.45);
+}
+
+:is([data-theme="neomorphism-light"], [data-theme="neomorphism"]) .streak-orbit-11 {
+  --orbit-outer: #2563eb;
+  --orbit-rim: #3b82f6;
+  --orbit-core: #ffffff;
+  --orbit-stroke: rgba(30, 58, 138, 0.38);
+  --orbit-glow: rgba(37, 99, 235, 0.44);
+}
+
+:is([data-theme="neomorphism-light"], [data-theme="neomorphism"]) .streak-orbit-13 {
+  --orbit-outer: #1d4ed8;
+  --orbit-rim: #0284c7;
+  --orbit-core: #e0f2fe;
+  --orbit-stroke: rgba(23, 37, 84, 0.38);
+  --orbit-glow: rgba(2, 132, 199, 0.48);
+}
+
+:is([data-theme="neomorphism-light"], [data-theme="neomorphism"]) .streak-orbit-15 {
+  --orbit-outer: #1e3a8a;
+  --orbit-rim: #2563eb;
+  --orbit-core: #e0f2fe;
+  --orbit-stroke: rgba(15, 23, 42, 0.42);
+  --orbit-glow: rgba(37, 99, 235, 0.54);
+}
+
+@media (max-width: 640px) {
+  .header-streak-host {
+    --orbit-ctx: 0.72;
+    width: 24px;
+    height: 24px;
+  }
+  .msg-bubble-avatar {
+    --orbit-ctx: 0.88;
+  }
+}

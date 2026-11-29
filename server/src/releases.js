@@ -1,7 +1,7 @@
 /*
  * Centralized Release Manifest & Semantic Versioning Registry
  * Traces the full patch progression chronologically from world_chat_plan.md
- * ("Update 1.0.0") to the present ("Update 1.8.0"), keeping /api/version,
+ * ("Update 1.0.0") to the present ("Update 1.9.0"), keeping /api/version,
  * Socket.IO popups, and Settings -> App Updates history cleanly synchronized.
  */
 const pkg = require('../package.json');
@@ -13,13 +13,25 @@ function formatUpdateLabel(version) {
   return SEMVER_REGEX.test(clean) ? `Update ${clean}` : `Update 1.0.0`;
 }
 
-// Chronological newest-first changelog tracing every milestone from initial launch (1.0.0) to present (1.8.0)
+// Chronological newest-first changelog tracing every milestone from initial launch (1.0.0) to present (1.9.0)
 const RELEASE_HISTORY = [
+  {
+    version: '1.9.0',
+    label: formatUpdateLabel('1.9.0'),
+    updateNumber: 9,
+    commit: 'latest',
+    title: 'Solar Crown Returns: Switchable Streak Forms',
+    highlights: [
+      'The original orbiting solar crown around profile circles returns by default, sculpted cleanly for both Light and Dark skies',
+      'Shift between the classic solar crown and sculpted embers beside your name anytime through Settings → Streak Style',
+      'Whichever flame path you walk, reaching the pinnacle ignites the very name you wear in your chosen hue'
+    ]
+  },
   {
     version: '1.8.0',
     label: formatUpdateLabel('1.8.0'),
     updateNumber: 8,
-    commit: 'latest',
+    commit: 'da9fbaa',
     title: 'Embers Beside the Name: Rekindled Hierarchy of Flames',
     highlights: [
       'A hidden Streak returns—this time kindling sculpted embers right beside your user name across the room while keeping profile circles pristine',
