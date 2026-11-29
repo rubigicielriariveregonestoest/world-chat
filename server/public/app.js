@@ -726,7 +726,7 @@
   const NOUNS = ['Pulsar', 'Voyager', 'Comet', 'Falcon', 'Orion', 'Nomad', 'Spark', 'Phoenix', 'Star', 'Specter', 'Drifter', 'Echo'];
 
   const DISTINGUISHED_USER_ICONS = ['🌟', '🚀', '🌙', '☀️', '🪐', '🔥', '⚡', '🧭', '🦋', '🦊', '🐬', '💎'];
-  const CLIENT_APP_VERSION = '1.9.2';
+  const CLIENT_APP_VERSION = '1.9.3';
 
   function formatUpdateLabel(version) {
     const clean = String(version || '').trim().replace(/^v/i, '');
@@ -735,10 +735,21 @@
 
   const DEFAULT_RELEASE_HISTORY = [
     {
+      version: '1.9.3',
+      label: formatUpdateLabel('1.9.3'),
+      updateNumber: 12,
+      commit: 'latest',
+      title: 'Balanced Orbit Rays (-25%) & Early Flame (+5%) Proportions',
+      highlights: [
+        'Reduced all Streak Style: Orbit Rays phases by 25% so crowns frame circular avatars crisply without feeling oversized or overly wide',
+        'Increased the first, second, and third early stages of Streak Style: Flame by 5% for clearer visibility while keeping progressive growth smooth'
+      ]
+    },
+    {
       version: '1.9.2',
       label: formatUpdateLabel('1.9.2'),
       updateNumber: 11,
-      commit: 'latest',
+      commit: 'c38dfc2',
       title: 'Expanded Orbit Rays & Restored Behind-Avatar Flame Style',
       highlights: [
         'Fixed Orbit Rays streak visibility by expanding its size and span by 40% around circular profile pictures',

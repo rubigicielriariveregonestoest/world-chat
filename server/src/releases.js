@@ -1,7 +1,7 @@
 /*
  * Centralized Release Manifest & Semantic Versioning Registry
  * Traces the full patch progression chronologically from world_chat_plan.md
- * ("Update 1.0.0") to the present ("Update 1.9.2"), keeping /api/version,
+ * ("Update 1.0.0") to the present ("Update 1.9.3"), keeping /api/version,
  * Socket.IO popups, and Settings -> App Updates history cleanly synchronized.
  */
 const pkg = require('../package.json');
@@ -13,13 +13,24 @@ function formatUpdateLabel(version) {
   return SEMVER_REGEX.test(clean) ? `Update ${clean}` : `Update 1.0.0`;
 }
 
-// Chronological newest-first changelog tracing every milestone from initial launch (1.0.0) to present (1.9.2)
+// Chronological newest-first changelog tracing every milestone from initial launch (1.0.0) to present (1.9.3)
 const RELEASE_HISTORY = [
+  {
+    version: '1.9.3',
+    label: formatUpdateLabel('1.9.3'),
+    updateNumber: 12,
+    commit: 'latest',
+    title: 'Balanced Orbit Rays (-25%) & Early Flame (+5%) Proportions',
+    highlights: [
+      'Reduced all Streak Style: Orbit Rays phases by 25% so crowns frame circular avatars crisply without feeling oversized or overly wide',
+      'Increased the first, second, and third early stages of Streak Style: Flame by 5% for clearer visibility while keeping progressive growth smooth'
+    ]
+  },
   {
     version: '1.9.2',
     label: formatUpdateLabel('1.9.2'),
     updateNumber: 11,
-    commit: 'latest',
+    commit: 'c38dfc2',
     title: 'Expanded Orbit Rays & Restored Behind-Avatar Flame Style',
     highlights: [
       'Fixed Orbit Rays streak visibility by expanding its size and span by 40% around circular profile pictures',
