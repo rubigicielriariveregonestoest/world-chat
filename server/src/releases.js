@@ -1,7 +1,7 @@
 /*
  * Centralized Release Manifest & Semantic Versioning Registry
  * Traces the full patch progression chronologically from world_chat_plan.md
- * ("Update 1.0.0") to the present ("Update 1.6.0"), keeping /api/version,
+ * ("Update 1.0.0") to the present ("Update 1.7.0"), keeping /api/version,
  * Socket.IO popups, and Settings -> App Updates history cleanly synchronized.
  */
 const pkg = require('../package.json');
@@ -13,13 +13,25 @@ function formatUpdateLabel(version) {
   return SEMVER_REGEX.test(clean) ? `Update ${clean}` : `Update 1.0.0`;
 }
 
-// Chronological newest-first changelog tracing every milestone from initial launch (1.0.0) to present (1.6.0)
+// Chronological newest-first changelog tracing every milestone from initial launch (1.0.0) to present (1.7.0)
 const RELEASE_HISTORY = [
+  {
+    version: '1.7.0',
+    label: formatUpdateLabel('1.7.0'),
+    updateNumber: 7,
+    commit: 'latest',
+    title: 'Embers in the Void: A Secret Hierarchy of Flames',
+    highlights: [
+      'An unseen Streak now awakens for those who linger within World Chat—your quiet presence kindles an ember around your profile circle',
+      'A hidden hierarchy of flames awaits: begin as a subtle spark and ascend through deeper, wider, ever-fiercer forms as your vigil endures',
+      'At the apex of the hierarchy, rumor tells of a sovereign flame that breaks free of the avatar to ignite your very name above every message'
+    ]
+  },
   {
     version: '1.6.0',
     label: formatUpdateLabel('1.6.0'),
     updateNumber: 6,
-    commit: 'latest',
+    commit: '4d9ea09',
     title: 'Idle Pop Notifications, Popup History Split & Discord iFrame',
     highlights: [
       'Added PC and mobile idle pop notifications (floating jump-to-chat card, tab badge, and browser alerts) whenever someone chats while you are idle or away',
