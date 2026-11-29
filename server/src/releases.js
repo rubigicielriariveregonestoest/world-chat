@@ -1,7 +1,7 @@
 /*
  * Centralized Release Manifest & Semantic Versioning Registry
  * Traces the full patch progression chronologically from world_chat_plan.md
- * ("Update 1.0.0") to the present ("Update 1.7.3"), keeping /api/version,
+ * ("Update 1.0.0") to the present ("Update 1.7.4"), keeping /api/version,
  * Socket.IO popups, and Settings -> App Updates history cleanly synchronized.
  */
 const pkg = require('../package.json');
@@ -13,52 +13,18 @@ function formatUpdateLabel(version) {
   return SEMVER_REGEX.test(clean) ? `Update ${clean}` : `Update 1.0.0`;
 }
 
-// Chronological newest-first changelog tracing every milestone from initial launch (1.0.0) to present (1.7.3)
+// Chronological newest-first changelog tracing every milestone from initial launch (1.0.0) to present (1.7.4)
 const RELEASE_HISTORY = [
   {
-    version: '1.7.3',
-    label: formatUpdateLabel('1.7.3'),
-    updateNumber: 10,
-    commit: 'latest',
-    title: 'Sculpted Embers: Neomorphic Depth Within the Flames',
-    highlights: [
-      'Molded the awakened Streak flames into sculpted, three-dimensional neomorphic forms shaped by World Chat\'s signature light and shadow',
-      'Every hidden tier in the hierarchy of flames now glows with tactile volume smoothly tuned for both Dark and Light sanctuaries'
-    ]
-  },
-  {
-    version: '1.7.2',
-    label: formatUpdateLabel('1.7.2'),
-    updateNumber: 9,
-    commit: 'cf0f468',
-    title: 'Boundless Embers, Adaptive Identities & Strict Safe Mode',
-    highlights: [
-      'Freed the Streak flames from visual edges so the embers glow naturally across both Light and Dark themes without boundary lines',
-      'Harmonized pinnacle name flames with each user\'s chosen accent hue for clear readability in every lighting mode',
-      'Matched Light-theme Settings depth to Dark mode, tightened Safe Mode to reveal blurred photos only on Click to View, and removed the Discord iframe embed'
-    ]
-  },
-  {
-    version: '1.7.1',
-    label: formatUpdateLabel('1.7.1'),
-    updateNumber: 8,
-    commit: '1c75c9d',
-    title: 'Embers Awakened: True Flames Behind the Veil',
-    highlights: [
-      'Reshaped the awakened Streak aura into living, rising flames burning strictly behind each profile circle',
-      'Preserved the hidden hierarchy of flames—each unseen milestone still intensifies and widens the blaze cleanly behind your identity'
-    ]
-  },
-  {
-    version: '1.7.0',
-    label: formatUpdateLabel('1.7.0'),
+    version: '1.7.4',
+    label: formatUpdateLabel('1.7.4'),
     updateNumber: 7,
-    commit: 'ac4816e',
-    title: 'Embers in the Void: A Secret Hierarchy of Flames',
+    commit: 'latest',
+    title: 'Theme Depth Parity, Strict Safe Mode & Streamlined UI',
     highlights: [
-      'An unseen Streak now awakens for those who linger within World Chat—your quiet presence kindles an ember around your profile circle',
-      'A hidden hierarchy of flames awaits: begin as a subtle spark and ascend through deeper, wider, ever-fiercer forms as your vigil endures',
-      'At the apex of the hierarchy, rumor tells of a sovereign flame that breaks free of the avatar to ignite your very name above every message'
+      'Matched Light-theme Profile Settings dropdown depth and hover elevation cleanly with Dark mode',
+      'Tightened Safe Mode so blurred photos remain hidden on hover and reveal only when Click to View is clicked, styled with your Color Widget accent',
+      'Streamlined profile and chat surfaces by removing experimental Discord iframe embeds and decorative overlays'
     ]
   },
   {

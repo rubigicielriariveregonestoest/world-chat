@@ -726,7 +726,7 @@
   const NOUNS = ['Pulsar', 'Voyager', 'Comet', 'Falcon', 'Orion', 'Nomad', 'Spark', 'Phoenix', 'Star', 'Specter', 'Drifter', 'Echo'];
 
   const DISTINGUISHED_USER_ICONS = ['🌟', '🚀', '🌙', '☀️', '🪐', '🔥', '⚡', '🧭', '🦋', '🦊', '🐬', '💎'];
-  const CLIENT_APP_VERSION = '1.7.3';
+  const CLIENT_APP_VERSION = '1.7.4';
 
   function formatUpdateLabel(version) {
     const clean = String(version || '').trim().replace(/^v/i, '');
@@ -735,49 +735,15 @@
 
   const DEFAULT_RELEASE_HISTORY = [
     {
-      version: '1.7.3',
-      label: formatUpdateLabel('1.7.3'),
-      updateNumber: 10,
-      commit: 'latest',
-      title: 'Sculpted Embers: Neomorphic Depth Within the Flames',
-      highlights: [
-        'Molded the awakened Streak flames into sculpted, three-dimensional neomorphic forms shaped by World Chat\'s signature light and shadow',
-        'Every hidden tier in the hierarchy of flames now glows with tactile volume smoothly tuned for both Dark and Light sanctuaries'
-      ]
-    },
-    {
-      version: '1.7.2',
-      label: formatUpdateLabel('1.7.2'),
-      updateNumber: 9,
-      commit: 'cf0f468',
-      title: 'Boundless Embers, Adaptive Identities & Strict Safe Mode',
-      highlights: [
-        'Freed the Streak flames from visual edges so the embers glow naturally across both Light and Dark themes without boundary lines',
-        'Harmonized pinnacle name flames with each user\'s chosen accent hue for clear readability in every lighting mode',
-        'Matched Light-theme Settings depth to Dark mode, tightened Safe Mode to reveal blurred photos only on Click to View, and removed the Discord iframe embed'
-      ]
-    },
-    {
-      version: '1.7.1',
-      label: formatUpdateLabel('1.7.1'),
-      updateNumber: 8,
-      commit: '1c75c9d',
-      title: 'Embers Awakened: True Flames Behind the Veil',
-      highlights: [
-        'Reshaped the awakened Streak aura into living, rising flames burning strictly behind each profile circle',
-        'Preserved the hidden hierarchy of flames—each unseen milestone still intensifies and widens the blaze cleanly behind your identity'
-      ]
-    },
-    {
-      version: '1.7.0',
-      label: formatUpdateLabel('1.7.0'),
+      version: '1.7.4',
+      label: formatUpdateLabel('1.7.4'),
       updateNumber: 7,
-      commit: 'ac4816e',
-      title: 'Embers in the Void: A Secret Hierarchy of Flames',
+      commit: 'latest',
+      title: 'Theme Depth Parity, Strict Safe Mode & Streamlined UI',
       highlights: [
-        'An unseen Streak now awakens for those who linger within World Chat—your quiet presence kindles an ember around your profile circle',
-        'A hidden hierarchy of flames awaits: begin as a subtle spark and ascend through deeper, wider, ever-fiercer forms as your vigil endures',
-        'At the apex of the hierarchy, rumor tells of a sovereign flame that breaks free of the avatar to ignite your very name above every message'
+        'Matched Light-theme Profile Settings dropdown depth and hover elevation cleanly with Dark mode',
+        'Tightened Safe Mode so blurred photos remain hidden on hover and reveal only when Click to View is clicked, styled with your Color Widget accent',
+        'Streamlined profile and chat surfaces by removing experimental Discord iframe embeds and decorative overlays'
       ]
     },
     {
@@ -980,7 +946,6 @@
     })(),
     widgetColorsByTheme: null,
     messageMood: 'default',
-    streakMinutes: 0,
     stagedFile: null,
     stagedFileUrl: null,
     stagedAvatarFile: null,
@@ -1064,18 +1029,12 @@
 
   // --- DOM Elements ---
   const onlineCountEl = document.getElementById('online-count');
-  const headerAvatarStreakEl = document.getElementById('header-avatar-streak');
   const userAvatarEl = document.getElementById('user-avatar');
   const userDisplayNameEl = document.getElementById('user-display-name');
-  const headerNameFlameEl = document.getElementById('header-name-flame');
   const profileDropdownWrapper = document.getElementById('profile-dropdown-wrapper');
   const profileDropdownMenu = document.getElementById('profile-dropdown-menu');
-  const dropdownAvatarStreakEl = document.getElementById('dropdown-avatar-streak');
   const dropdownUserAvatar = document.getElementById('dropdown-user-avatar');
   const dropdownUserName = document.getElementById('dropdown-user-name');
-  const dropdownNameFlameEl = document.getElementById('dropdown-name-flame');
-  const dropdownStreakPill = document.getElementById('dropdown-streak-pill');
-  const dropdownStreakCount = document.getElementById('dropdown-streak-count');
   const editProfileBtn = document.getElementById('edit-profile-btn');
   const openWidgetsBtn = document.getElementById('open-widgets-btn');
   const toggleSoundBtn = document.getElementById('toggle-sound-btn');
@@ -1373,11 +1332,7 @@
     const safeColor = isValidHexColor(color) ? color : '#38bdf8';
     const icon = resolveUserIcon(userIcon, username);
     const validUrl = sanitizeAvatarUrl(avatarUrl, true);
-    const preservedFlameRing = el.querySelector('.streak-flame-ring');
     el.innerHTML = '';
-    if (preservedFlameRing) {
-      el.appendChild(preservedFlameRing);
-    }
     if (validUrl) {
       el.style.background = 'var(--bg-card)';
       const img = document.createElement('img');
@@ -1406,264 +1361,23 @@
     }
   }
 
-  /*
-   * Minute Streak Flame Hierarchy Helpers
-   * Resolves active connected minute counts into progressive circular avatar flame tiers
-   * (1m red -> 3m vibrant orange -> 5m yellow -> 7m yellow-white -> 9m white ->
-   * 11m blue-white -> 13m fiery blue) and unlocks the 15m fiery username ignition.
-   */
-  const STREAK_TIER_CLASSES = [
-    'streak-flame-1',
-    'streak-flame-3',
-    'streak-flame-5',
-    'streak-flame-7',
-    'streak-flame-9',
-    'streak-flame-11',
-    'streak-flame-13',
-    'streak-flame-15'
-  ];
-
-  let streakFlameUidCounter = 0;
-
-  function buildNameFlameSvg() {
-    const uid = ++streakFlameUidCounter;
-    return `
-      <svg viewBox="-4 -4 32 32" aria-hidden="true">
-        <defs>
-          <linearGradient id="wcNameNeo_${uid}" x1="16%" y1="10%" x2="84%" y2="90%">
-            <stop offset="0%" style="stop-color: var(--name-flame-hi, #bae6fd)" />
-            <stop offset="52%" style="stop-color: var(--name-flame-outer, #38bdf8)" />
-            <stop offset="100%" style="stop-color: var(--name-flame-lo, #0369a1)" />
-          </linearGradient>
-        </defs>
-        <path class="name-flame-halo" d="M12.6 0.6C13 4.8 10.2 7.2 8.9 9.2C7.8 10.9 8.1 12.6 8.8 13.7C7.4 13 6.7 11.4 6.9 9.8C4.4 11.8 3.2 14.7 3.8 17.6C4.5 21.1 7.9 23.8 12.1 23.8C16.8 23.8 20.6 20.1 20.6 15.3C20.6 11.8 18.7 9.1 16.5 7C14.9 5.5 13.3 3.4 12.6 0.6Z"/>
-        <path class="name-flame-neo-cast" transform="translate(1.1 1.4)" d="M12.6 2C12.9 5.3 10.6 7.4 9.5 9.2C8.6 10.7 8.8 12.1 9.4 13.1C8.3 12.5 7.7 11.1 7.9 9.7C5.8 11.4 4.8 13.9 5.3 16.4C5.9 19.6 8.8 22 12.1 22C15.9 22 19 19 19 15.1C19 12.2 17.5 9.9 15.7 8.1C14.4 6.8 13.1 4.9 12.6 2Z"/>
-        <path class="name-flame-outer" fill="url(#wcNameNeo_${uid})" d="M12.6 2C12.9 5.3 10.6 7.4 9.5 9.2C8.6 10.7 8.8 12.1 9.4 13.1C8.3 12.5 7.7 11.1 7.9 9.7C5.8 11.4 4.8 13.9 5.3 16.4C5.9 19.6 8.8 22 12.1 22C15.9 22 19 19 19 15.1C19 12.2 17.5 9.9 15.7 8.1C14.4 6.8 13.1 4.9 12.6 2Z"/>
-        <path class="name-flame-core" d="M12.2 11.2C10.4 13 9.7 14.9 10.1 16.7C10.5 18.4 11.7 19.4 13 19.4C14.7 19.4 16 18 16 16.1C16 14.3 14.3 12.8 12.2 11.2Z"/>
-      </svg>
-    `;
-  }
-
-  function buildStreakFlameSvg() {
-    const uid = ++streakFlameUidCounter;
-    return `
-      <svg class="streak-flame-svg" viewBox="-45 -45 210 225" aria-hidden="true">
-        <defs>
-          <linearGradient id="wcFlameOuter_${uid}" x1="18%" y1="8%" x2="84%" y2="92%">
-            <stop offset="0%" style="stop-color: var(--flame-outer-hi, #f87171)" />
-            <stop offset="52%" style="stop-color: var(--flame-outer, #dc2626)" />
-            <stop offset="100%" style="stop-color: var(--flame-outer-lo, #7f1d1d)" />
-          </linearGradient>
-          <linearGradient id="wcFlameMid_${uid}" x1="20%" y1="12%" x2="80%" y2="90%">
-            <stop offset="0%" style="stop-color: var(--flame-mid-hi, #fecaca)" />
-            <stop offset="100%" style="stop-color: var(--flame-mid-lo, #ef4444)" />
-          </linearGradient>
-          <linearGradient id="wcFlameCore_${uid}" x1="25%" y1="15%" x2="78%" y2="90%">
-            <stop offset="0%" style="stop-color: var(--flame-core-hi, #fff5f5)" />
-            <stop offset="100%" style="stop-color: var(--flame-core-lo, #fca5a5)" />
-          </linearGradient>
-        </defs>
-        <g class="streak-flame-sway-outer">
-          <path class="streak-flame-neo-glow" transform="translate(-2.2 -2.8)" d="M60,126 C26,126 10,104 12,78 C13,64 21,54 25,44 C27,54 29,57 34,53 C30,39 39,25 50,15 C49,25 53,28 57,23 C56,14 60,7 64,2 C76,17 85,32 82,48 C87,44 92,38 92,31 C104,47 110,67 107,87 C104,111 85,126 60,126 Z"/>
-          <path class="streak-flame-neo-cast" transform="translate(3.4 4.4)" d="M60,126 C26,126 10,104 12,78 C13,64 21,54 25,44 C27,54 29,57 34,53 C30,39 39,25 50,15 C49,25 53,28 57,23 C56,14 60,7 64,2 C76,17 85,32 82,48 C87,44 92,38 92,31 C104,47 110,67 107,87 C104,111 85,126 60,126 Z"/>
-          <path class="streak-flame-outer-body" fill="url(#wcFlameOuter_${uid})" d="M60,126 C26,126 10,104 12,78 C13,64 21,54 25,44 C27,54 29,57 34,53 C30,39 39,25 50,15 C49,25 53,28 57,23 C56,14 60,7 64,2 C76,17 85,32 82,48 C87,44 92,38 92,31 C104,47 110,67 107,87 C104,111 85,126 60,126 Z"/>
-        </g>
-        <path class="streak-flame-mid-body" fill="url(#wcFlameMid_${uid})" d="M60,121 C34,121 21,103 23,82 C24,71 30,63 34,57 C35,64 39,65 42,61 C41,47 48,34 59,22 C68,36 74,47 72,58 C77,54 81,49 82,42 C92,57 96,74 94,91 C91,109 78,121 60,121 Z"/>
-        <path class="streak-flame-core-body" fill="url(#wcFlameCore_${uid})" d="M60,117 C43,117 34,104 36,88 C37,78 44,68 53,55 C53,63 57,65 60,60 C60,52 63,46 66,42 C74,56 80,71 80,87 C80,105 71,117 60,117 Z"/>
-        <circle class="streak-flame-ember ember-1" fill="url(#wcFlameMid_${uid})" cx="29" cy="30" r="2.2"/>
-        <circle class="streak-flame-ember ember-2" fill="url(#wcFlameMid_${uid})" cx="89" cy="23" r="2.0"/>
-        <circle class="streak-flame-ember ember-3" fill="url(#wcFlameCore_${uid})" cx="46" cy="11" r="1.8"/>
-      </svg>
-    `;
-  }
-
-  function normalizeSixHex(rawHex) {
-    const trimmed = String(rawHex || '').trim();
-    if (/^#[0-9a-fA-F]{6}$/.test(trimmed)) return trimmed.toLowerCase();
-    if (/^#[0-9a-fA-F]{3}$/.test(trimmed)) {
-      return `#${trimmed[1]}${trimmed[1]}${trimmed[2]}${trimmed[2]}${trimmed[3]}${trimmed[3]}`.toLowerCase();
-    }
-    return '#38bdf8';
-  }
-
-  function buildUserNameFlameTheme(rawHex, themeOverride = state.theme) {
-    const baseHex = normalizeSixHex(rawHex);
-    const isLight = getThemeKey(themeOverride) === 'neomorphism-light';
-    const { r, g, b } = hexToRgb(baseHex);
-    const luminance = (0.299 * r + 0.587 * g + 0.114 * b) / 255;
-
-    let readableHex = baseHex;
-    if (isLight && luminance > 0.50) {
-      readableHex = adjustHexColor(baseHex, -Math.round((luminance - 0.42) * 200));
-    } else if (!isLight && luminance < 0.45) {
-      readableHex = adjustHexColor(baseHex, Math.round((0.55 - luminance) * 200));
-    }
-
-    const rr = hexToRgb(readableHex);
-    return {
-      c1: adjustHexColor(readableHex, isLight ? 24 : 62),
-      c2: readableHex,
-      c3: adjustHexColor(readableHex, isLight ? -32 : -20),
-      glow: `rgba(${rr.r}, ${rr.g}, ${rr.b}, ${isLight ? 0.30 : 0.70})`,
-      hi: adjustHexColor(readableHex, isLight ? 44 : 68),
-      outer: readableHex,
-      lo: adjustHexColor(readableHex, isLight ? -36 : -42),
-      core: adjustHexColor(readableHex, isLight ? 72 : 98),
-      halo: `rgba(${rr.r}, ${rr.g}, ${rr.b}, ${isLight ? 0.22 : 0.32})`,
-      cast: isLight ? 'rgba(130, 145, 168, 0.38)' : 'rgba(6, 10, 18, 0.45)',
-      bevel: isLight ? 'rgba(255, 255, 255, 0.78)' : 'rgba(255, 255, 255, 0.44)',
-      depth: isLight ? 'rgba(148, 163, 184, 0.35)' : 'rgba(6, 10, 18, 0.50)'
-    };
-  }
-
-  function applyUserAccentFlameStyles(nameEl, flameSlotEl, rawColor, isIgnited, themeOverride = state.theme) {
-    const palette = buildUserNameFlameTheme(rawColor, themeOverride);
-    if (nameEl) {
-      if (isIgnited) {
-        nameEl.style.setProperty('--name-flame-c1', palette.c1);
-        nameEl.style.setProperty('--name-flame-c2', palette.c2);
-        nameEl.style.setProperty('--name-flame-c3', palette.c3);
-        nameEl.style.setProperty('--name-flame-glow', palette.glow);
-        nameEl.style.setProperty('--name-flame-depth', palette.depth);
-      } else {
-        nameEl.style.removeProperty('--name-flame-c1');
-        nameEl.style.removeProperty('--name-flame-c2');
-        nameEl.style.removeProperty('--name-flame-c3');
-        nameEl.style.removeProperty('--name-flame-glow');
-        nameEl.style.removeProperty('--name-flame-depth');
-      }
-      nameEl.classList.toggle('streak-name-ignited', isIgnited);
-    }
-    if (flameSlotEl) {
-      if (isIgnited) {
-        flameSlotEl.style.setProperty('--name-flame-hi', palette.hi);
-        flameSlotEl.style.setProperty('--name-flame-outer', palette.outer);
-        flameSlotEl.style.setProperty('--name-flame-lo', palette.lo);
-        flameSlotEl.style.setProperty('--name-flame-core', palette.core);
-        flameSlotEl.style.setProperty('--name-flame-halo', palette.halo);
-        flameSlotEl.style.setProperty('--name-flame-cast', palette.cast);
-        flameSlotEl.style.setProperty('--name-flame-bevel', palette.bevel);
-        if (!flameSlotEl.innerHTML.trim()) {
-          flameSlotEl.innerHTML = buildNameFlameSvg();
-        }
-        flameSlotEl.classList.remove('hidden');
-      } else {
-        flameSlotEl.classList.add('hidden');
-      }
-    }
-  }
-
-  function resolveStreakTier(streakMinutes) {
-    const mins = Math.max(0, Math.floor(Number(streakMinutes) || 0));
-    if (mins >= 15) return { tierClass: 'streak-flame-15', tierLevel: 15, nameIgnited: true };
-    if (mins >= 13) return { tierClass: 'streak-flame-13', tierLevel: 13, nameIgnited: false };
-    if (mins >= 11) return { tierClass: 'streak-flame-11', tierLevel: 11, nameIgnited: false };
-    if (mins >= 9) return { tierClass: 'streak-flame-9', tierLevel: 9, nameIgnited: false };
-    if (mins >= 7) return { tierClass: 'streak-flame-7', tierLevel: 7, nameIgnited: false };
-    if (mins >= 5) return { tierClass: 'streak-flame-5', tierLevel: 5, nameIgnited: false };
-    if (mins >= 3) return { tierClass: 'streak-flame-3', tierLevel: 3, nameIgnited: false };
-    if (mins >= 1) return { tierClass: 'streak-flame-1', tierLevel: 1, nameIgnited: false };
-    return { tierClass: '', tierLevel: 0, nameIgnited: false };
-  }
-
-  function applyStreakFlameToAvatarHost(hostEl, streakMinutes) {
-    if (!hostEl) return;
-    STREAK_TIER_CLASSES.forEach(cls => hostEl.classList.remove(cls));
-    const existingRing = hostEl.querySelector('.streak-flame-ring');
-    const meta = resolveStreakTier(streakMinutes);
-    if (meta.tierClass) {
-      hostEl.classList.add(meta.tierClass);
-      if (!existingRing) {
-        const ring = document.createElement('div');
-        ring.className = 'streak-flame-ring';
-        ring.setAttribute('aria-hidden', 'true');
-        ring.innerHTML = buildStreakFlameSvg();
-        hostEl.prepend(ring);
-      }
-    } else if (existingRing) {
-      existingRing.remove();
-    }
-  }
-
-  function applyStreakFlameToNameEl(nameEl, flameSlotEl, streakMinutes, accentColor = state.color) {
-    const meta = resolveStreakTier(streakMinutes);
-    applyUserAccentFlameStyles(nameEl, flameSlotEl, accentColor, meta.nameIgnited, state.theme);
-  }
-
-  const userStreakMap = new Map();
-
-  function refreshUserStreakVisualsInFeed(userId, streakMinutes) {
-    if (!messagesList || !userId) return;
-    const msgEls = messagesList.querySelectorAll(`[data-sender-id="${userId}"]`);
-    const meta = resolveStreakTier(streakMinutes);
-    msgEls.forEach((msgEl) => {
-      if (msgEl._msgData) {
-        msgEl._msgData.streakMinutes = streakMinutes;
-      }
-      const avatarHost = msgEl.querySelector('.msg-bubble-streak-host') || msgEl.querySelector('.msg-bubble-avatar');
-      if (avatarHost) {
-        applyStreakFlameToAvatarHost(avatarHost, streakMinutes);
-      }
-      const authorEl = msgEl.querySelector('.msg-author-external');
-      if (authorEl) {
-        const authorColor = (msgEl._msgData && msgEl._msgData.color) || state.color;
-        const authorTextEl = authorEl.querySelector('.msg-author-name-text');
-        const authorFlameSlot = authorEl.querySelector('.msg-author-flame-slot');
-        applyUserAccentFlameStyles(authorTextEl, authorFlameSlot, authorColor, meta.nameIgnited, state.theme);
-      }
-    });
-  }
-
-  function refreshAllIgnitedNamesForTheme() {
-    if (!messagesList) return;
-    const msgEls = messagesList.querySelectorAll('.message-item');
-    msgEls.forEach((msgEl) => {
-      const msg = msgEl._msgData;
-      if (!msg) return;
-      const mins = Math.max(0, Math.floor(Number(msg.streakMinutes != null ? msg.streakMinutes : (userStreakMap.get(msg.userId) || 0)) || 0));
-      const meta = resolveStreakTier(mins);
-      if (!meta.nameIgnited) return;
-      const authorEl = msgEl.querySelector('.msg-author-external');
-      if (authorEl) {
-        applyUserAccentFlameStyles(
-          authorEl.querySelector('.msg-author-name-text'),
-          authorEl.querySelector('.msg-author-flame-slot'),
-          msg.color,
-          true,
-          state.theme
-        );
-      }
-    });
-  }
-
-  function buildBubbleAvatarHtml(avatarUrl, username, color, userIcon, streakMinutes = 0) {
+  function buildBubbleAvatarHtml(avatarUrl, username, color, userIcon) {
     const safeName = (username || 'Guest').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
     const safeColor = isValidHexColor(color) ? color : '#38bdf8';
     const icon = resolveUserIcon(userIcon, username);
-    const streakMeta = resolveStreakTier(streakMinutes);
-    const tierClass = streakMeta.tierClass ? ` ${streakMeta.tierClass}` : '';
-    const flameRingHtml = streakMeta.tierLevel >= 1
-      ? `<div class="streak-flame-ring" aria-hidden="true">${buildStreakFlameSvg()}</div>`
-      : '';
     if (avatarUrl) {
       return `
-        <div class="streak-avatar-host msg-bubble-streak-host${tierClass}">
-          ${flameRingHtml}
-          <div class="msg-bubble-avatar" title="${safeName} ${icon}" style="background: var(--bg-card);">
-            <img src="${avatarUrl}" class="msg-bubble-avatar-img" alt="${safeName}" loading="lazy">
-            <span class="msg-distinguished-badge" title="Distinguished icon">${icon}</span>
-          </div>
+        <div class="msg-bubble-avatar" title="${safeName} ${icon}" style="background: var(--bg-card);">
+          <img src="${avatarUrl}" class="msg-bubble-avatar-img" alt="${safeName}" loading="lazy">
+          <span class="msg-distinguished-badge" title="Distinguished icon">${icon}</span>
         </div>
       `;
     }
     const topStop = adjustHexColor(safeColor, 18);
     const bottomStop = adjustHexColor(safeColor, -22);
     return `
-      <div class="streak-avatar-host msg-bubble-streak-host${tierClass}">
-        ${flameRingHtml}
-        <div class="msg-bubble-avatar" title="${safeName} ${icon}" style="background: linear-gradient(145deg, ${topStop}, ${bottomStop});">
-          <span class="msg-bubble-avatar-glyph" aria-hidden="true">${icon}</span>
-        </div>
+      <div class="msg-bubble-avatar" title="${safeName} ${icon}" style="background: linear-gradient(145deg, ${topStop}, ${bottomStop});">
+        <span class="msg-bubble-avatar-glyph" aria-hidden="true">${icon}</span>
       </div>
     `;
   }
@@ -1671,20 +1385,10 @@
   function updateHeaderProfile() {
     renderAvatarElement(userAvatarEl, state.avatarUrl, state.username, state.color, state.userIcon);
     userDisplayNameEl.innerText = state.username;
-    applyStreakFlameToAvatarHost(headerAvatarStreakEl, state.streakMinutes);
-    applyStreakFlameToNameEl(userDisplayNameEl, headerNameFlameEl, state.streakMinutes);
 
     renderAvatarElement(dropdownUserAvatar, state.avatarUrl, state.username, state.color, state.userIcon);
     if (dropdownUserName) {
       dropdownUserName.innerText = state.username;
-    }
-    applyStreakFlameToAvatarHost(dropdownAvatarStreakEl, state.streakMinutes);
-    applyStreakFlameToNameEl(dropdownUserName, dropdownNameFlameEl, state.streakMinutes);
-    if (dropdownStreakCount) {
-      dropdownStreakCount.innerText = String(Math.max(0, Math.floor(state.streakMinutes || 0)));
-    }
-    if (dropdownStreakPill) {
-      dropdownStreakPill.classList.toggle('lit', (state.streakMinutes || 0) >= 1);
     }
   }
 
@@ -1904,8 +1608,6 @@
     }
 
     applyWidgetColors(customColorsOverride || getActiveWidgetColors(activeTheme), activeTheme);
-    updateHeaderProfile();
-    refreshAllIgnitedNamesForTheme();
 
     if (window.setCelestialTheme) {
       window.setCelestialTheme(activeTheme);
@@ -2180,47 +1882,12 @@
   socket.on('presence:update', (data) => {
     const count = data.onlineCount || 1;
     onlineCountEl.innerHTML = `<span class="online-num">${count.toLocaleString()}</span> online<span class="online-room-suffix"> in World Chat</span>`;
-    if (data && Array.isArray(data.users)) {
-      data.users.forEach((u) => {
-        if (u && u.userId && typeof u.streakMinutes === 'number') {
-          userStreakMap.set(u.userId, u.streakMinutes);
-        }
-      });
-    }
-  });
-
-  socket.on('streak:update', (payload = {}) => {
-    const mins = Math.max(0, Math.floor(Number(payload.streakMinutes) || 0));
-    state.streakMinutes = mins;
-    if (state.userId) {
-      userStreakMap.set(state.userId, mins);
-    }
-    updateHeaderProfile();
-    if (state.userId) {
-      refreshUserStreakVisualsInFeed(state.userId, mins);
-    }
-  });
-
-  socket.on('streak:user_update', (payload = {}) => {
-    if (!payload || !payload.userId) return;
-    const mins = Math.max(0, Math.floor(Number(payload.streakMinutes) || 0));
-    userStreakMap.set(payload.userId, mins);
-    if (payload.userId === state.userId) {
-      state.streakMinutes = mins;
-      updateHeaderProfile();
-    }
-    refreshUserStreakVisualsInFeed(payload.userId, mins);
   });
 
   socket.on('world:history', (historyMessages) => {
     messagesList.innerHTML = '';
     if (Array.isArray(historyMessages)) {
-      historyMessages.forEach((msg) => {
-        if (msg && msg.userId && typeof msg.streakMinutes === 'number') {
-          userStreakMap.set(msg.userId, Math.max(userStreakMap.get(msg.userId) || 0, msg.streakMinutes));
-        }
-        appendMessage(msg, msg.userId === state.userId);
-      });
+      historyMessages.forEach(msg => appendMessage(msg, msg.userId === state.userId));
     }
     scrollToBottom(true);
   });
@@ -2523,24 +2190,11 @@
 
       if (!shouldBeConsecutive && el.classList.contains('consecutive-item')) {
         el.classList.remove('consecutive-item');
-        const msgStreak = msg.streakMinutes != null
-          ? Number(msg.streakMinutes)
-          : (userStreakMap.has(senderId) ? userStreakMap.get(senderId) : 0);
-        const streakMeta = resolveStreakTier(msgStreak);
         if (!el.querySelector('.msg-author-external')) {
-          const safeAuthorColor = /^#([0-9a-fA-F]{3}|[0-9a-fA-F]{6})$/.test(msg.color) ? msg.color : '#38bdf8';
           const authorDiv = document.createElement('div');
           authorDiv.className = 'msg-author-external';
-          authorDiv.style.color = safeAuthorColor;
-          const nameSpan = document.createElement('span');
-          nameSpan.className = 'msg-author-name-text';
-          nameSpan.textContent = msg.username || 'Guest';
-          const flameSpan = document.createElement('span');
-          flameSpan.className = 'streak-name-flame-slot msg-author-flame-slot hidden';
-          flameSpan.setAttribute('aria-hidden', 'true');
-          applyUserAccentFlameStyles(nameSpan, flameSpan, safeAuthorColor, streakMeta.nameIgnited, state.theme);
-          authorDiv.appendChild(nameSpan);
-          authorDiv.appendChild(flameSpan);
+          authorDiv.style.color = /^#([0-9a-fA-F]{3}|[0-9a-fA-F]{6})$/.test(msg.color) ? msg.color : '#38bdf8';
+          authorDiv.textContent = msg.username || 'Guest';
           el.insertBefore(authorDiv, el.firstChild);
         }
         const spacer = el.querySelector('.msg-bubble-avatar-spacer');
@@ -2549,7 +2203,7 @@
           const safeColor = /^#([0-9a-fA-F]{3}|[0-9a-fA-F]{6})$/.test(msg.color) ? msg.color : '#38bdf8';
           const slot = document.createElement('div');
           slot.className = 'msg-bubble-avatar-slot';
-          slot.innerHTML = buildBubbleAvatarHtml(safeAvatarUrl, msg.username, safeColor, resolveUserIcon(msg.userIcon, senderId), msgStreak);
+          slot.innerHTML = buildBubbleAvatarHtml(safeAvatarUrl, msg.username, safeColor, resolveUserIcon(msg.userIcon, senderId));
           const promotedAvatarEl = slot.querySelector('.msg-bubble-avatar');
           const promotedImg = promotedAvatarEl && promotedAvatarEl.querySelector('.msg-bubble-avatar-img');
           if (promotedAvatarEl && promotedImg) {
@@ -2960,26 +2614,11 @@
     // Render author name above the bubble column and pair profile photo + distinguished icon on the left side of the bubble
     const safeAvatarUrl = sanitizeAvatarUrl(msg.avatarUrl);
     const safeUserIcon = resolveUserIcon(msg.userIcon, senderId);
-    const rawStreak = msg.streakMinutes != null
-      ? Number(msg.streakMinutes)
-      : (userStreakMap.has(senderId) ? userStreakMap.get(senderId) : 0);
-    const effectiveStreak = Math.max(0, Math.floor(Number(rawStreak) || 0));
-    const authorStreakMeta = resolveStreakTier(effectiveStreak);
-    const ignitedClass = authorStreakMeta.nameIgnited ? ' streak-name-ignited' : '';
-    const authorPalette = buildUserNameFlameTheme(safeAuthorColor, state.theme);
-    const authorNameStyle = authorStreakMeta.nameIgnited
-      ? ` style="--name-flame-c1:${authorPalette.c1};--name-flame-c2:${authorPalette.c2};--name-flame-c3:${authorPalette.c3};--name-flame-glow:${authorPalette.glow};--name-flame-depth:${authorPalette.depth};"`
-      : '';
-    const authorFlameStyle = authorStreakMeta.nameIgnited
-      ? ` style="--name-flame-hi:${authorPalette.hi};--name-flame-outer:${authorPalette.outer};--name-flame-lo:${authorPalette.lo};--name-flame-core:${authorPalette.core};--name-flame-halo:${authorPalette.halo};--name-flame-cast:${authorPalette.cast};--name-flame-bevel:${authorPalette.bevel};"`
-      : '';
-    const authorFlameHtml = `<span class="streak-name-flame-slot msg-author-flame-slot${authorStreakMeta.nameIgnited ? '' : ' hidden'}"${authorFlameStyle} aria-hidden="true">${authorStreakMeta.nameIgnited ? buildNameFlameSvg() : ''}</span>`;
-
     const authorHtml = !isConsecutive
-      ? `<div class="msg-author-external" style="color: ${safeAuthorColor}"><span class="msg-author-name-text${ignitedClass}"${authorNameStyle}>${safeAuthorName}</span>${authorFlameHtml}</div>`
+      ? `<div class="msg-author-external" style="color: ${safeAuthorColor}">${safeAuthorName}</div>`
       : '';
     const avatarSlotHtml = !isConsecutive
-      ? `<div class="msg-bubble-avatar-slot">${buildBubbleAvatarHtml(safeAvatarUrl, msg.username, safeAuthorColor, safeUserIcon, effectiveStreak)}</div>`
+      ? `<div class="msg-bubble-avatar-slot">${buildBubbleAvatarHtml(safeAvatarUrl, msg.username, safeAuthorColor, safeUserIcon)}</div>`
       : `<div class="msg-bubble-avatar-spacer" aria-hidden="true"></div>`;
 
     // Render reply quote block if this message is replying to another message
