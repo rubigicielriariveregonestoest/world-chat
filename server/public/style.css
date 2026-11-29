@@ -4606,49 +4606,47 @@ body {
   display: block;
 }
 
-.streak-flame-halo-outer {
-  fill: var(--flame-glow-halo, rgba(239, 68, 68, 0.18));
-  stroke: var(--flame-glow-halo, rgba(239, 68, 68, 0.18));
-  stroke-width: 14;
-  stroke-linejoin: round;
-  opacity: 0.42;
+.streak-flame-sway-outer {
   transform-origin: 60px 118px;
   animation: flameSwayOuter 1.85s ease-in-out infinite alternate;
 }
 
-.streak-flame-halo-inner {
-  fill: none;
-  stroke: var(--flame-glow-halo, rgba(239, 68, 68, 0.28));
+.streak-flame-neo-cast {
+  fill: var(--flame-neo-dark, rgba(6, 10, 18, 0.54));
+  stroke: var(--flame-neo-dark, rgba(6, 10, 18, 0.30));
   stroke-width: 7;
   stroke-linejoin: round;
-  opacity: 0.56;
-  transform-origin: 60px 118px;
-  animation: flameSwayOuter 1.85s ease-in-out infinite alternate;
+  opacity: 0.85;
+}
+
+.streak-flame-neo-glow {
+  fill: var(--flame-neo-light, rgba(255, 255, 255, 0.08));
+  stroke: var(--flame-glow-halo, rgba(239, 68, 68, 0.22));
+  stroke-width: 11;
+  stroke-linejoin: round;
+  opacity: 0.62;
 }
 
 .streak-flame-outer-body {
-  fill: var(--flame-outer, #ef4444);
-  stroke: var(--flame-rim, #dc2626);
-  stroke-width: 2.6;
+  stroke: var(--flame-bevel, rgba(255, 255, 255, 0.34));
+  stroke-width: 1.25;
   stroke-linejoin: round;
-  transform-origin: 60px 118px;
-  animation: flameSwayOuter 1.85s ease-in-out infinite alternate;
 }
 
 .streak-flame-mid-body {
-  fill: var(--flame-mid, #f87171);
+  stroke: var(--flame-mid-bevel, rgba(255, 255, 255, 0.28));
+  stroke-width: 0.9;
+  stroke-linejoin: round;
   transform-origin: 60px 116px;
   animation: flameSwayMid 1.35s ease-in-out infinite alternate;
 }
 
 .streak-flame-core-body {
-  fill: var(--flame-core, #fee2e2);
   transform-origin: 60px 116px;
   animation: flameCoreFlicker 0.95s ease-in-out infinite alternate;
 }
 
 .streak-flame-ember {
-  fill: var(--flame-mid, #f87171);
   opacity: 0;
   animation: flameEmberRise 1.7s ease-out infinite;
 }
@@ -4658,7 +4656,6 @@ body {
 }
 
 .streak-flame-ember.ember-3 {
-  fill: var(--flame-core, #fee2e2);
   animation-delay: 1.05s;
 }
 
@@ -4685,142 +4682,240 @@ body {
   100% { transform: translateY(-16px) scale(0.25); opacity: 0; }
 }
 
-/* Tier 1 (1 min): Small Red Flame */
+/* Tier 1 (1 min): Tactile Red Neomorphic Flame */
 .streak-flame-1 {
   --flame-scale: 1.18;
+  --flame-outer-hi: #f87171;
   --flame-outer: #dc2626;
-  --flame-mid: #f87171;
-  --flame-core: #fee2e2;
-  --flame-rim: #ef4444;
+  --flame-outer-lo: #7f1d1d;
+  --flame-mid-hi: #fecaca;
+  --flame-mid-lo: #ef4444;
+  --flame-core-hi: #fff5f5;
+  --flame-core-lo: #fca5a5;
+  --flame-bevel: rgba(254, 202, 202, 0.45);
+  --flame-mid-bevel: rgba(255, 255, 255, 0.35);
+  --flame-neo-dark: rgba(6, 10, 18, 0.56);
+  --flame-neo-light: rgba(254, 202, 202, 0.14);
   --flame-glow-halo: rgba(239, 68, 68, 0.24);
 }
 
-/* Tier 2 (3 min): Vibrant Orange Flame */
+/* Tier 2 (3 min): Tactile Vibrant Orange Neomorphic Flame */
 .streak-flame-3 {
   --flame-scale: 1.27;
+  --flame-outer-hi: #fb923c;
   --flame-outer: #ff6b00;
-  --flame-mid: #fbbf24;
-  --flame-core: #fff7ed;
-  --flame-rim: #ea580c;
+  --flame-outer-lo: #9a3412;
+  --flame-mid-hi: #fde68a;
+  --flame-mid-lo: #f97316;
+  --flame-core-hi: #fff7ed;
+  --flame-core-lo: #fed7aa;
+  --flame-bevel: rgba(254, 215, 170, 0.48);
+  --flame-mid-bevel: rgba(255, 255, 255, 0.38);
+  --flame-neo-dark: rgba(6, 10, 18, 0.56);
+  --flame-neo-light: rgba(254, 215, 170, 0.16);
   --flame-glow-halo: rgba(255, 107, 0, 0.28);
 }
 
-/* Tier 3 (5 min): Yellow Flame */
+/* Tier 3 (5 min): Tactile Yellow Neomorphic Flame */
 .streak-flame-5 {
   --flame-scale: 1.36;
+  --flame-outer-hi: #fde047;
   --flame-outer: #eab308;
-  --flame-mid: #fde047;
-  --flame-core: #fefce8;
-  --flame-rim: #ca8a04;
+  --flame-outer-lo: #854d0e;
+  --flame-mid-hi: #fef9c3;
+  --flame-mid-lo: #facc15;
+  --flame-core-hi: #ffffff;
+  --flame-core-lo: #fef08a;
+  --flame-bevel: rgba(254, 249, 195, 0.52);
+  --flame-mid-bevel: rgba(255, 255, 255, 0.40);
+  --flame-neo-dark: rgba(6, 10, 18, 0.54);
+  --flame-neo-light: rgba(254, 249, 195, 0.18);
   --flame-glow-halo: rgba(250, 204, 21, 0.30);
 }
 
-/* Tier 4 (7 min): Yellow-White Flame */
+/* Tier 4 (7 min): Tactile Yellow-White Neomorphic Flame */
 .streak-flame-7 {
   --flame-scale: 1.45;
+  --flame-outer-hi: #fef08a;
   --flame-outer: #facc15;
-  --flame-mid: #fef9c3;
-  --flame-core: #fefce8;
-  --flame-rim: #eab308;
+  --flame-outer-lo: #a16207;
+  --flame-mid-hi: #ffffff;
+  --flame-mid-lo: #fef08a;
+  --flame-core-hi: #ffffff;
+  --flame-core-lo: #fefce8;
+  --flame-bevel: rgba(255, 255, 255, 0.58);
+  --flame-mid-bevel: rgba(255, 255, 255, 0.45);
+  --flame-neo-dark: rgba(6, 10, 18, 0.52);
+  --flame-neo-light: rgba(255, 255, 255, 0.22);
   --flame-glow-halo: rgba(254, 240, 138, 0.32);
 }
 
-/* Tier 5 (9 min): Pure White Hot Flame */
+/* Tier 5 (9 min): Tactile White Neomorphic Flame */
 .streak-flame-9 {
   --flame-scale: 1.54;
+  --flame-outer-hi: #ffffff;
   --flame-outer: #e2e8f0;
-  --flame-mid: #ffffff;
-  --flame-core: #ffffff;
-  --flame-rim: #cbd5e1;
+  --flame-outer-lo: #94a3b8;
+  --flame-mid-hi: #ffffff;
+  --flame-mid-lo: #f1f5f9;
+  --flame-core-hi: #ffffff;
+  --flame-core-lo: #ffffff;
+  --flame-bevel: rgba(255, 255, 255, 0.72);
+  --flame-mid-bevel: rgba(255, 255, 255, 0.55);
+  --flame-neo-dark: rgba(6, 10, 18, 0.52);
+  --flame-neo-light: rgba(255, 255, 255, 0.24);
   --flame-glow-halo: rgba(255, 255, 255, 0.34);
 }
 
-/* Tier 6 (11 min): Blue-White Plasma Flame */
+/* Tier 6 (11 min): Tactile Blue-White Neomorphic Flame */
 .streak-flame-11 {
   --flame-scale: 1.63;
+  --flame-outer-hi: #bfdbfe;
   --flame-outer: #60a5fa;
-  --flame-mid: #bfdbfe;
-  --flame-core: #f0f9ff;
-  --flame-rim: #3b82f6;
+  --flame-outer-lo: #1e40af;
+  --flame-mid-hi: #f0f9ff;
+  --flame-mid-lo: #93c5fd;
+  --flame-core-hi: #ffffff;
+  --flame-core-lo: #e0f2fe;
+  --flame-bevel: rgba(224, 242, 254, 0.62);
+  --flame-mid-bevel: rgba(255, 255, 255, 0.45);
+  --flame-neo-dark: rgba(6, 10, 18, 0.54);
+  --flame-neo-light: rgba(186, 230, 253, 0.22);
   --flame-glow-halo: rgba(147, 197, 253, 0.34);
 }
 
-/* Tier 7 (13 min): Fiery Hot Blue Flame */
+/* Tier 7 (13 min): Tactile Fiery Hot Blue Neomorphic Flame */
 .streak-flame-13 {
   --flame-scale: 1.72;
+  --flame-outer-hi: #7dd3fc;
   --flame-outer: #2563eb;
-  --flame-mid: #38bdf8;
-  --flame-core: #bae6fd;
-  --flame-rim: #1d4ed8;
+  --flame-outer-lo: #1e3a8a;
+  --flame-mid-hi: #bae6fd;
+  --flame-mid-lo: #0284c7;
+  --flame-core-hi: #f0f9ff;
+  --flame-core-lo: #7dd3fc;
+  --flame-bevel: rgba(186, 230, 253, 0.56);
+  --flame-mid-bevel: rgba(224, 242, 254, 0.42);
+  --flame-neo-dark: rgba(6, 10, 18, 0.58);
+  --flame-neo-light: rgba(125, 211, 252, 0.22);
   --flame-glow-halo: rgba(56, 189, 248, 0.36);
 }
 
-/* Tier 8 (15+ min): Maximum Blue Inferno + Name Ignition */
+/* Tier 8 (15+ min): Maximum Blue Neomorphic Inferno + Name Ignition */
 .streak-flame-15 {
   --flame-scale: 1.82;
+  --flame-outer-hi: #7dd3fc;
   --flame-outer: #1d4ed8;
-  --flame-mid: #38bdf8;
-  --flame-core: #e0f2fe;
-  --flame-rim: #2563eb;
+  --flame-outer-lo: #172554;
+  --flame-mid-hi: #e0f2fe;
+  --flame-mid-lo: #2563eb;
+  --flame-core-hi: #ffffff;
+  --flame-core-lo: #7dd3fc;
+  --flame-bevel: rgba(224, 242, 254, 0.64);
+  --flame-mid-bevel: rgba(255, 255, 255, 0.48);
+  --flame-neo-dark: rgba(6, 10, 18, 0.60);
+  --flame-neo-light: rgba(186, 230, 253, 0.26);
   --flame-glow-halo: rgba(37, 99, 235, 0.38);
 }
 
-/* Serene Alabaster Light Theme Flame Harmony (luminous tones & crisp contrast without dark ink blobs) */
+/* Serene Alabaster Light Theme Sculpted Neomorphic Flame Stops */
 :is([data-theme="neomorphism-light"], [data-theme="neomorphism"]) .streak-flame-1 {
+  --flame-outer-hi: #fca5a5;
   --flame-outer: #ef4444;
-  --flame-mid: #fca5a5;
-  --flame-core: #fff5f5;
-  --flame-rim: #dc2626;
-  --flame-glow-halo: rgba(239, 68, 68, 0.20);
+  --flame-outer-lo: #b91c1c;
+  --flame-mid-hi: #fee2e2;
+  --flame-mid-lo: #f87171;
+  --flame-core-hi: #ffffff;
+  --flame-core-lo: #fecaca;
+  --flame-bevel: rgba(255, 255, 255, 0.78);
+  --flame-neo-dark: rgba(148, 163, 184, 0.36);
+  --flame-neo-light: rgba(255, 255, 255, 0.65);
+  --flame-glow-halo: rgba(239, 68, 68, 0.18);
 }
 
 :is([data-theme="neomorphism-light"], [data-theme="neomorphism"]) .streak-flame-3 {
+  --flame-outer-hi: #fdba74;
   --flame-outer: #f97316;
-  --flame-mid: #fdba74;
-  --flame-core: #fff7ed;
-  --flame-rim: #ea580c;
-  --flame-glow-halo: rgba(249, 115, 22, 0.20);
+  --flame-outer-lo: #c2410c;
+  --flame-mid-hi: #ffedd5;
+  --flame-mid-lo: #fb923c;
+  --flame-core-hi: #ffffff;
+  --flame-core-lo: #fed7aa;
+  --flame-bevel: rgba(255, 255, 255, 0.80);
+  --flame-neo-dark: rgba(148, 163, 184, 0.36);
+  --flame-neo-light: rgba(255, 255, 255, 0.65);
+  --flame-glow-halo: rgba(249, 115, 22, 0.18);
 }
 
 :is([data-theme="neomorphism-light"], [data-theme="neomorphism"]) .streak-flame-5 {
+  --flame-outer-hi: #fde047;
   --flame-outer: #f59e0b;
-  --flame-mid: #fde047;
-  --flame-core: #fefce8;
-  --flame-rim: #d97706;
-  --flame-glow-halo: rgba(245, 158, 11, 0.22);
+  --flame-outer-lo: #b45309;
+  --flame-mid-hi: #fef9c3;
+  --flame-mid-lo: #fbbf24;
+  --flame-core-hi: #ffffff;
+  --flame-core-lo: #fef08a;
+  --flame-bevel: rgba(255, 255, 255, 0.84);
+  --flame-neo-dark: rgba(148, 163, 184, 0.38);
+  --flame-neo-light: rgba(255, 255, 255, 0.70);
+  --flame-glow-halo: rgba(245, 158, 11, 0.20);
 }
 
 :is([data-theme="neomorphism-light"], [data-theme="neomorphism"]) .streak-flame-7 {
+  --flame-outer-hi: #fef08a;
   --flame-outer: #eab308;
-  --flame-mid: #fef08a;
-  --flame-core: #ffffff;
-  --flame-rim: #ca8a04;
-  --flame-glow-halo: rgba(234, 179, 8, 0.22);
+  --flame-outer-lo: #a16207;
+  --flame-mid-hi: #ffffff;
+  --flame-mid-lo: #fde047;
+  --flame-core-hi: #ffffff;
+  --flame-core-lo: #fef9c3;
+  --flame-bevel: rgba(255, 255, 255, 0.88);
+  --flame-neo-dark: rgba(130, 145, 168, 0.40);
+  --flame-neo-light: rgba(255, 255, 255, 0.75);
+  --flame-glow-halo: rgba(234, 179, 8, 0.20);
 }
 
 :is([data-theme="neomorphism-light"], [data-theme="neomorphism"]) .streak-flame-9 {
-  --flame-outer: #cbd5e1;
-  --flame-mid: #f8fafc;
-  --flame-core: #ffffff;
-  --flame-rim: #94a3b8;
-  --flame-glow-halo: rgba(100, 116, 139, 0.24);
+  --flame-outer-hi: #ffffff;
+  --flame-outer: #e2e8f0;
+  --flame-outer-lo: #94a3b8;
+  --flame-mid-hi: #ffffff;
+  --flame-mid-lo: #f1f5f9;
+  --flame-core-hi: #ffffff;
+  --flame-core-lo: #f8fafc;
+  --flame-bevel: rgba(255, 255, 255, 0.94);
+  --flame-neo-dark: rgba(100, 116, 139, 0.44);
+  --flame-neo-light: rgba(255, 255, 255, 0.88);
+  --flame-glow-halo: rgba(100, 116, 139, 0.20);
 }
 
 :is([data-theme="neomorphism-light"], [data-theme="neomorphism"]) .streak-flame-11 {
+  --flame-outer-hi: #bae6fd;
   --flame-outer: #38bdf8;
-  --flame-mid: #bae6fd;
-  --flame-core: #ffffff;
-  --flame-rim: #0284c7;
-  --flame-glow-halo: rgba(56, 189, 248, 0.22);
+  --flame-outer-lo: #0369a1;
+  --flame-mid-hi: #ffffff;
+  --flame-mid-lo: #7dd3fc;
+  --flame-core-hi: #ffffff;
+  --flame-core-lo: #e0f2fe;
+  --flame-bevel: rgba(255, 255, 255, 0.86);
+  --flame-neo-dark: rgba(130, 145, 168, 0.40);
+  --flame-neo-light: rgba(255, 255, 255, 0.78);
+  --flame-glow-halo: rgba(56, 189, 248, 0.20);
 }
 
 :is([data-theme="neomorphism-light"], [data-theme="neomorphism"]) .streak-flame-13,
 :is([data-theme="neomorphism-light"], [data-theme="neomorphism"]) .streak-flame-15 {
-  --flame-outer: #2563eb;
-  --flame-mid: #38bdf8;
-  --flame-core: #e0f7ff;
-  --flame-rim: #1d4ed8;
-  --flame-glow-halo: rgba(37, 99, 235, 0.22);
+  --flame-outer-hi: #93c5fd;
+  --flame-outer: #3b82f6;
+  --flame-outer-lo: #1d4ed8;
+  --flame-mid-hi: #e0f2fe;
+  --flame-mid-lo: #38bdf8;
+  --flame-core-hi: #ffffff;
+  --flame-core-lo: #bae6fd;
+  --flame-bevel: rgba(255, 255, 255, 0.84);
+  --flame-neo-dark: rgba(110, 130, 162, 0.42);
+  --flame-neo-light: rgba(255, 255, 255, 0.78);
+  --flame-glow-halo: rgba(37, 99, 235, 0.20);
 }
 
 /* Username Ignition at 15-Minute Pinnacle */
@@ -4879,8 +4974,14 @@ body {
   fill: var(--name-flame-halo, rgba(56, 189, 248, 0.28));
 }
 
+.name-flame-neo-cast {
+  fill: var(--name-flame-cast, rgba(6, 10, 18, 0.42));
+}
+
 .name-flame-outer {
-  fill: var(--name-flame-outer, #38bdf8);
+  stroke: var(--name-flame-bevel, rgba(255, 255, 255, 0.48));
+  stroke-width: 0.7;
+  stroke-linejoin: round;
 }
 
 .name-flame-core {
@@ -4905,12 +5006,12 @@ body {
   -webkit-background-clip: text;
   background-clip: text;
   -webkit-text-fill-color: transparent;
-  text-shadow: 0 0 10px var(--name-flame-glow, rgba(56, 189, 248, 0.55));
+  text-shadow: 0 0 10px var(--name-flame-glow, rgba(56, 189, 248, 0.55)), 1px 1.5px 2px var(--name-flame-depth, rgba(6, 10, 18, 0.45));
   animation: streakNameBlaze 2.2s linear infinite;
 }
 
 :is([data-theme="neomorphism-light"], [data-theme="neomorphism"]) .streak-name-ignited {
-  text-shadow: 0 0 7px var(--name-flame-glow, rgba(37, 99, 235, 0.28));
+  text-shadow: 0 0 7px var(--name-flame-glow, rgba(37, 99, 235, 0.28)), 1px 1px 1.5px rgba(255, 255, 255, 0.72);
 }
 
 @keyframes streakNameBlaze {

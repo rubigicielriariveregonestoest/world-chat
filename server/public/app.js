@@ -726,7 +726,7 @@
   const NOUNS = ['Pulsar', 'Voyager', 'Comet', 'Falcon', 'Orion', 'Nomad', 'Spark', 'Phoenix', 'Star', 'Specter', 'Drifter', 'Echo'];
 
   const DISTINGUISHED_USER_ICONS = ['🌟', '🚀', '🌙', '☀️', '🪐', '🔥', '⚡', '🧭', '🦋', '🦊', '🐬', '💎'];
-  const CLIENT_APP_VERSION = '1.7.2';
+  const CLIENT_APP_VERSION = '1.7.3';
 
   function formatUpdateLabel(version) {
     const clean = String(version || '').trim().replace(/^v/i, '');
@@ -735,10 +735,21 @@
 
   const DEFAULT_RELEASE_HISTORY = [
     {
+      version: '1.7.3',
+      label: formatUpdateLabel('1.7.3'),
+      updateNumber: 10,
+      commit: 'latest',
+      title: 'Sculpted Embers: Neomorphic Depth Within the Flames',
+      highlights: [
+        'Molded the awakened Streak flames into sculpted, three-dimensional neomorphic forms shaped by World Chat\'s signature light and shadow',
+        'Every hidden tier in the hierarchy of flames now glows with tactile volume smoothly tuned for both Dark and Light sanctuaries'
+      ]
+    },
+    {
       version: '1.7.2',
       label: formatUpdateLabel('1.7.2'),
       updateNumber: 9,
-      commit: 'latest',
+      commit: 'cf0f468',
       title: 'Boundless Embers, Adaptive Identities & Strict Safe Mode',
       highlights: [
         'Freed the Streak flames from visual edges so the embers glow naturally across both Light and Dark themes without boundary lines',
@@ -1412,25 +1423,56 @@
     'streak-flame-15'
   ];
 
-  const NAME_FLAME_SVG = `
-    <svg viewBox="-4 -4 32 32" aria-hidden="true">
-      <path class="name-flame-halo" d="M12.6 0.6C13 4.8 10.2 7.2 8.9 9.2C7.8 10.9 8.1 12.6 8.8 13.7C7.4 13 6.7 11.4 6.9 9.8C4.4 11.8 3.2 14.7 3.8 17.6C4.5 21.1 7.9 23.8 12.1 23.8C16.8 23.8 20.6 20.1 20.6 15.3C20.6 11.8 18.7 9.1 16.5 7C14.9 5.5 13.3 3.4 12.6 0.6Z"/>
-      <path class="name-flame-outer" d="M12.6 2C12.9 5.3 10.6 7.4 9.5 9.2C8.6 10.7 8.8 12.1 9.4 13.1C8.3 12.5 7.7 11.1 7.9 9.7C5.8 11.4 4.8 13.9 5.3 16.4C5.9 19.6 8.8 22 12.1 22C15.9 22 19 19 19 15.1C19 12.2 17.5 9.9 15.7 8.1C14.4 6.8 13.1 4.9 12.6 2Z"/>
-      <path class="name-flame-core" d="M12.2 11.2C10.4 13 9.7 14.9 10.1 16.7C10.5 18.4 11.7 19.4 13 19.4C14.7 19.4 16 18 16 16.1C16 14.3 14.3 12.8 12.2 11.2Z"/>
-    </svg>
-  `;
+  let streakFlameUidCounter = 0;
+
+  function buildNameFlameSvg() {
+    const uid = ++streakFlameUidCounter;
+    return `
+      <svg viewBox="-4 -4 32 32" aria-hidden="true">
+        <defs>
+          <linearGradient id="wcNameNeo_${uid}" x1="16%" y1="10%" x2="84%" y2="90%">
+            <stop offset="0%" style="stop-color: var(--name-flame-hi, #bae6fd)" />
+            <stop offset="52%" style="stop-color: var(--name-flame-outer, #38bdf8)" />
+            <stop offset="100%" style="stop-color: var(--name-flame-lo, #0369a1)" />
+          </linearGradient>
+        </defs>
+        <path class="name-flame-halo" d="M12.6 0.6C13 4.8 10.2 7.2 8.9 9.2C7.8 10.9 8.1 12.6 8.8 13.7C7.4 13 6.7 11.4 6.9 9.8C4.4 11.8 3.2 14.7 3.8 17.6C4.5 21.1 7.9 23.8 12.1 23.8C16.8 23.8 20.6 20.1 20.6 15.3C20.6 11.8 18.7 9.1 16.5 7C14.9 5.5 13.3 3.4 12.6 0.6Z"/>
+        <path class="name-flame-neo-cast" transform="translate(1.1 1.4)" d="M12.6 2C12.9 5.3 10.6 7.4 9.5 9.2C8.6 10.7 8.8 12.1 9.4 13.1C8.3 12.5 7.7 11.1 7.9 9.7C5.8 11.4 4.8 13.9 5.3 16.4C5.9 19.6 8.8 22 12.1 22C15.9 22 19 19 19 15.1C19 12.2 17.5 9.9 15.7 8.1C14.4 6.8 13.1 4.9 12.6 2Z"/>
+        <path class="name-flame-outer" fill="url(#wcNameNeo_${uid})" d="M12.6 2C12.9 5.3 10.6 7.4 9.5 9.2C8.6 10.7 8.8 12.1 9.4 13.1C8.3 12.5 7.7 11.1 7.9 9.7C5.8 11.4 4.8 13.9 5.3 16.4C5.9 19.6 8.8 22 12.1 22C15.9 22 19 19 19 15.1C19 12.2 17.5 9.9 15.7 8.1C14.4 6.8 13.1 4.9 12.6 2Z"/>
+        <path class="name-flame-core" d="M12.2 11.2C10.4 13 9.7 14.9 10.1 16.7C10.5 18.4 11.7 19.4 13 19.4C14.7 19.4 16 18 16 16.1C16 14.3 14.3 12.8 12.2 11.2Z"/>
+      </svg>
+    `;
+  }
 
   function buildStreakFlameSvg() {
+    const uid = ++streakFlameUidCounter;
     return `
       <svg class="streak-flame-svg" viewBox="-45 -45 210 225" aria-hidden="true">
-        <path class="streak-flame-halo-outer" d="M60,126 C26,126 10,104 12,78 C13,64 21,54 25,44 C27,54 29,57 34,53 C30,39 39,25 50,15 C49,25 53,28 57,23 C56,14 60,7 64,2 C76,17 85,32 82,48 C87,44 92,38 92,31 C104,47 110,67 107,87 C104,111 85,126 60,126 Z"/>
-        <path class="streak-flame-halo-inner" d="M60,126 C26,126 10,104 12,78 C13,64 21,54 25,44 C27,54 29,57 34,53 C30,39 39,25 50,15 C49,25 53,28 57,23 C56,14 60,7 64,2 C76,17 85,32 82,48 C87,44 92,38 92,31 C104,47 110,67 107,87 C104,111 85,126 60,126 Z"/>
-        <path class="streak-flame-outer-body" d="M60,126 C26,126 10,104 12,78 C13,64 21,54 25,44 C27,54 29,57 34,53 C30,39 39,25 50,15 C49,25 53,28 57,23 C56,14 60,7 64,2 C76,17 85,32 82,48 C87,44 92,38 92,31 C104,47 110,67 107,87 C104,111 85,126 60,126 Z"/>
-        <path class="streak-flame-mid-body" d="M60,121 C34,121 21,103 23,82 C24,71 30,63 34,57 C35,64 39,65 42,61 C41,47 48,34 59,22 C68,36 74,47 72,58 C77,54 81,49 82,42 C92,57 96,74 94,91 C91,109 78,121 60,121 Z"/>
-        <path class="streak-flame-core-body" d="M60,117 C43,117 34,104 36,88 C37,78 44,68 53,55 C53,63 57,65 60,60 C60,52 63,46 66,42 C74,56 80,71 80,87 C80,105 71,117 60,117 Z"/>
-        <circle class="streak-flame-ember ember-1" cx="29" cy="30" r="2.2"/>
-        <circle class="streak-flame-ember ember-2" cx="89" cy="23" r="2.0"/>
-        <circle class="streak-flame-ember ember-3" cx="46" cy="11" r="1.8"/>
+        <defs>
+          <linearGradient id="wcFlameOuter_${uid}" x1="18%" y1="8%" x2="84%" y2="92%">
+            <stop offset="0%" style="stop-color: var(--flame-outer-hi, #f87171)" />
+            <stop offset="52%" style="stop-color: var(--flame-outer, #dc2626)" />
+            <stop offset="100%" style="stop-color: var(--flame-outer-lo, #7f1d1d)" />
+          </linearGradient>
+          <linearGradient id="wcFlameMid_${uid}" x1="20%" y1="12%" x2="80%" y2="90%">
+            <stop offset="0%" style="stop-color: var(--flame-mid-hi, #fecaca)" />
+            <stop offset="100%" style="stop-color: var(--flame-mid-lo, #ef4444)" />
+          </linearGradient>
+          <linearGradient id="wcFlameCore_${uid}" x1="25%" y1="15%" x2="78%" y2="90%">
+            <stop offset="0%" style="stop-color: var(--flame-core-hi, #fff5f5)" />
+            <stop offset="100%" style="stop-color: var(--flame-core-lo, #fca5a5)" />
+          </linearGradient>
+        </defs>
+        <g class="streak-flame-sway-outer">
+          <path class="streak-flame-neo-glow" transform="translate(-2.2 -2.8)" d="M60,126 C26,126 10,104 12,78 C13,64 21,54 25,44 C27,54 29,57 34,53 C30,39 39,25 50,15 C49,25 53,28 57,23 C56,14 60,7 64,2 C76,17 85,32 82,48 C87,44 92,38 92,31 C104,47 110,67 107,87 C104,111 85,126 60,126 Z"/>
+          <path class="streak-flame-neo-cast" transform="translate(3.4 4.4)" d="M60,126 C26,126 10,104 12,78 C13,64 21,54 25,44 C27,54 29,57 34,53 C30,39 39,25 50,15 C49,25 53,28 57,23 C56,14 60,7 64,2 C76,17 85,32 82,48 C87,44 92,38 92,31 C104,47 110,67 107,87 C104,111 85,126 60,126 Z"/>
+          <path class="streak-flame-outer-body" fill="url(#wcFlameOuter_${uid})" d="M60,126 C26,126 10,104 12,78 C13,64 21,54 25,44 C27,54 29,57 34,53 C30,39 39,25 50,15 C49,25 53,28 57,23 C56,14 60,7 64,2 C76,17 85,32 82,48 C87,44 92,38 92,31 C104,47 110,67 107,87 C104,111 85,126 60,126 Z"/>
+        </g>
+        <path class="streak-flame-mid-body" fill="url(#wcFlameMid_${uid})" d="M60,121 C34,121 21,103 23,82 C24,71 30,63 34,57 C35,64 39,65 42,61 C41,47 48,34 59,22 C68,36 74,47 72,58 C77,54 81,49 82,42 C92,57 96,74 94,91 C91,109 78,121 60,121 Z"/>
+        <path class="streak-flame-core-body" fill="url(#wcFlameCore_${uid})" d="M60,117 C43,117 34,104 36,88 C37,78 44,68 53,55 C53,63 57,65 60,60 C60,52 63,46 66,42 C74,56 80,71 80,87 C80,105 71,117 60,117 Z"/>
+        <circle class="streak-flame-ember ember-1" fill="url(#wcFlameMid_${uid})" cx="29" cy="30" r="2.2"/>
+        <circle class="streak-flame-ember ember-2" fill="url(#wcFlameMid_${uid})" cx="89" cy="23" r="2.0"/>
+        <circle class="streak-flame-ember ember-3" fill="url(#wcFlameCore_${uid})" cx="46" cy="11" r="1.8"/>
       </svg>
     `;
   }
@@ -1463,9 +1505,14 @@
       c2: readableHex,
       c3: adjustHexColor(readableHex, isLight ? -32 : -20),
       glow: `rgba(${rr.r}, ${rr.g}, ${rr.b}, ${isLight ? 0.30 : 0.70})`,
+      hi: adjustHexColor(readableHex, isLight ? 44 : 68),
       outer: readableHex,
+      lo: adjustHexColor(readableHex, isLight ? -36 : -42),
       core: adjustHexColor(readableHex, isLight ? 72 : 98),
-      halo: `rgba(${rr.r}, ${rr.g}, ${rr.b}, ${isLight ? 0.22 : 0.32})`
+      halo: `rgba(${rr.r}, ${rr.g}, ${rr.b}, ${isLight ? 0.22 : 0.32})`,
+      cast: isLight ? 'rgba(130, 145, 168, 0.38)' : 'rgba(6, 10, 18, 0.45)',
+      bevel: isLight ? 'rgba(255, 255, 255, 0.78)' : 'rgba(255, 255, 255, 0.44)',
+      depth: isLight ? 'rgba(148, 163, 184, 0.35)' : 'rgba(6, 10, 18, 0.50)'
     };
   }
 
@@ -1477,21 +1524,27 @@
         nameEl.style.setProperty('--name-flame-c2', palette.c2);
         nameEl.style.setProperty('--name-flame-c3', palette.c3);
         nameEl.style.setProperty('--name-flame-glow', palette.glow);
+        nameEl.style.setProperty('--name-flame-depth', palette.depth);
       } else {
         nameEl.style.removeProperty('--name-flame-c1');
         nameEl.style.removeProperty('--name-flame-c2');
         nameEl.style.removeProperty('--name-flame-c3');
         nameEl.style.removeProperty('--name-flame-glow');
+        nameEl.style.removeProperty('--name-flame-depth');
       }
       nameEl.classList.toggle('streak-name-ignited', isIgnited);
     }
     if (flameSlotEl) {
       if (isIgnited) {
+        flameSlotEl.style.setProperty('--name-flame-hi', palette.hi);
         flameSlotEl.style.setProperty('--name-flame-outer', palette.outer);
+        flameSlotEl.style.setProperty('--name-flame-lo', palette.lo);
         flameSlotEl.style.setProperty('--name-flame-core', palette.core);
         flameSlotEl.style.setProperty('--name-flame-halo', palette.halo);
+        flameSlotEl.style.setProperty('--name-flame-cast', palette.cast);
+        flameSlotEl.style.setProperty('--name-flame-bevel', palette.bevel);
         if (!flameSlotEl.innerHTML.trim()) {
-          flameSlotEl.innerHTML = NAME_FLAME_SVG;
+          flameSlotEl.innerHTML = buildNameFlameSvg();
         }
         flameSlotEl.classList.remove('hidden');
       } else {
@@ -2915,12 +2968,12 @@
     const ignitedClass = authorStreakMeta.nameIgnited ? ' streak-name-ignited' : '';
     const authorPalette = buildUserNameFlameTheme(safeAuthorColor, state.theme);
     const authorNameStyle = authorStreakMeta.nameIgnited
-      ? ` style="--name-flame-c1:${authorPalette.c1};--name-flame-c2:${authorPalette.c2};--name-flame-c3:${authorPalette.c3};--name-flame-glow:${authorPalette.glow};"`
+      ? ` style="--name-flame-c1:${authorPalette.c1};--name-flame-c2:${authorPalette.c2};--name-flame-c3:${authorPalette.c3};--name-flame-glow:${authorPalette.glow};--name-flame-depth:${authorPalette.depth};"`
       : '';
     const authorFlameStyle = authorStreakMeta.nameIgnited
-      ? ` style="--name-flame-outer:${authorPalette.outer};--name-flame-core:${authorPalette.core};--name-flame-halo:${authorPalette.halo};"`
+      ? ` style="--name-flame-hi:${authorPalette.hi};--name-flame-outer:${authorPalette.outer};--name-flame-lo:${authorPalette.lo};--name-flame-core:${authorPalette.core};--name-flame-halo:${authorPalette.halo};--name-flame-cast:${authorPalette.cast};--name-flame-bevel:${authorPalette.bevel};"`
       : '';
-    const authorFlameHtml = `<span class="streak-name-flame-slot msg-author-flame-slot${authorStreakMeta.nameIgnited ? '' : ' hidden'}"${authorFlameStyle} aria-hidden="true">${authorStreakMeta.nameIgnited ? NAME_FLAME_SVG : ''}</span>`;
+    const authorFlameHtml = `<span class="streak-name-flame-slot msg-author-flame-slot${authorStreakMeta.nameIgnited ? '' : ' hidden'}"${authorFlameStyle} aria-hidden="true">${authorStreakMeta.nameIgnited ? buildNameFlameSvg() : ''}</span>`;
 
     const authorHtml = !isConsecutive
       ? `<div class="msg-author-external" style="color: ${safeAuthorColor}"><span class="msg-author-name-text${ignitedClass}"${authorNameStyle}>${safeAuthorName}</span>${authorFlameHtml}</div>`
