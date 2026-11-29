@@ -1,7 +1,7 @@
 /*
  * Centralized Release Manifest & Semantic Versioning Registry
  * Traces the full patch progression chronologically from world_chat_plan.md
- * ("Update 1.0.0") to the present ("Update 1.7.0"), keeping /api/version,
+ * ("Update 1.0.0") to the present ("Update 1.7.1"), keeping /api/version,
  * Socket.IO popups, and Settings -> App Updates history cleanly synchronized.
  */
 const pkg = require('../package.json');
@@ -13,13 +13,24 @@ function formatUpdateLabel(version) {
   return SEMVER_REGEX.test(clean) ? `Update ${clean}` : `Update 1.0.0`;
 }
 
-// Chronological newest-first changelog tracing every milestone from initial launch (1.0.0) to present (1.7.0)
+// Chronological newest-first changelog tracing every milestone from initial launch (1.0.0) to present (1.7.1)
 const RELEASE_HISTORY = [
+  {
+    version: '1.7.1',
+    label: formatUpdateLabel('1.7.1'),
+    updateNumber: 8,
+    commit: 'latest',
+    title: 'Embers Awakened: True Flames Behind the Veil',
+    highlights: [
+      'Reshaped the awakened Streak aura into living, rising flames burning strictly behind each profile circle',
+      'Preserved the hidden hierarchy of flames—each unseen milestone still intensifies and widens the blaze cleanly behind your identity'
+    ]
+  },
   {
     version: '1.7.0',
     label: formatUpdateLabel('1.7.0'),
     updateNumber: 7,
-    commit: 'latest',
+    commit: 'ac4816e',
     title: 'Embers in the Void: A Secret Hierarchy of Flames',
     highlights: [
       'An unseen Streak now awakens for those who linger within World Chat—your quiet presence kindles an ember around your profile circle',

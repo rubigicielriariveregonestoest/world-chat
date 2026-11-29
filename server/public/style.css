@@ -4520,11 +4520,10 @@ html.embed-discord .app-footer {
 }
 
 /*
- * TikTok-Inspired Minute Streak Flame Hierarchy
- * Surrounds circular avatars in the header profile pill, dropdown card, and
- * chat bubble sender slot with progressively larger, hotter orbital flame tiers
- * (red -> orange -> yellow -> yellow-white -> white -> blue-white -> blue),
- * plus fiery username ignition at the 15-minute pinnacle.
+ * TikTok-Inspired Minute Streak Organic Flame Hierarchy
+ * Renders layered rising fire silhouettes strictly behind circular profile avatars
+ * across the top-right header pill, dropdown identity card, and left-side bubble
+ * avatars—progressively growing warmer and larger (red -> blue) without sun rays.
  */
 .streak-avatar-host {
   position: relative;
@@ -4532,6 +4531,7 @@ html.embed-discord .app-footer {
   align-items: center;
   justify-content: center;
   flex-shrink: 0;
+  overflow: visible;
 }
 
 .header-streak-host {
@@ -4544,8 +4544,14 @@ html.embed-discord .app-footer {
   height: 38px;
 }
 
+.msg-bubble-streak-host {
+  width: 38px;
+  height: 38px;
+}
+
 .header-streak-host .user-avatar,
-.dropdown-streak-host .user-avatar {
+.dropdown-streak-host .user-avatar,
+.msg-bubble-streak-host .msg-bubble-avatar {
   position: relative;
   z-index: 2;
 }
@@ -4563,15 +4569,25 @@ html.embed-discord .app-footer {
 .streak-flame-ring {
   position: absolute;
   left: 50%;
-  top: 50%;
-  width: 100%;
-  height: 100%;
-  transform: translate(-50%, -50%) scale(var(--flame-scale, 1.24));
+  bottom: -10%;
+  width: 124%;
+  height: 140%;
+  transform: translateX(-50%) scale(calc(var(--flame-scale, 1.04) * var(--flame-ctx, 1)));
+  transform-origin: 50% 80%;
   pointer-events: none;
   z-index: 1;
   overflow: visible;
   filter: drop-shadow(0 0 var(--flame-blur, 5px) var(--flame-glow, rgba(239, 68, 68, 0.72)));
   transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1), filter 0.35s ease;
+}
+
+.header-streak-host .streak-flame-ring {
+  --flame-ctx: 0.80;
+  bottom: -6%;
+}
+
+.dropdown-streak-host .streak-flame-ring {
+  --flame-ctx: 0.90;
 }
 
 .streak-flame-svg {
@@ -4581,133 +4597,150 @@ html.embed-discord .app-footer {
   display: block;
 }
 
-.streak-flame-outer {
-  transform-origin: 50% 50%;
-  animation: streakOrbitOuter 5.5s linear infinite;
-}
-
-.streak-flame-inner {
-  transform-origin: 50% 50%;
-  animation: streakOrbitInner 3.6s ease-in-out infinite alternate;
-}
-
-.streak-flame-aura-circle {
-  fill: none;
-  stroke: var(--flame-rim, #ef4444);
-  stroke-width: var(--flame-rim-width, 3);
-  opacity: 0.75;
-  animation: streakAuraPulse 1.8s ease-in-out infinite alternate;
-}
-
-.streak-flame-tongue {
+.streak-flame-outer-body {
   fill: var(--flame-outer, #ef4444);
+  stroke: var(--flame-rim, #dc2626);
+  stroke-width: 2.6;
+  stroke-linejoin: round;
+  transform-origin: 60px 118px;
+  animation: flameSwayOuter 1.85s ease-in-out infinite alternate;
 }
 
-.streak-flame-core {
-  fill: var(--flame-core, #fca5a5);
+.streak-flame-mid-body {
+  fill: var(--flame-mid, #f87171);
+  transform-origin: 60px 116px;
+  animation: flameSwayMid 1.35s ease-in-out infinite alternate;
 }
 
-@keyframes streakOrbitOuter {
-  0% { transform: rotate(0deg) scale(0.98); }
-  50% { transform: rotate(180deg) scale(1.04); }
-  100% { transform: rotate(360deg) scale(0.98); }
+.streak-flame-core-body {
+  fill: var(--flame-core, #fee2e2);
+  transform-origin: 60px 116px;
+  animation: flameCoreFlicker 0.95s ease-in-out infinite alternate;
 }
 
-@keyframes streakOrbitInner {
-  0% { transform: rotate(0deg) scale(0.96); opacity: 0.88; }
-  100% { transform: rotate(-28deg) scale(1.06); opacity: 1; }
+.streak-flame-ember {
+  fill: var(--flame-mid, #f87171);
+  opacity: 0;
+  animation: flameEmberRise 1.7s ease-out infinite;
 }
 
-@keyframes streakAuraPulse {
-  0% { opacity: 0.56; }
-  100% { opacity: 0.94; }
+.streak-flame-ember.ember-2 {
+  animation-delay: 0.55s;
+}
+
+.streak-flame-ember.ember-3 {
+  fill: var(--flame-core, #fee2e2);
+  animation-delay: 1.05s;
+}
+
+@keyframes flameSwayOuter {
+  0% { transform: skewX(-2.5deg) scale(0.97, 0.96); }
+  50% { transform: skewX(2.2deg) scale(1.02, 1.04); }
+  100% { transform: skewX(-1.5deg) scale(0.99, 1.07); }
+}
+
+@keyframes flameSwayMid {
+  0% { transform: skewX(3deg) scale(0.96, 0.95); }
+  50% { transform: skewX(-2.8deg) scale(1.03, 1.05); }
+  100% { transform: skewX(2deg) scale(0.98, 1.08); }
+}
+
+@keyframes flameCoreFlicker {
+  0% { transform: scale(0.95, 0.92); opacity: 0.9; }
+  100% { transform: scale(1.04, 1.08); opacity: 1; }
+}
+
+@keyframes flameEmberRise {
+  0% { transform: translateY(4px) scale(0.75); opacity: 0; }
+  25% { opacity: 0.95; }
+  100% { transform: translateY(-16px) scale(0.25); opacity: 0; }
 }
 
 /* Tier 1 (1 min): Small Red Flame */
 .streak-flame-1 {
-  --flame-scale: 1.24;
+  --flame-scale: 1.04;
   --flame-blur: 4px;
-  --flame-rim-width: 2.5;
   --flame-outer: #dc2626;
-  --flame-core: #fca5a5;
+  --flame-mid: #f87171;
+  --flame-core: #fee2e2;
   --flame-rim: #ef4444;
   --flame-glow: rgba(239, 68, 68, 0.72);
 }
 
 /* Tier 2 (3 min): Vibrant Orange Flame */
 .streak-flame-3 {
-  --flame-scale: 1.33;
+  --flame-scale: 1.12;
   --flame-blur: 6px;
-  --flame-rim-width: 3;
   --flame-outer: #ff6b00;
-  --flame-core: #fed7aa;
-  --flame-rim: #fb923c;
+  --flame-mid: #fbbf24;
+  --flame-core: #fff7ed;
+  --flame-rim: #ea580c;
   --flame-glow: rgba(255, 107, 0, 0.82);
 }
 
 /* Tier 3 (5 min): Yellow Flame */
 .streak-flame-5 {
-  --flame-scale: 1.42;
+  --flame-scale: 1.20;
   --flame-blur: 7px;
-  --flame-rim-width: 3.4;
   --flame-outer: #eab308;
-  --flame-core: #fef08a;
-  --flame-rim: #facc15;
+  --flame-mid: #fde047;
+  --flame-core: #fefce8;
+  --flame-rim: #ca8a04;
   --flame-glow: rgba(250, 204, 21, 0.85);
 }
 
 /* Tier 4 (7 min): Yellow-White Flame */
 .streak-flame-7 {
-  --flame-scale: 1.51;
+  --flame-scale: 1.29;
   --flame-blur: 8px;
-  --flame-rim-width: 3.8;
-  --flame-outer: #fde047;
+  --flame-outer: #facc15;
+  --flame-mid: #fef9c3;
   --flame-core: #fefce8;
-  --flame-rim: #fef9c3;
+  --flame-rim: #eab308;
   --flame-glow: rgba(254, 240, 138, 0.9);
 }
 
 /* Tier 5 (9 min): Pure White Hot Flame */
 .streak-flame-9 {
-  --flame-scale: 1.60;
+  --flame-scale: 1.38;
   --flame-blur: 9px;
-  --flame-rim-width: 4.2;
-  --flame-outer: #f1f5f9;
+  --flame-outer: #e2e8f0;
+  --flame-mid: #ffffff;
   --flame-core: #ffffff;
-  --flame-rim: #ffffff;
+  --flame-rim: #cbd5e1;
   --flame-glow: rgba(255, 255, 255, 0.95);
 }
 
 /* Tier 6 (11 min): Blue-White Plasma Flame */
 .streak-flame-11 {
-  --flame-scale: 1.69;
+  --flame-scale: 1.47;
   --flame-blur: 10px;
-  --flame-rim-width: 4.6;
   --flame-outer: #60a5fa;
+  --flame-mid: #bfdbfe;
   --flame-core: #f0f9ff;
-  --flame-rim: #bae6fd;
+  --flame-rim: #3b82f6;
   --flame-glow: rgba(147, 197, 253, 0.95);
 }
 
 /* Tier 7 (13 min): Fiery Hot Blue Flame */
 .streak-flame-13 {
-  --flame-scale: 1.79;
+  --flame-scale: 1.56;
   --flame-blur: 12px;
-  --flame-rim-width: 5.2;
   --flame-outer: #2563eb;
-  --flame-core: #7dd3fc;
-  --flame-rim: #38bdf8;
+  --flame-mid: #38bdf8;
+  --flame-core: #bae6fd;
+  --flame-rim: #1d4ed8;
   --flame-glow: rgba(56, 189, 248, 0.98);
 }
 
 /* Tier 8 (15+ min): Maximum Blue Inferno + Name Ignition */
 .streak-flame-15 {
-  --flame-scale: 1.88;
+  --flame-scale: 1.66;
   --flame-blur: 14px;
-  --flame-rim-width: 5.6;
   --flame-outer: #1d4ed8;
-  --flame-core: #bae6fd;
-  --flame-rim: #38bdf8;
+  --flame-mid: #38bdf8;
+  --flame-core: #e0f2fe;
+  --flame-rim: #2563eb;
   --flame-glow: rgba(37, 99, 235, 1);
 }
 
@@ -4719,8 +4752,9 @@ html.embed-discord .app-footer {
 
 :is([data-theme="neomorphism-light"], [data-theme="neomorphism"]) .streak-flame-9 {
   --flame-outer: #cbd5e1;
+  --flame-mid: #f8fafc;
   --flame-core: #ffffff;
-  --flame-rim: #f8fafc;
+  --flame-rim: #94a3b8;
   --flame-glow: rgba(100, 116, 139, 0.65);
 }
 
@@ -4814,5 +4848,9 @@ html.embed-discord .app-footer {
   .header-streak-host {
     width: 24px;
     height: 24px;
+  }
+  .msg-bubble-streak-host {
+    width: 34px;
+    height: 34px;
   }
 }

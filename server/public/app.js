@@ -732,7 +732,7 @@
   const NOUNS = ['Pulsar', 'Voyager', 'Comet', 'Falcon', 'Orion', 'Nomad', 'Spark', 'Phoenix', 'Star', 'Specter', 'Drifter', 'Echo'];
 
   const DISTINGUISHED_USER_ICONS = ['🌟', '🚀', '🌙', '☀️', '🪐', '🔥', '⚡', '🧭', '🦋', '🦊', '🐬', '💎'];
-  const CLIENT_APP_VERSION = '1.7.0';
+  const CLIENT_APP_VERSION = '1.7.1';
 
   function formatUpdateLabel(version) {
     const clean = String(version || '').trim().replace(/^v/i, '');
@@ -741,10 +741,21 @@
 
   const DEFAULT_RELEASE_HISTORY = [
     {
+      version: '1.7.1',
+      label: formatUpdateLabel('1.7.1'),
+      updateNumber: 8,
+      commit: 'latest',
+      title: 'Embers Awakened: True Flames Behind the Veil',
+      highlights: [
+        'Reshaped the awakened Streak aura into living, rising flames burning strictly behind each profile circle',
+        'Preserved the hidden hierarchy of flames—each unseen milestone still intensifies and widens the blaze cleanly behind your identity'
+      ]
+    },
+    {
       version: '1.7.0',
       label: formatUpdateLabel('1.7.0'),
       updateNumber: 7,
-      commit: 'latest',
+      commit: 'ac4816e',
       title: 'Embers in the Void: A Secret Hierarchy of Flames',
       highlights: [
         'An unseen Streak now awakens for those who linger within World Chat—your quiet presence kindles an ember around your profile circle',
@@ -1419,28 +1430,13 @@
 
   function buildStreakFlameSvg() {
     return `
-      <svg class="streak-flame-svg" viewBox="0 0 100 100" aria-hidden="true">
-        <circle class="streak-flame-aura-circle" cx="50" cy="50" r="39"></circle>
-        <g class="streak-flame-outer">
-          <path class="streak-flame-tongue" d="M50,2 C54,11 58,16 55,21 C52,18 48,18 45,21 C42,16 46,11 50,2 Z"/>
-          <path class="streak-flame-tongue" d="M50,2 C54,11 58,16 55,21 C52,18 48,18 45,21 C42,16 46,11 50,2 Z" transform="rotate(45 50 50)"/>
-          <path class="streak-flame-tongue" d="M50,2 C54,11 58,16 55,21 C52,18 48,18 45,21 C42,16 46,11 50,2 Z" transform="rotate(90 50 50)"/>
-          <path class="streak-flame-tongue" d="M50,2 C54,11 58,16 55,21 C52,18 48,18 45,21 C42,16 46,11 50,2 Z" transform="rotate(135 50 50)"/>
-          <path class="streak-flame-tongue" d="M50,2 C54,11 58,16 55,21 C52,18 48,18 45,21 C42,16 46,11 50,2 Z" transform="rotate(180 50 50)"/>
-          <path class="streak-flame-tongue" d="M50,2 C54,11 58,16 55,21 C52,18 48,18 45,21 C42,16 46,11 50,2 Z" transform="rotate(225 50 50)"/>
-          <path class="streak-flame-tongue" d="M50,2 C54,11 58,16 55,21 C52,18 48,18 45,21 C42,16 46,11 50,2 Z" transform="rotate(270 50 50)"/>
-          <path class="streak-flame-tongue" d="M50,2 C54,11 58,16 55,21 C52,18 48,18 45,21 C42,16 46,11 50,2 Z" transform="rotate(315 50 50)"/>
-        </g>
-        <g class="streak-flame-inner">
-          <path class="streak-flame-core" d="M50,7 C53,13 55,17 53,21 L47,21 C45,17 47,13 50,7 Z" transform="rotate(22.5 50 50)"/>
-          <path class="streak-flame-core" d="M50,7 C53,13 55,17 53,21 L47,21 C45,17 47,13 50,7 Z" transform="rotate(67.5 50 50)"/>
-          <path class="streak-flame-core" d="M50,7 C53,13 55,17 53,21 L47,21 C45,17 47,13 50,7 Z" transform="rotate(112.5 50 50)"/>
-          <path class="streak-flame-core" d="M50,7 C53,13 55,17 53,21 L47,21 C45,17 47,13 50,7 Z" transform="rotate(157.5 50 50)"/>
-          <path class="streak-flame-core" d="M50,7 C53,13 55,17 53,21 L47,21 C45,17 47,13 50,7 Z" transform="rotate(202.5 50 50)"/>
-          <path class="streak-flame-core" d="M50,7 C53,13 55,17 53,21 L47,21 C45,17 47,13 50,7 Z" transform="rotate(247.5 50 50)"/>
-          <path class="streak-flame-core" d="M50,7 C53,13 55,17 53,21 L47,21 C45,17 47,13 50,7 Z" transform="rotate(292.5 50 50)"/>
-          <path class="streak-flame-core" d="M50,7 C53,13 55,17 53,21 L47,21 C45,17 47,13 50,7 Z" transform="rotate(337.5 50 50)"/>
-        </g>
+      <svg class="streak-flame-svg" viewBox="0 0 120 132" aria-hidden="true">
+        <path class="streak-flame-outer-body" d="M60,126 C26,126 10,104 12,78 C13,64 21,54 25,44 C27,54 29,57 34,53 C30,39 39,25 50,15 C49,25 53,28 57,23 C56,14 60,7 64,2 C76,17 85,32 82,48 C87,44 92,38 92,31 C104,47 110,67 107,87 C104,111 85,126 60,126 Z"/>
+        <path class="streak-flame-mid-body" d="M60,121 C34,121 21,103 23,82 C24,71 30,63 34,57 C35,64 39,65 42,61 C41,47 48,34 59,22 C68,36 74,47 72,58 C77,54 81,49 82,42 C92,57 96,74 94,91 C91,109 78,121 60,121 Z"/>
+        <path class="streak-flame-core-body" d="M60,117 C43,117 34,104 36,88 C37,78 44,68 53,55 C53,63 57,65 60,60 C60,52 63,46 66,42 C74,56 80,71 80,87 C80,105 71,117 60,117 Z"/>
+        <circle class="streak-flame-ember ember-1" cx="29" cy="30" r="2.2"/>
+        <circle class="streak-flame-ember ember-2" cx="89" cy="23" r="2.0"/>
+        <circle class="streak-flame-ember ember-3" cx="46" cy="11" r="1.8"/>
       </svg>
     `;
   }
@@ -1504,7 +1500,7 @@
       if (msgEl._msgData) {
         msgEl._msgData.streakMinutes = streakMinutes;
       }
-      const avatarHost = msgEl.querySelector('.msg-bubble-avatar');
+      const avatarHost = msgEl.querySelector('.msg-bubble-streak-host') || msgEl.querySelector('.msg-bubble-avatar');
       if (avatarHost) {
         applyStreakFlameToAvatarHost(avatarHost, streakMinutes);
       }
@@ -1540,19 +1536,23 @@
       : '';
     if (avatarUrl) {
       return `
-        <div class="msg-bubble-avatar${tierClass}" title="${safeName} ${icon}" style="background: var(--bg-card);">
+        <div class="streak-avatar-host msg-bubble-streak-host${tierClass}">
           ${flameRingHtml}
-          <img src="${avatarUrl}" class="msg-bubble-avatar-img" alt="${safeName}" loading="lazy">
-          <span class="msg-distinguished-badge" title="Distinguished icon">${icon}</span>
+          <div class="msg-bubble-avatar" title="${safeName} ${icon}" style="background: var(--bg-card);">
+            <img src="${avatarUrl}" class="msg-bubble-avatar-img" alt="${safeName}" loading="lazy">
+            <span class="msg-distinguished-badge" title="Distinguished icon">${icon}</span>
+          </div>
         </div>
       `;
     }
     const topStop = adjustHexColor(safeColor, 18);
     const bottomStop = adjustHexColor(safeColor, -22);
     return `
-      <div class="msg-bubble-avatar${tierClass}" title="${safeName} ${icon}" style="background: linear-gradient(145deg, ${topStop}, ${bottomStop});">
+      <div class="streak-avatar-host msg-bubble-streak-host${tierClass}">
         ${flameRingHtml}
-        <span class="msg-bubble-avatar-glyph" aria-hidden="true">${icon}</span>
+        <div class="msg-bubble-avatar" title="${safeName} ${icon}" style="background: linear-gradient(145deg, ${topStop}, ${bottomStop});">
+          <span class="msg-bubble-avatar-glyph" aria-hidden="true">${icon}</span>
+        </div>
       </div>
     `;
   }
