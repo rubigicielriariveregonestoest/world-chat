@@ -726,7 +726,7 @@
   const NOUNS = ['Pulsar', 'Voyager', 'Comet', 'Falcon', 'Orion', 'Nomad', 'Spark', 'Phoenix', 'Star', 'Specter', 'Drifter', 'Echo'];
 
   const DISTINGUISHED_USER_ICONS = ['🌟', '🚀', '🌙', '☀️', '🪐', '🔥', '⚡', '🧭', '🦋', '🦊', '🐬', '💎'];
-  const CLIENT_APP_VERSION = '1.9.0';
+  const CLIENT_APP_VERSION = '1.9.1';
 
   function formatUpdateLabel(version) {
     const clean = String(version || '').trim().replace(/^v/i, '');
@@ -735,10 +735,20 @@
 
   const DEFAULT_RELEASE_HISTORY = [
     {
+      version: '1.9.1',
+      label: formatUpdateLabel('1.9.1'),
+      updateNumber: 10,
+      commit: 'latest',
+      title: 'Fix Missing Chat Bubbles on Send',
+      highlights: [
+        'Fixed a client rendering error where missing HTML attribute escaping blocked newly sent messages and chat history bubbles from appearing in the live feed'
+      ]
+    },
+    {
       version: '1.9.0',
       label: formatUpdateLabel('1.9.0'),
       updateNumber: 9,
-      commit: 'latest',
+      commit: '5acd38c',
       title: 'Solar Crown Returns: Switchable Streak Forms',
       highlights: [
         'The original orbiting solar crown around profile circles returns by default, sculpted cleanly for both Light and Dark skies',
@@ -1397,6 +1407,16 @@
       glyph.textContent = icon;
       el.appendChild(glyph);
     }
+  }
+
+  /** Escape arbitrary text cleanly before interpolating into HTML text or attribute values. */
+  function escapeHtml(raw) {
+    return String(raw ?? '')
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;')
+      .replace(/'/g, '&#039;');
   }
 
   function buildBubbleAvatarHtml(avatarUrl, username, color, userIcon, streakMinutes = 0, userId = '') {
@@ -2311,14 +2331,19 @@
     messagesList.innerHTML = '';
     if (Array.isArray(historyMessages)) {
       historyMessages.forEach((msg) => {
-        if (msg && msg.userId && typeof msg.streakMinutes === 'number' && Number.isFinite(msg.streakMinutes)) {
+        if (!msg || typeof msg !== 'object') return;
+        if (msg.userId && typeof msg.streakMinutes === 'number' && Number.isFinite(msg.streakMinutes)) {
           const histMins = Math.max(0, Math.floor(msg.streakMinutes));
           const prevMins = userStreakMap.get(msg.userId) || 0;
           if (histMins > prevMins) {
             userStreakMap.set(msg.userId, histMins);
           }
         }
-        appendMessage(msg, msg.userId === state.userId);
+        try {
+          appendMessage(msg, msg.userId === state.userId);
+        } catch (err) {
+          console.error('[WorldChat] Failed to render history message:', err);
+        }
       });
     }
     scrollToBottom(true);
