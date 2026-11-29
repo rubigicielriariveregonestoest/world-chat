@@ -1,7 +1,7 @@
 /*
  * Centralized Release Manifest & Semantic Versioning Registry
  * Traces the full patch progression chronologically from world_chat_plan.md
- * ("Update 1.0.0") to the present ("Update 1.9.1"), keeping /api/version,
+ * ("Update 1.0.0") to the present ("Update 1.9.2"), keeping /api/version,
  * Socket.IO popups, and Settings -> App Updates history cleanly synchronized.
  */
 const pkg = require('../package.json');
@@ -13,13 +13,25 @@ function formatUpdateLabel(version) {
   return SEMVER_REGEX.test(clean) ? `Update ${clean}` : `Update 1.0.0`;
 }
 
-// Chronological newest-first changelog tracing every milestone from initial launch (1.0.0) to present (1.9.1)
+// Chronological newest-first changelog tracing every milestone from initial launch (1.0.0) to present (1.9.2)
 const RELEASE_HISTORY = [
+  {
+    version: '1.9.2',
+    label: formatUpdateLabel('1.9.2'),
+    updateNumber: 11,
+    commit: 'latest',
+    title: 'Expanded Orbit Rays & Restored Behind-Avatar Flame Style',
+    highlights: [
+      'Fixed Orbit Rays streak visibility by expanding its size and span by 40% around circular profile pictures',
+      'Removed flames beside usernames and renamed "Beside Name" to "Flame", restoring the volumetric 3D neomorphic fire behind avatars scaled down 10% for balanced framing',
+      'Aligned all Orbit Rays, Flame, counter, and ignited name styles cleanly across both Light and Dark themes'
+    ]
+  },
   {
     version: '1.9.1',
     label: formatUpdateLabel('1.9.1'),
     updateNumber: 10,
-    commit: 'latest',
+    commit: 'df908ad',
     title: 'Fix Missing Chat Bubbles on Send',
     highlights: [
       'Fixed a client rendering error where missing HTML attribute escaping blocked newly sent messages and chat history bubbles from appearing in the live feed'
