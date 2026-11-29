@@ -6,13 +6,7 @@
  */
 // World Chat — Client Application
 (() => {
-  // --- Discord Embed Mode & Cross-Origin Safe Storage ---
-  const urlParams = new URLSearchParams(window.location.search);
-  const isDiscordEmbed = urlParams.get('embed') === 'discord';
-  if (isDiscordEmbed) {
-    document.documentElement.classList.add('embed-discord');
-  }
-
+  // --- Defensive Cross-Frame Safe Storage ---
   const memoryStorageFallback = new Map();
   function safeStorageGet(key) {
     try {
@@ -732,7 +726,7 @@
   const NOUNS = ['Pulsar', 'Voyager', 'Comet', 'Falcon', 'Orion', 'Nomad', 'Spark', 'Phoenix', 'Star', 'Specter', 'Drifter', 'Echo'];
 
   const DISTINGUISHED_USER_ICONS = ['🌟', '🚀', '🌙', '☀️', '🪐', '🔥', '⚡', '🧭', '🦋', '🦊', '🐬', '💎'];
-  const CLIENT_APP_VERSION = '1.7.1';
+  const CLIENT_APP_VERSION = '1.7.2';
 
   function formatUpdateLabel(version) {
     const clean = String(version || '').trim().replace(/^v/i, '');
@@ -741,10 +735,22 @@
 
   const DEFAULT_RELEASE_HISTORY = [
     {
+      version: '1.7.2',
+      label: formatUpdateLabel('1.7.2'),
+      updateNumber: 9,
+      commit: 'latest',
+      title: 'Boundless Embers, Adaptive Identities & Strict Safe Mode',
+      highlights: [
+        'Freed the Streak flames from visual edges so the embers glow naturally across both Light and Dark themes without boundary lines',
+        'Harmonized pinnacle name flames with each user\'s chosen accent hue for clear readability in every lighting mode',
+        'Matched Light-theme Settings depth to Dark mode, tightened Safe Mode to reveal blurred photos only on Click to View, and removed the Discord iframe embed'
+      ]
+    },
+    {
       version: '1.7.1',
       label: formatUpdateLabel('1.7.1'),
       updateNumber: 8,
-      commit: 'latest',
+      commit: '1c75c9d',
       title: 'Embers Awakened: True Flames Behind the Veil',
       highlights: [
         'Reshaped the awakened Streak aura into living, rising flames burning strictly behind each profile circle',
@@ -768,11 +774,10 @@
       label: formatUpdateLabel('1.6.0'),
       updateNumber: 6,
       commit: '4d9ea09',
-      title: 'Idle Pop Notifications, Popup History Split & Discord iFrame',
+      title: 'Idle Pop Notifications & Popup History Split',
       highlights: [
         'Added PC and mobile idle pop notifications (floating jump-to-chat card, tab badge, and browser alerts) whenever someone chats while you are idle or away',
-        'Update popups now showcase only Latest Highlights while Settings -> App Updates holds the complete traced History of Changes',
-        'Added Discord-ready iframe embedding with adaptive layout mode (?embed=discord) and copyable embed generator'
+        'Update popups now showcase only Latest Highlights while Settings -> App Updates holds the complete traced History of Changes'
       ]
     },
     {
@@ -1134,7 +1139,6 @@
   const modalPreviewName = document.getElementById('modal-preview-name');
 
   const checkUpdateBtn = document.getElementById('check-update-btn');
-  const openDiscordIframeBtn = document.getElementById('open-discord-iframe-btn');
   const dropdownVersionBadge = document.getElementById('dropdown-version-badge');
   const updateNoticeModal = document.getElementById('update-notice-modal');
   const closeUpdateNoticeBtn = document.getElementById('close-update-notice');
@@ -1146,12 +1150,6 @@
   const updateHistorySection = document.getElementById('update-history-section');
   const updatePopupHistoryHint = document.getElementById('update-popup-history-hint');
   const updateHistoryList = document.getElementById('update-history-list');
-
-  const discordIframeModal = document.getElementById('discord-iframe-modal');
-  const closeDiscordIframeBtn = document.getElementById('close-discord-iframe');
-  const closeDiscordIframeOkBtn = document.getElementById('close-discord-iframe-btn');
-  const discordIframeCode = document.getElementById('discord-iframe-code');
-  const copyDiscordIframeBtn = document.getElementById('copy-discord-iframe-btn');
 
   const idleNotifContainer = document.getElementById('idle-notif-container');
   const idleNotifCard = document.getElementById('idle-notif-card');
@@ -1415,22 +1413,18 @@
   ];
 
   const NAME_FLAME_SVG = `
-    <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
-      <path d="M12.6 2C12.9 5.3 10.6 7.4 9.5 9.2C8.6 10.7 8.8 12.1 9.4 13.1C8.3 12.5 7.7 11.1 7.9 9.7C5.8 11.4 4.8 13.9 5.3 16.4C5.9 19.6 8.8 22 12.1 22C15.9 22 19 19 19 15.1C19 12.2 17.5 9.9 15.7 8.1C14.4 6.8 13.1 4.9 12.6 2Z" fill="url(#wcNameFlameGrad)"/>
-      <path d="M12.2 11.2C10.4 13 9.7 14.9 10.1 16.7C10.5 18.4 11.7 19.4 13 19.4C14.7 19.4 16 18 16 16.1C16 14.3 14.3 12.8 12.2 11.2Z" fill="#e0f7ff"/>
-      <defs>
-        <linearGradient id="wcNameFlameGrad" x1="12" y1="2" x2="12" y2="22" gradientUnits="userSpaceOnUse">
-          <stop offset="0%" stop-color="#bae6fd"/>
-          <stop offset="52%" stop-color="#38bdf8"/>
-          <stop offset="100%" stop-color="#1d4ed8"/>
-        </linearGradient>
-      </defs>
+    <svg viewBox="-4 -4 32 32" aria-hidden="true">
+      <path class="name-flame-halo" d="M12.6 0.6C13 4.8 10.2 7.2 8.9 9.2C7.8 10.9 8.1 12.6 8.8 13.7C7.4 13 6.7 11.4 6.9 9.8C4.4 11.8 3.2 14.7 3.8 17.6C4.5 21.1 7.9 23.8 12.1 23.8C16.8 23.8 20.6 20.1 20.6 15.3C20.6 11.8 18.7 9.1 16.5 7C14.9 5.5 13.3 3.4 12.6 0.6Z"/>
+      <path class="name-flame-outer" d="M12.6 2C12.9 5.3 10.6 7.4 9.5 9.2C8.6 10.7 8.8 12.1 9.4 13.1C8.3 12.5 7.7 11.1 7.9 9.7C5.8 11.4 4.8 13.9 5.3 16.4C5.9 19.6 8.8 22 12.1 22C15.9 22 19 19 19 15.1C19 12.2 17.5 9.9 15.7 8.1C14.4 6.8 13.1 4.9 12.6 2Z"/>
+      <path class="name-flame-core" d="M12.2 11.2C10.4 13 9.7 14.9 10.1 16.7C10.5 18.4 11.7 19.4 13 19.4C14.7 19.4 16 18 16 16.1C16 14.3 14.3 12.8 12.2 11.2Z"/>
     </svg>
   `;
 
   function buildStreakFlameSvg() {
     return `
-      <svg class="streak-flame-svg" viewBox="0 0 120 132" aria-hidden="true">
+      <svg class="streak-flame-svg" viewBox="-45 -45 210 225" aria-hidden="true">
+        <path class="streak-flame-halo-outer" d="M60,126 C26,126 10,104 12,78 C13,64 21,54 25,44 C27,54 29,57 34,53 C30,39 39,25 50,15 C49,25 53,28 57,23 C56,14 60,7 64,2 C76,17 85,32 82,48 C87,44 92,38 92,31 C104,47 110,67 107,87 C104,111 85,126 60,126 Z"/>
+        <path class="streak-flame-halo-inner" d="M60,126 C26,126 10,104 12,78 C13,64 21,54 25,44 C27,54 29,57 34,53 C30,39 39,25 50,15 C49,25 53,28 57,23 C56,14 60,7 64,2 C76,17 85,32 82,48 C87,44 92,38 92,31 C104,47 110,67 107,87 C104,111 85,126 60,126 Z"/>
         <path class="streak-flame-outer-body" d="M60,126 C26,126 10,104 12,78 C13,64 21,54 25,44 C27,54 29,57 34,53 C30,39 39,25 50,15 C49,25 53,28 57,23 C56,14 60,7 64,2 C76,17 85,32 82,48 C87,44 92,38 92,31 C104,47 110,67 107,87 C104,111 85,126 60,126 Z"/>
         <path class="streak-flame-mid-body" d="M60,121 C34,121 21,103 23,82 C24,71 30,63 34,57 C35,64 39,65 42,61 C41,47 48,34 59,22 C68,36 74,47 72,58 C77,54 81,49 82,42 C92,57 96,74 94,91 C91,109 78,121 60,121 Z"/>
         <path class="streak-flame-core-body" d="M60,117 C43,117 34,104 36,88 C37,78 44,68 53,55 C53,63 57,65 60,60 C60,52 63,46 66,42 C74,56 80,71 80,87 C80,105 71,117 60,117 Z"/>
@@ -1439,6 +1433,71 @@
         <circle class="streak-flame-ember ember-3" cx="46" cy="11" r="1.8"/>
       </svg>
     `;
+  }
+
+  function normalizeSixHex(rawHex) {
+    const trimmed = String(rawHex || '').trim();
+    if (/^#[0-9a-fA-F]{6}$/.test(trimmed)) return trimmed.toLowerCase();
+    if (/^#[0-9a-fA-F]{3}$/.test(trimmed)) {
+      return `#${trimmed[1]}${trimmed[1]}${trimmed[2]}${trimmed[2]}${trimmed[3]}${trimmed[3]}`.toLowerCase();
+    }
+    return '#38bdf8';
+  }
+
+  function buildUserNameFlameTheme(rawHex, themeOverride = state.theme) {
+    const baseHex = normalizeSixHex(rawHex);
+    const isLight = getThemeKey(themeOverride) === 'neomorphism-light';
+    const { r, g, b } = hexToRgb(baseHex);
+    const luminance = (0.299 * r + 0.587 * g + 0.114 * b) / 255;
+
+    let readableHex = baseHex;
+    if (isLight && luminance > 0.50) {
+      readableHex = adjustHexColor(baseHex, -Math.round((luminance - 0.42) * 200));
+    } else if (!isLight && luminance < 0.45) {
+      readableHex = adjustHexColor(baseHex, Math.round((0.55 - luminance) * 200));
+    }
+
+    const rr = hexToRgb(readableHex);
+    return {
+      c1: adjustHexColor(readableHex, isLight ? 24 : 62),
+      c2: readableHex,
+      c3: adjustHexColor(readableHex, isLight ? -32 : -20),
+      glow: `rgba(${rr.r}, ${rr.g}, ${rr.b}, ${isLight ? 0.30 : 0.70})`,
+      outer: readableHex,
+      core: adjustHexColor(readableHex, isLight ? 72 : 98),
+      halo: `rgba(${rr.r}, ${rr.g}, ${rr.b}, ${isLight ? 0.22 : 0.32})`
+    };
+  }
+
+  function applyUserAccentFlameStyles(nameEl, flameSlotEl, rawColor, isIgnited, themeOverride = state.theme) {
+    const palette = buildUserNameFlameTheme(rawColor, themeOverride);
+    if (nameEl) {
+      if (isIgnited) {
+        nameEl.style.setProperty('--name-flame-c1', palette.c1);
+        nameEl.style.setProperty('--name-flame-c2', palette.c2);
+        nameEl.style.setProperty('--name-flame-c3', palette.c3);
+        nameEl.style.setProperty('--name-flame-glow', palette.glow);
+      } else {
+        nameEl.style.removeProperty('--name-flame-c1');
+        nameEl.style.removeProperty('--name-flame-c2');
+        nameEl.style.removeProperty('--name-flame-c3');
+        nameEl.style.removeProperty('--name-flame-glow');
+      }
+      nameEl.classList.toggle('streak-name-ignited', isIgnited);
+    }
+    if (flameSlotEl) {
+      if (isIgnited) {
+        flameSlotEl.style.setProperty('--name-flame-outer', palette.outer);
+        flameSlotEl.style.setProperty('--name-flame-core', palette.core);
+        flameSlotEl.style.setProperty('--name-flame-halo', palette.halo);
+        if (!flameSlotEl.innerHTML.trim()) {
+          flameSlotEl.innerHTML = NAME_FLAME_SVG;
+        }
+        flameSlotEl.classList.remove('hidden');
+      } else {
+        flameSlotEl.classList.add('hidden');
+      }
+    }
   }
 
   function resolveStreakTier(streakMinutes) {
@@ -1473,21 +1532,9 @@
     }
   }
 
-  function applyStreakFlameToNameEl(nameEl, flameSlotEl, streakMinutes) {
+  function applyStreakFlameToNameEl(nameEl, flameSlotEl, streakMinutes, accentColor = state.color) {
     const meta = resolveStreakTier(streakMinutes);
-    if (nameEl) {
-      nameEl.classList.toggle('streak-name-ignited', meta.nameIgnited);
-    }
-    if (flameSlotEl) {
-      if (meta.nameIgnited) {
-        if (!flameSlotEl.innerHTML.trim()) {
-          flameSlotEl.innerHTML = NAME_FLAME_SVG;
-        }
-        flameSlotEl.classList.remove('hidden');
-      } else {
-        flameSlotEl.classList.add('hidden');
-      }
-    }
+    applyUserAccentFlameStyles(nameEl, flameSlotEl, accentColor, meta.nameIgnited, state.theme);
   }
 
   const userStreakMap = new Map();
@@ -1506,21 +1553,32 @@
       }
       const authorEl = msgEl.querySelector('.msg-author-external');
       if (authorEl) {
+        const authorColor = (msgEl._msgData && msgEl._msgData.color) || state.color;
         const authorTextEl = authorEl.querySelector('.msg-author-name-text');
         const authorFlameSlot = authorEl.querySelector('.msg-author-flame-slot');
-        if (authorTextEl) {
-          authorTextEl.classList.toggle('streak-name-ignited', meta.nameIgnited);
-        }
-        if (authorFlameSlot) {
-          if (meta.nameIgnited) {
-            if (!authorFlameSlot.innerHTML.trim()) {
-              authorFlameSlot.innerHTML = NAME_FLAME_SVG;
-            }
-            authorFlameSlot.classList.remove('hidden');
-          } else {
-            authorFlameSlot.classList.add('hidden');
-          }
-        }
+        applyUserAccentFlameStyles(authorTextEl, authorFlameSlot, authorColor, meta.nameIgnited, state.theme);
+      }
+    });
+  }
+
+  function refreshAllIgnitedNamesForTheme() {
+    if (!messagesList) return;
+    const msgEls = messagesList.querySelectorAll('.message-item');
+    msgEls.forEach((msgEl) => {
+      const msg = msgEl._msgData;
+      if (!msg) return;
+      const mins = Math.max(0, Math.floor(Number(msg.streakMinutes != null ? msg.streakMinutes : (userStreakMap.get(msg.userId) || 0)) || 0));
+      const meta = resolveStreakTier(mins);
+      if (!meta.nameIgnited) return;
+      const authorEl = msgEl.querySelector('.msg-author-external');
+      if (authorEl) {
+        applyUserAccentFlameStyles(
+          authorEl.querySelector('.msg-author-name-text'),
+          authorEl.querySelector('.msg-author-flame-slot'),
+          msg.color,
+          true,
+          state.theme
+        );
       }
     });
   }
@@ -1793,6 +1851,8 @@
     }
 
     applyWidgetColors(customColorsOverride || getActiveWidgetColors(activeTheme), activeTheme);
+    updateHeaderProfile();
+    refreshAllIgnitedNamesForTheme();
 
     if (window.setCelestialTheme) {
       window.setCelestialTheme(activeTheme);
@@ -1957,7 +2017,7 @@
       if (updateNoticeModal) {
         openUpdateNoticeModal(release, liveUpdateAvailable, true);
       }
-    } else if (!isDiscordEmbed && (liveUpdateAvailable || isUnseenRelease)) {
+    } else if (liveUpdateAvailable || isUnseenRelease) {
       if (updateNoticeModal && updateNoticeModal.classList.contains('hidden')) {
         openUpdateNoticeModal(release, liveUpdateAvailable, false);
       }
@@ -2016,82 +2076,6 @@
           showToast(`World Chat updated to ${formatUpdateLabel(targetVersion)}!`, 'info');
         }, 320);
       }
-    });
-  }
-
-  // --- Discord iFrame Embed Generator Modal ---
-  function buildDiscordIframeSnippet() {
-    const origin = (window.location && window.location.origin && window.location.origin !== 'null')
-      ? window.location.origin
-      : 'https://your-world-chat-host.example';
-    return [
-      '<iframe',
-      `  src="${origin}/?embed=discord"`,
-      '  title="World Chat Live Embed"',
-      '  width="100%"',
-      '  height="680"',
-      '  style="border:0;border-radius:16px;overflow:hidden;max-width:960px;"',
-      '  loading="lazy"',
-      '  allow="clipboard-write; fullscreen; autoplay"',
-      '  referrerpolicy="strict-origin-when-cross-origin"',
-      '></iframe>'
-    ].join('\n');
-  }
-
-  function openDiscordIframeModal() {
-    if (!discordIframeModal) return;
-    if (discordIframeCode) {
-      discordIframeCode.value = buildDiscordIframeSnippet();
-    }
-    SoundFX.modalOpen();
-    discordIframeModal.classList.remove('hidden');
-  }
-
-  function closeDiscordIframeModal() {
-    if (!discordIframeModal || discordIframeModal.classList.contains('hidden')) return;
-    SoundFX.modalClose();
-    discordIframeModal.classList.add('hidden');
-  }
-
-  if (openDiscordIframeBtn) {
-    openDiscordIframeBtn.addEventListener('click', () => {
-      SoundFX.click();
-      if (profileDropdownMenu) profileDropdownMenu.classList.add('hidden');
-      if (profileBtn) {
-        profileBtn.classList.remove('active');
-        profileBtn.setAttribute('aria-expanded', 'false');
-      }
-      openDiscordIframeModal();
-    });
-  }
-
-  if (closeDiscordIframeBtn) closeDiscordIframeBtn.addEventListener('click', closeDiscordIframeModal);
-  if (closeDiscordIframeOkBtn) closeDiscordIframeOkBtn.addEventListener('click', closeDiscordIframeModal);
-  if (discordIframeModal) {
-    discordIframeModal.addEventListener('click', (e) => {
-      if (e.target === discordIframeModal) closeDiscordIframeModal();
-    });
-  }
-
-  if (copyDiscordIframeBtn && discordIframeCode) {
-    copyDiscordIframeBtn.addEventListener('click', async () => {
-      SoundFX.click();
-      const snippet = discordIframeCode.value || buildDiscordIframeSnippet();
-      let copied = false;
-      try {
-        if (navigator.clipboard && navigator.clipboard.writeText) {
-          await navigator.clipboard.writeText(snippet);
-          copied = true;
-        }
-      } catch (_) {}
-      if (!copied) {
-        try {
-          discordIframeCode.focus();
-          discordIframeCode.select();
-          copied = document.execCommand('copy');
-        } catch (_) {}
-      }
-      showToast(copied ? 'Discord iframe HTML copied!' : 'Select and copy the iframe HTML snippet.', copied ? 'info' : 'error');
     });
   }
 
@@ -2491,16 +2475,17 @@
           : (userStreakMap.has(senderId) ? userStreakMap.get(senderId) : 0);
         const streakMeta = resolveStreakTier(msgStreak);
         if (!el.querySelector('.msg-author-external')) {
+          const safeAuthorColor = /^#([0-9a-fA-F]{3}|[0-9a-fA-F]{6})$/.test(msg.color) ? msg.color : '#38bdf8';
           const authorDiv = document.createElement('div');
           authorDiv.className = 'msg-author-external';
-          authorDiv.style.color = /^#([0-9a-fA-F]{3}|[0-9a-fA-F]{6})$/.test(msg.color) ? msg.color : '#38bdf8';
+          authorDiv.style.color = safeAuthorColor;
           const nameSpan = document.createElement('span');
-          nameSpan.className = `msg-author-name-text${streakMeta.nameIgnited ? ' streak-name-ignited' : ''}`;
+          nameSpan.className = 'msg-author-name-text';
           nameSpan.textContent = msg.username || 'Guest';
           const flameSpan = document.createElement('span');
-          flameSpan.className = `streak-name-flame-slot msg-author-flame-slot${streakMeta.nameIgnited ? '' : ' hidden'}`;
+          flameSpan.className = 'streak-name-flame-slot msg-author-flame-slot hidden';
           flameSpan.setAttribute('aria-hidden', 'true');
-          if (streakMeta.nameIgnited) flameSpan.innerHTML = NAME_FLAME_SVG;
+          applyUserAccentFlameStyles(nameSpan, flameSpan, safeAuthorColor, streakMeta.nameIgnited, state.theme);
           authorDiv.appendChild(nameSpan);
           authorDiv.appendChild(flameSpan);
           el.insertBefore(authorDiv, el.firstChild);
@@ -2928,10 +2913,17 @@
     const effectiveStreak = Math.max(0, Math.floor(Number(rawStreak) || 0));
     const authorStreakMeta = resolveStreakTier(effectiveStreak);
     const ignitedClass = authorStreakMeta.nameIgnited ? ' streak-name-ignited' : '';
-    const authorFlameHtml = `<span class="streak-name-flame-slot msg-author-flame-slot${authorStreakMeta.nameIgnited ? '' : ' hidden'}" aria-hidden="true">${authorStreakMeta.nameIgnited ? NAME_FLAME_SVG : ''}</span>`;
+    const authorPalette = buildUserNameFlameTheme(safeAuthorColor, state.theme);
+    const authorNameStyle = authorStreakMeta.nameIgnited
+      ? ` style="--name-flame-c1:${authorPalette.c1};--name-flame-c2:${authorPalette.c2};--name-flame-c3:${authorPalette.c3};--name-flame-glow:${authorPalette.glow};"`
+      : '';
+    const authorFlameStyle = authorStreakMeta.nameIgnited
+      ? ` style="--name-flame-outer:${authorPalette.outer};--name-flame-core:${authorPalette.core};--name-flame-halo:${authorPalette.halo};"`
+      : '';
+    const authorFlameHtml = `<span class="streak-name-flame-slot msg-author-flame-slot${authorStreakMeta.nameIgnited ? '' : ' hidden'}"${authorFlameStyle} aria-hidden="true">${authorStreakMeta.nameIgnited ? NAME_FLAME_SVG : ''}</span>`;
 
     const authorHtml = !isConsecutive
-      ? `<div class="msg-author-external" style="color: ${safeAuthorColor}"><span class="msg-author-name-text${ignitedClass}">${safeAuthorName}</span>${authorFlameHtml}</div>`
+      ? `<div class="msg-author-external" style="color: ${safeAuthorColor}"><span class="msg-author-name-text${ignitedClass}"${authorNameStyle}>${safeAuthorName}</span>${authorFlameHtml}</div>`
       : '';
     const avatarSlotHtml = !isConsecutive
       ? `<div class="msg-bubble-avatar-slot">${buildBubbleAvatarHtml(safeAvatarUrl, msg.username, safeAuthorColor, safeUserIcon, effectiveStreak)}</div>`
@@ -3106,14 +3098,13 @@
       });
     }
 
-    // Click handler for images: unblur or open lightbox
-    const imgEl = item.querySelector('.msg-image');
-    if (imgEl) {
-      imgEl.addEventListener('click', (e) => {
-        const container = imgEl.closest('.msg-image-container');
-        if (state.safeMode && !container.classList.contains('unblurred')) {
+    // Click handler for images: require clicking blurred container / Click to View pill to reveal, then lightbox
+    const imgContainerEl = item.querySelector('.msg-image-container');
+    if (imgContainerEl) {
+      imgContainerEl.addEventListener('click', () => {
+        if (state.safeMode && !imgContainerEl.classList.contains('unblurred')) {
           SoundFX.click();
-          container.classList.add('unblurred');
+          imgContainerEl.classList.add('unblurred');
         } else {
           openLightbox(msg.imageUrl);
         }
@@ -4307,8 +4298,7 @@
       const deleteWasOpen = deleteConfirmModal && !deleteConfirmModal.classList.contains('hidden');
       const reminderWasOpen = photoReminderModal && !photoReminderModal.classList.contains('hidden');
       const reactionUsersWasOpen = reactionUsersModal && !reactionUsersModal.classList.contains('hidden');
-      const discordIframeWasOpen = discordIframeModal && !discordIframeModal.classList.contains('hidden');
-      const modalOpen = !lightboxModal.classList.contains('hidden') || profileWasOpen || updateWasOpen || deleteWasOpen || reminderWasOpen || reactionUsersWasOpen || discordIframeWasOpen;
+      const modalOpen = !lightboxModal.classList.contains('hidden') || profileWasOpen || updateWasOpen || deleteWasOpen || reminderWasOpen || reactionUsersWasOpen;
       if (modalOpen) {
         SoundFX.modalClose();
       }
@@ -4338,7 +4328,6 @@
       }
       if (photoReminderModal) photoReminderModal.classList.add('hidden');
       if (reactionUsersModal) closeReactionUsersModal();
-      if (discordIframeModal) discordIframeModal.classList.add('hidden');
     }
   });
 })();

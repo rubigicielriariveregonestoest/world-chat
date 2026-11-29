@@ -127,7 +127,7 @@ body {
     height: 94vh;
     border-radius: 0;
     border: none;
-    overflow: hidden;
+    overflow: visible;
   }
 }
 
@@ -141,7 +141,7 @@ body {
 .app-header {
   min-height: var(--header-height);
   height: auto;
-  padding: max(14px, env(safe-area-inset-top, 14px)) 18px 10px 18px;
+  padding: max(18px, env(safe-area-inset-top, 18px)) 20px 12px 20px;
   background: transparent;
   backdrop-filter: none;
   -webkit-backdrop-filter: none;
@@ -152,6 +152,7 @@ body {
   z-index: 10;
   gap: 12px;
   flex-shrink: 0;
+  overflow: visible;
 }
 
 .header-left {
@@ -169,6 +170,7 @@ body {
   gap: 10px;
   flex-wrap: nowrap;
   flex-shrink: 0;
+  overflow: visible;
 }
 
 .glass-pill {
@@ -435,6 +437,7 @@ body {
   transition: transform 0.16s cubic-bezier(0.16, 1, 0.3, 1);
   white-space: nowrap;
   flex-shrink: 0;
+  overflow: visible;
 }
 
 .profile-pill:hover {
@@ -695,7 +698,7 @@ body {
 .chat-viewport {
   flex: 1;
   overflow-y: auto;
-  padding: 20px;
+  padding: 20px 20px 20px 34px;
   display: flex;
   flex-direction: column;
   gap: 16px;
@@ -1727,13 +1730,20 @@ body {
   border-color: var(--accent-cyan);
 }
 
-/* Safe mode blur */
+/* Safe mode blur: stays blurred on hover until Click to View is clicked */
 .safe-blur .msg-image {
-  filter: blur(16px);
+  filter: blur(18px);
+  opacity: 0.7;
+  transition: filter 0.25s ease, opacity 0.25s ease, border-color 0.2s ease;
+}
+
+.safe-blur .msg-image-container:not(.unblurred):hover .msg-image {
+  transform: none;
+  border-color: var(--border-color);
+  filter: blur(18px);
   opacity: 0.7;
 }
 
-.safe-blur .msg-image:hover,
 .unblurred .msg-image {
   filter: none !important;
   opacity: 1 !important;
@@ -1747,13 +1757,30 @@ body {
   top: 50%;
   left: 50%;
   transform: translate(-50%, -50%);
-  background: rgba(0, 0, 0, 0.85);
-  padding: 6px 12px;
-  border-radius: 20px;
-  font-size: 0.75rem;
-  color: #fff;
-  pointer-events: none;
+  background: var(--accent-cyan);
+  color: var(--accent-btn-text);
+  border: 1px solid rgba(255, 255, 255, 0.28);
+  padding: 7px 14px;
+  border-radius: 999px;
+  font-size: 0.76rem;
+  font-weight: 700;
+  cursor: pointer;
+  pointer-events: auto;
   white-space: nowrap;
+  z-index: 3;
+  box-shadow: 0 6px 16px var(--neo-shadow-dark), -2px -2px 8px var(--neo-shadow-light);
+  transition: transform 0.16s cubic-bezier(0.16, 1, 0.3, 1), background-color 0.18s ease, box-shadow 0.18s ease;
+}
+
+.safe-blur .msg-image-container:not(.unblurred):hover .blur-overlay-tag,
+.blur-overlay-tag:hover {
+  background: var(--accent-hover);
+  transform: translate(-50%, -52%) scale(1.04);
+}
+
+:is([data-theme="neomorphism-light"], [data-theme="neomorphism"]) .blur-overlay-tag {
+  border-color: rgba(255, 255, 255, 0.65);
+  box-shadow: 4px 4px 12px var(--neo-shadow-dark), -3px -3px 9px var(--neo-shadow-light);
 }
 
 .safe-blur .blur-overlay-tag {
@@ -2714,7 +2741,10 @@ body {
     font-size: 0.8rem;
   }
   .chat-viewport {
-    padding: 12px;
+    padding: 12px 12px 12px 22px;
+  }
+  .messages-list {
+    padding: 6px 10px;
   }
   .app-footer {
     padding: 10px 12px;
@@ -2807,12 +2837,21 @@ body {
   color: #0f172a;
 }
 
-:is([data-theme="neomorphism-light"], [data-theme="neomorphism"]) .glass-pill:active,
-:is([data-theme="neomorphism-light"], [data-theme="neomorphism"]) .glass-pill.active {
+:is([data-theme="neomorphism-light"], [data-theme="neomorphism"]) .glass-pill:active {
   background: var(--bg-inset);
   box-shadow: 
     inset 2px 2px 5px var(--neo-inset-dark),
     inset -2px -2px 5px var(--neo-inset-light);
+  color: var(--accent-cyan);
+}
+
+:is([data-theme="neomorphism-light"], [data-theme="neomorphism"]) .glass-pill.active,
+:is([data-theme="neomorphism-light"], [data-theme="neomorphism"]) .profile-pill.active {
+  background: var(--widget-surface-hover);
+  border-color: rgba(255, 255, 255, 1);
+  box-shadow: 
+    6px 6px 15px var(--neo-shadow-dark),
+    -5px -5px 12px var(--neo-shadow-light);
   color: var(--accent-cyan);
 }
 
@@ -2830,14 +2869,14 @@ body {
   text-shadow: 0 1px 0 rgba(255, 255, 255, 0.9);
 }
 
-/* Neomorphic Profile Dropdown */
+/* Neomorphic Profile Dropdown — matched Light & Dark 3D extrusion depth */
 :is([data-theme="neomorphism-light"], [data-theme="neomorphism"]) .profile-dropdown-menu {
   background: var(--bg-card);
   backdrop-filter: none;
   -webkit-backdrop-filter: none;
   border: 1px solid rgba(255, 255, 255, 0.92);
   box-shadow: 
-    10px 10px 24px var(--neo-shadow-dark),
+    14px 14px 32px var(--neo-shadow-dark),
     -10px -10px 24px var(--neo-shadow-light);
 }
 
@@ -2858,14 +2897,15 @@ body {
   border: 1px solid rgba(255, 255, 255, 0.9);
   color: var(--accent-cyan);
   box-shadow: 
-    2px 2px 5px var(--neo-shadow-dark),
-    -2px -2px 5px var(--neo-shadow-light);
+    3px 3px 7px var(--neo-shadow-dark),
+    -2px -2px 6px var(--neo-shadow-light);
 }
 
 :is([data-theme="neomorphism-light"], [data-theme="neomorphism"]) .dropdown-edit-btn:hover {
+  background: var(--bg-hover);
   box-shadow: 
-    3px 3px 7px rgba(168, 158, 142, 0.42),
-    -3px -3px 7px rgba(255, 255, 255, 1);
+    4px 4px 10px var(--neo-shadow-dark),
+    -3px -3px 8px var(--neo-shadow-light);
 }
 
 :is([data-theme="neomorphism-light"], [data-theme="neomorphism"]) .dropdown-divider {
@@ -2873,25 +2913,27 @@ body {
 }
 
 :is([data-theme="neomorphism-light"], [data-theme="neomorphism"]) .dropdown-item-btn {
-  background: #ede9e1;
+  background: var(--bg-card);
   border: 1px solid rgba(255, 255, 255, 0.9);
   color: #1e293b;
   box-shadow: 
-    3px 3px 7px rgba(168, 158, 142, 0.35),
-    -3px -3px 7px rgba(255, 255, 255, 0.9);
+    3px 3px 8px var(--neo-shadow-dark),
+    -2px -2px 6px var(--neo-shadow-light);
 }
 
 :is([data-theme="neomorphism-light"], [data-theme="neomorphism"]) .dropdown-item-btn:hover {
+  background: var(--bg-hover);
   box-shadow: 
-    4px 4px 9px rgba(168, 158, 142, 0.42),
-    -4px -4px 9px rgba(255, 255, 255, 1);
+    4px 4px 10px var(--neo-shadow-dark),
+    -3px -3px 8px var(--neo-shadow-light);
   transform: translateY(-1px);
 }
 
 :is([data-theme="neomorphism-light"], [data-theme="neomorphism"]) .dropdown-item-btn:active {
+  background: var(--bg-inset);
   box-shadow: 
-    inset 2px 2px 4px rgba(168, 158, 142, 0.4),
-    inset -2px -2px 4px rgba(255, 255, 255, 0.9);
+    inset 2px 2px 5px var(--neo-inset-dark),
+    inset -1.5px -1.5px 3px var(--neo-inset-light);
   transform: translateY(0);
 }
 
@@ -4487,43 +4529,11 @@ body {
   100% { opacity: 1; transform: translateY(0) scale(1); }
 }
 
-.discord-modal-box {
-  max-width: 480px;
-}
-
-.discord-iframe-code {
-  width: 100%;
-  padding: 10px 12px;
-  border-radius: 10px;
-  border: 1px solid var(--border-color);
-  background: var(--bg-inset);
-  color: var(--text-main);
-  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
-  font-size: 0.74rem;
-  line-height: 1.45;
-  resize: none;
-  box-shadow: inset 2px 2px 6px var(--neo-inset-dark), inset -1px -1px 4px var(--neo-inset-light);
-}
-
-html.embed-discord .app-header {
-  padding: 8px 12px 6px 12px;
-  min-height: 46px;
-}
-
-html.embed-discord .world-banner {
-  padding: 14px 12px;
-  margin-bottom: 8px;
-}
-
-html.embed-discord .app-footer {
-  padding: 8px 12px;
-}
-
 /*
  * TikTok-Inspired Minute Streak Organic Flame Hierarchy
  * Renders layered rising fire silhouettes strictly behind circular profile avatars
  * across the top-right header pill, dropdown identity card, and left-side bubble
- * avatars—progressively growing warmer and larger (red -> blue) without sun rays.
+ * avatars—using oversized vector bleed & feathered glow so flames never clip edges.
  */
 .streak-avatar-host {
   position: relative;
@@ -4569,21 +4579,20 @@ html.embed-discord .app-footer {
 .streak-flame-ring {
   position: absolute;
   left: 50%;
-  bottom: -10%;
-  width: 124%;
-  height: 140%;
-  transform: translateX(-50%) scale(calc(var(--flame-scale, 1.04) * var(--flame-ctx, 1)));
-  transform-origin: 50% 80%;
+  bottom: -64%;
+  width: 215%;
+  height: 240%;
+  transform: translateX(-50%) scale(calc(var(--flame-scale, 1.18) * var(--flame-ctx, 1)));
+  transform-origin: 50% 68%;
   pointer-events: none;
   z-index: 1;
   overflow: visible;
-  filter: drop-shadow(0 0 var(--flame-blur, 5px) var(--flame-glow, rgba(239, 68, 68, 0.72)));
-  transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1), filter 0.35s ease;
+  transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 .header-streak-host .streak-flame-ring {
   --flame-ctx: 0.80;
-  bottom: -6%;
+  bottom: -60%;
 }
 
 .dropdown-streak-host .streak-flame-ring {
@@ -4595,6 +4604,26 @@ html.embed-discord .app-footer {
   height: 100%;
   overflow: visible;
   display: block;
+}
+
+.streak-flame-halo-outer {
+  fill: var(--flame-glow-halo, rgba(239, 68, 68, 0.18));
+  stroke: var(--flame-glow-halo, rgba(239, 68, 68, 0.18));
+  stroke-width: 14;
+  stroke-linejoin: round;
+  opacity: 0.42;
+  transform-origin: 60px 118px;
+  animation: flameSwayOuter 1.85s ease-in-out infinite alternate;
+}
+
+.streak-flame-halo-inner {
+  fill: none;
+  stroke: var(--flame-glow-halo, rgba(239, 68, 68, 0.28));
+  stroke-width: 7;
+  stroke-linejoin: round;
+  opacity: 0.56;
+  transform-origin: 60px 118px;
+  animation: flameSwayOuter 1.85s ease-in-out infinite alternate;
 }
 
 .streak-flame-outer-body {
@@ -4658,96 +4687,115 @@ html.embed-discord .app-footer {
 
 /* Tier 1 (1 min): Small Red Flame */
 .streak-flame-1 {
-  --flame-scale: 1.04;
-  --flame-blur: 4px;
+  --flame-scale: 1.18;
   --flame-outer: #dc2626;
   --flame-mid: #f87171;
   --flame-core: #fee2e2;
   --flame-rim: #ef4444;
-  --flame-glow: rgba(239, 68, 68, 0.72);
+  --flame-glow-halo: rgba(239, 68, 68, 0.24);
 }
 
 /* Tier 2 (3 min): Vibrant Orange Flame */
 .streak-flame-3 {
-  --flame-scale: 1.12;
-  --flame-blur: 6px;
+  --flame-scale: 1.27;
   --flame-outer: #ff6b00;
   --flame-mid: #fbbf24;
   --flame-core: #fff7ed;
   --flame-rim: #ea580c;
-  --flame-glow: rgba(255, 107, 0, 0.82);
+  --flame-glow-halo: rgba(255, 107, 0, 0.28);
 }
 
 /* Tier 3 (5 min): Yellow Flame */
 .streak-flame-5 {
-  --flame-scale: 1.20;
-  --flame-blur: 7px;
+  --flame-scale: 1.36;
   --flame-outer: #eab308;
   --flame-mid: #fde047;
   --flame-core: #fefce8;
   --flame-rim: #ca8a04;
-  --flame-glow: rgba(250, 204, 21, 0.85);
+  --flame-glow-halo: rgba(250, 204, 21, 0.30);
 }
 
 /* Tier 4 (7 min): Yellow-White Flame */
 .streak-flame-7 {
-  --flame-scale: 1.29;
-  --flame-blur: 8px;
+  --flame-scale: 1.45;
   --flame-outer: #facc15;
   --flame-mid: #fef9c3;
   --flame-core: #fefce8;
   --flame-rim: #eab308;
-  --flame-glow: rgba(254, 240, 138, 0.9);
+  --flame-glow-halo: rgba(254, 240, 138, 0.32);
 }
 
 /* Tier 5 (9 min): Pure White Hot Flame */
 .streak-flame-9 {
-  --flame-scale: 1.38;
-  --flame-blur: 9px;
+  --flame-scale: 1.54;
   --flame-outer: #e2e8f0;
   --flame-mid: #ffffff;
   --flame-core: #ffffff;
   --flame-rim: #cbd5e1;
-  --flame-glow: rgba(255, 255, 255, 0.95);
+  --flame-glow-halo: rgba(255, 255, 255, 0.34);
 }
 
 /* Tier 6 (11 min): Blue-White Plasma Flame */
 .streak-flame-11 {
-  --flame-scale: 1.47;
-  --flame-blur: 10px;
+  --flame-scale: 1.63;
   --flame-outer: #60a5fa;
   --flame-mid: #bfdbfe;
   --flame-core: #f0f9ff;
   --flame-rim: #3b82f6;
-  --flame-glow: rgba(147, 197, 253, 0.95);
+  --flame-glow-halo: rgba(147, 197, 253, 0.34);
 }
 
 /* Tier 7 (13 min): Fiery Hot Blue Flame */
 .streak-flame-13 {
-  --flame-scale: 1.56;
-  --flame-blur: 12px;
+  --flame-scale: 1.72;
   --flame-outer: #2563eb;
   --flame-mid: #38bdf8;
   --flame-core: #bae6fd;
   --flame-rim: #1d4ed8;
-  --flame-glow: rgba(56, 189, 248, 0.98);
+  --flame-glow-halo: rgba(56, 189, 248, 0.36);
 }
 
 /* Tier 8 (15+ min): Maximum Blue Inferno + Name Ignition */
 .streak-flame-15 {
-  --flame-scale: 1.66;
-  --flame-blur: 14px;
+  --flame-scale: 1.82;
   --flame-outer: #1d4ed8;
   --flame-mid: #38bdf8;
   --flame-core: #e0f2fe;
   --flame-rim: #2563eb;
-  --flame-glow: rgba(37, 99, 235, 1);
+  --flame-glow-halo: rgba(37, 99, 235, 0.38);
 }
 
-/* Preserve contrast for light-toned flames on Serene Alabaster Light surfaces */
-:is([data-theme="neomorphism-light"], [data-theme="neomorphism"]) .streak-flame-7 .streak-flame-ring,
-:is([data-theme="neomorphism-light"], [data-theme="neomorphism"]) .streak-flame-9 .streak-flame-ring {
-  filter: drop-shadow(0 0 2px rgba(15, 23, 42, 0.34)) drop-shadow(0 0 var(--flame-blur, 8px) var(--flame-glow));
+/* Serene Alabaster Light Theme Flame Harmony (luminous tones & crisp contrast without dark ink blobs) */
+:is([data-theme="neomorphism-light"], [data-theme="neomorphism"]) .streak-flame-1 {
+  --flame-outer: #ef4444;
+  --flame-mid: #fca5a5;
+  --flame-core: #fff5f5;
+  --flame-rim: #dc2626;
+  --flame-glow-halo: rgba(239, 68, 68, 0.20);
+}
+
+:is([data-theme="neomorphism-light"], [data-theme="neomorphism"]) .streak-flame-3 {
+  --flame-outer: #f97316;
+  --flame-mid: #fdba74;
+  --flame-core: #fff7ed;
+  --flame-rim: #ea580c;
+  --flame-glow-halo: rgba(249, 115, 22, 0.20);
+}
+
+:is([data-theme="neomorphism-light"], [data-theme="neomorphism"]) .streak-flame-5 {
+  --flame-outer: #f59e0b;
+  --flame-mid: #fde047;
+  --flame-core: #fefce8;
+  --flame-rim: #d97706;
+  --flame-glow-halo: rgba(245, 158, 11, 0.22);
+}
+
+:is([data-theme="neomorphism-light"], [data-theme="neomorphism"]) .streak-flame-7 {
+  --flame-outer: #eab308;
+  --flame-mid: #fef08a;
+  --flame-core: #ffffff;
+  --flame-rim: #ca8a04;
+  --flame-glow-halo: rgba(234, 179, 8, 0.22);
 }
 
 :is([data-theme="neomorphism-light"], [data-theme="neomorphism"]) .streak-flame-9 {
@@ -4755,7 +4803,24 @@ html.embed-discord .app-footer {
   --flame-mid: #f8fafc;
   --flame-core: #ffffff;
   --flame-rim: #94a3b8;
-  --flame-glow: rgba(100, 116, 139, 0.65);
+  --flame-glow-halo: rgba(100, 116, 139, 0.24);
+}
+
+:is([data-theme="neomorphism-light"], [data-theme="neomorphism"]) .streak-flame-11 {
+  --flame-outer: #38bdf8;
+  --flame-mid: #bae6fd;
+  --flame-core: #ffffff;
+  --flame-rim: #0284c7;
+  --flame-glow-halo: rgba(56, 189, 248, 0.22);
+}
+
+:is([data-theme="neomorphism-light"], [data-theme="neomorphism"]) .streak-flame-13,
+:is([data-theme="neomorphism-light"], [data-theme="neomorphism"]) .streak-flame-15 {
+  --flame-outer: #2563eb;
+  --flame-mid: #38bdf8;
+  --flame-core: #e0f7ff;
+  --flame-rim: #1d4ed8;
+  --flame-glow-halo: rgba(37, 99, 235, 0.22);
 }
 
 /* Username Ignition at 15-Minute Pinnacle */
@@ -4797,16 +4862,29 @@ html.embed-discord .app-footer {
   align-items: center;
   justify-content: center;
   flex-shrink: 0;
-  width: 15px;
-  height: 15px;
+  width: 16px;
+  height: 16px;
+  overflow: visible;
   animation: streakNameFlameDance 1.2s ease-in-out infinite alternate;
 }
 
 .streak-name-flame-slot svg {
-  width: 15px;
-  height: 15px;
+  width: 19px;
+  height: 19px;
   display: block;
-  filter: drop-shadow(0 0 5px rgba(56, 189, 248, 0.95));
+  overflow: visible;
+}
+
+.name-flame-halo {
+  fill: var(--name-flame-halo, rgba(56, 189, 248, 0.28));
+}
+
+.name-flame-outer {
+  fill: var(--name-flame-outer, #38bdf8);
+}
+
+.name-flame-core {
+  fill: var(--name-flame-core, #e0f7ff);
 }
 
 .msg-author-external {
@@ -4816,22 +4894,23 @@ html.embed-discord .app-footer {
 }
 
 .streak-name-ignited {
-  background: linear-gradient(90deg, #ffffff 0%, #7dd3fc 38%, #38bdf8 72%, #bae6fd 100%);
+  background: linear-gradient(
+    90deg,
+    var(--name-flame-c1, #f8fafc) 0%,
+    var(--name-flame-c2, #38bdf8) 38%,
+    var(--name-flame-c3, #0284c7) 72%,
+    var(--name-flame-c1, #f8fafc) 100%
+  );
   background-size: 200% auto;
   -webkit-background-clip: text;
   background-clip: text;
   -webkit-text-fill-color: transparent;
-  text-shadow: 0 0 10px rgba(56, 189, 248, 0.72), 0 0 18px rgba(37, 99, 235, 0.58);
+  text-shadow: 0 0 10px var(--name-flame-glow, rgba(56, 189, 248, 0.55));
   animation: streakNameBlaze 2.2s linear infinite;
 }
 
 :is([data-theme="neomorphism-light"], [data-theme="neomorphism"]) .streak-name-ignited {
-  background: linear-gradient(90deg, #0369a1 0%, #2563eb 45%, #0284c7 80%, #1d4ed8 100%);
-  background-size: 200% auto;
-  -webkit-background-clip: text;
-  background-clip: text;
-  -webkit-text-fill-color: transparent;
-  text-shadow: 0 0 8px rgba(56, 189, 248, 0.42);
+  text-shadow: 0 0 7px var(--name-flame-glow, rgba(37, 99, 235, 0.28));
 }
 
 @keyframes streakNameBlaze {

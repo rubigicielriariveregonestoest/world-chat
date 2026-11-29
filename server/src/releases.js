@@ -1,7 +1,7 @@
 /*
  * Centralized Release Manifest & Semantic Versioning Registry
  * Traces the full patch progression chronologically from world_chat_plan.md
- * ("Update 1.0.0") to the present ("Update 1.7.1"), keeping /api/version,
+ * ("Update 1.0.0") to the present ("Update 1.7.2"), keeping /api/version,
  * Socket.IO popups, and Settings -> App Updates history cleanly synchronized.
  */
 const pkg = require('../package.json');
@@ -13,13 +13,25 @@ function formatUpdateLabel(version) {
   return SEMVER_REGEX.test(clean) ? `Update ${clean}` : `Update 1.0.0`;
 }
 
-// Chronological newest-first changelog tracing every milestone from initial launch (1.0.0) to present (1.7.1)
+// Chronological newest-first changelog tracing every milestone from initial launch (1.0.0) to present (1.7.2)
 const RELEASE_HISTORY = [
+  {
+    version: '1.7.2',
+    label: formatUpdateLabel('1.7.2'),
+    updateNumber: 9,
+    commit: 'latest',
+    title: 'Boundless Embers, Adaptive Identities & Strict Safe Mode',
+    highlights: [
+      'Freed the Streak flames from visual edges so the embers glow naturally across both Light and Dark themes without boundary lines',
+      'Harmonized pinnacle name flames with each user\'s chosen accent hue for clear readability in every lighting mode',
+      'Matched Light-theme Settings depth to Dark mode, tightened Safe Mode to reveal blurred photos only on Click to View, and removed the Discord iframe embed'
+    ]
+  },
   {
     version: '1.7.1',
     label: formatUpdateLabel('1.7.1'),
     updateNumber: 8,
-    commit: 'latest',
+    commit: '1c75c9d',
     title: 'Embers Awakened: True Flames Behind the Veil',
     highlights: [
       'Reshaped the awakened Streak aura into living, rising flames burning strictly behind each profile circle',
@@ -43,11 +55,10 @@ const RELEASE_HISTORY = [
     label: formatUpdateLabel('1.6.0'),
     updateNumber: 6,
     commit: '4d9ea09',
-    title: 'Idle Pop Notifications, Popup History Split & Discord iFrame',
+    title: 'Idle Pop Notifications & Popup History Split',
     highlights: [
       'Added PC and mobile idle pop notifications (floating jump-to-chat card, tab badge, and browser alerts) whenever someone chats while you are idle or away',
-      'Update popups now showcase only Latest Highlights while Settings -> App Updates holds the complete traced History of Changes',
-      'Added Discord-ready iframe embedding with adaptive layout mode (?embed=discord) and copyable embed generator'
+      'Update popups now showcase only Latest Highlights while Settings -> App Updates holds the complete traced History of Changes'
     ]
   },
   {
