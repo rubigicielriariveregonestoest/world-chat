@@ -30,8 +30,16 @@ function sanitizeAvatarUrl(url) {
   return db.sanitizeAvatarUrl(url);
 }
 
-const activeSockets = new Map(); // socket.id -> { userId, username, color, avatarUrl, userIcon, clientToken, ip }
+const activeSockets = new Map(); // socket.id -> { userId, username, color, avatarUrl, userIcon, streakMinutes, clientToken, ip }
 const typingUsers = new Map(); // clientToken -> { username, expiresAt }
+const streakSessions = new Map(); // clientToken -> { userId, elapsedMs, lastTickAt, connectedSockets: Set<string>, disconnectedAt, lastEmittedMinutes }
+
+const STREAK_MINUTE_MS = 60000;
+const STREAK_RECONNECT_GRACE_MS = 5 * 60 * 1000;
+
+function computeStreakMinutes(elapsedMs) {
+  return Math.max(0, Math.floor((Number(elapsedMs) || 0) / STREAK_MINUTE_MS));
+}
 
 /*
  * Room Presence & Typing Indicator Broadcasters
@@ -39,6 +47,36 @@ const typingUsers = new Map(); // clientToken -> { username, expiresAt }
  * and cleans up expired typing states on a fixed 3-second heartbeat interval.
  */
 module.exports = function registerSocketHandlers(io, releaseInfo = null) {
+  function tickStreakSessions() {
+    const now = Date.now();
+    for (const [token, entry] of streakSessions.entries()) {
+      if (entry.connectedSockets.size > 0) {
+        const delta = Math.max(0, Math.min(15000, now - entry.lastTickAt));
+        entry.elapsedMs += delta;
+        entry.lastTickAt = now;
+        const minutes = computeStreakMinutes(entry.elapsedMs);
+        if (minutes > entry.lastEmittedMinutes) {
+          entry.lastEmittedMinutes = minutes;
+          for (const sid of entry.connectedSockets) {
+            const s = activeSockets.get(sid);
+            if (s) s.streakMinutes = minutes;
+            io.to(sid).emit('streak:update', { streakMinutes: minutes });
+          }
+          if (entry.userId) {
+            io.emit('streak:user_update', { userId: entry.userId, streakMinutes: minutes });
+          }
+        }
+      } else if (entry.disconnectedAt && (now - entry.disconnectedAt > STREAK_RECONNECT_GRACE_MS)) {
+        streakSessions.delete(token);
+      }
+    }
+  }
+
+  const streakTickTimer = setInterval(tickStreakSessions, 5000);
+  if (typeof streakTickTimer.unref === 'function') {
+    streakTickTimer.unref();
+  }
+
   function broadcastPresence() {
     // Unique user tokens to avoid counting multiple tabs as separate people
     const uniqueTokens = new Set();
@@ -47,11 +85,14 @@ module.exports = function registerSocketHandlers(io, releaseInfo = null) {
     for (const user of activeSockets.values()) {
       if (user.clientToken && !uniqueTokens.has(user.clientToken)) {
         uniqueTokens.add(user.clientToken);
+        const streakEntry = streakSessions.get(user.clientToken);
+        const streakMinutes = streakEntry ? computeStreakMinutes(streakEntry.elapsedMs) : (user.streakMinutes || 0);
         roster.push({
           username: user.username,
           color: user.color,
           avatarUrl: user.avatarUrl || null,
           userIcon: user.userIcon || db.pickDefaultUserIcon(user.userId || user.username),
+          streakMinutes,
           userId: user.userId
         });
       }
@@ -124,17 +165,44 @@ module.exports = function registerSocketHandlers(io, releaseInfo = null) {
         ? rawUserIcon
         : db.pickDefaultUserIcon(userId || username);
 
+      const now = Date.now();
+      let streakEntry = streakSessions.get(clientToken);
+      if (streakEntry && streakEntry.disconnectedAt && (now - streakEntry.disconnectedAt > STREAK_RECONNECT_GRACE_MS)) {
+        streakEntry = null;
+      }
+      if (!streakEntry) {
+        streakEntry = {
+          userId,
+          elapsedMs: 0,
+          lastTickAt: now,
+          connectedSockets: new Set(),
+          disconnectedAt: null,
+          lastEmittedMinutes: 0
+        };
+        streakSessions.set(clientToken, streakEntry);
+      } else {
+        streakEntry.userId = userId;
+        streakEntry.disconnectedAt = null;
+        if (streakEntry.connectedSockets.size === 0) {
+          streakEntry.lastTickAt = now;
+        }
+      }
+      streakEntry.connectedSockets.add(socket.id);
+      const streakMinutes = computeStreakMinutes(streakEntry.elapsedMs);
+
       const session = {
         userId,
         username,
         color,
         avatarUrl,
         userIcon,
+        streakMinutes,
         clientToken,
         ip: clientIP
       };
 
       activeSockets.set(socket.id, session);
+      socket.emit('streak:update', { streakMinutes });
 
       // Send recent history to newly connected client
       const history = db.getRecentMessages(60);
@@ -243,6 +311,17 @@ module.exports = function registerSocketHandlers(io, releaseInfo = null) {
         }
       }
 
+      const streakEntry = streakSessions.get(session.clientToken);
+      let liveStreakMinutes = session.streakMinutes || 0;
+      if (streakEntry) {
+        const now = Date.now();
+        const delta = Math.max(0, Math.min(15000, now - streakEntry.lastTickAt));
+        streakEntry.elapsedMs += delta;
+        streakEntry.lastTickAt = now;
+        liveStreakMinutes = computeStreakMinutes(streakEntry.elapsedMs);
+        session.streakMinutes = liveStreakMinutes;
+      }
+
       // 5. Save to database
       const savedMessage = db.addMessage({
         userId: session.userId,
@@ -250,6 +329,7 @@ module.exports = function registerSocketHandlers(io, releaseInfo = null) {
         color: session.color,
         avatarUrl: session.avatarUrl || null,
         userIcon: session.userIcon,
+        streakMinutes: liveStreakMinutes,
         text: cleanText,
         imageUrl,
         styleVariant,
@@ -331,6 +411,17 @@ module.exports = function registerSocketHandlers(io, releaseInfo = null) {
       const session = activeSockets.get(socket.id);
       if (session) {
         typingUsers.delete(session.clientToken);
+        const streakEntry = streakSessions.get(session.clientToken);
+        if (streakEntry) {
+          streakEntry.connectedSockets.delete(socket.id);
+          if (streakEntry.connectedSockets.size === 0) {
+            const now = Date.now();
+            const delta = Math.max(0, Math.min(15000, now - streakEntry.lastTickAt));
+            streakEntry.elapsedMs += delta;
+            streakEntry.lastTickAt = now;
+            streakEntry.disconnectedAt = now;
+          }
+        }
       }
       activeSockets.delete(socket.id);
       broadcastPresence();

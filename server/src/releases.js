@@ -1,7 +1,7 @@
 /*
  * Centralized Release Manifest & Semantic Versioning Registry
  * Traces the full patch progression chronologically from world_chat_plan.md
- * ("Update 1.0.0") to the present ("Update 1.7.4"), keeping /api/version,
+ * ("Update 1.0.0") to the present ("Update 1.8.0"), keeping /api/version,
  * Socket.IO popups, and Settings -> App Updates history cleanly synchronized.
  */
 const pkg = require('../package.json');
@@ -13,13 +13,25 @@ function formatUpdateLabel(version) {
   return SEMVER_REGEX.test(clean) ? `Update ${clean}` : `Update 1.0.0`;
 }
 
-// Chronological newest-first changelog tracing every milestone from initial launch (1.0.0) to present (1.7.4)
+// Chronological newest-first changelog tracing every milestone from initial launch (1.0.0) to present (1.8.0)
 const RELEASE_HISTORY = [
+  {
+    version: '1.8.0',
+    label: formatUpdateLabel('1.8.0'),
+    updateNumber: 8,
+    commit: 'latest',
+    title: 'Embers Beside the Name: Rekindled Hierarchy of Flames',
+    highlights: [
+      'A hidden Streak returns—this time kindling sculpted embers right beside your user name across the room while keeping profile circles pristine',
+      'Ascend the secret hierarchy of flames as your presence deepens, each tier flaring larger with tactile Light and Dark depth',
+      'Reach the pinnacle and the ember ignites the very name you wear in your chosen hue'
+    ]
+  },
   {
     version: '1.7.4',
     label: formatUpdateLabel('1.7.4'),
     updateNumber: 7,
-    commit: 'latest',
+    commit: '12c6b2c',
     title: 'Theme Depth Parity, Strict Safe Mode & Streamlined UI',
     highlights: [
       'Matched Light-theme Profile Settings dropdown depth and hover elevation cleanly with Dark mode',

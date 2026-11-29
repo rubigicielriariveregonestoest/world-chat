@@ -88,6 +88,12 @@ function normalizeUserIcon(rawIcon, seed) {
   return pickDefaultUserIcon(seed);
 }
 
+function normalizeStreakMinutes(rawVal) {
+  const n = Number(rawVal);
+  if (!Number.isFinite(n) || n <= 0) return 0;
+  return Math.min(99999, Math.floor(n));
+}
+
 function createEmptyReactions() {
   return {
     heart: [],
@@ -147,23 +153,18 @@ module.exports = {
   ALLOWED_STYLE_VARIANTS,
   ALLOWED_USER_ICONS,
   pickDefaultUserIcon,
+  normalizeStreakMinutes,
   sanitizeAvatarUrl,
 
   getRecentMessages(limit = 100) {
     return messages.slice(-limit).map(m => ({
-      id: m.id,
-      userId: m.userId,
-      username: m.username,
-      color: m.color || '#38bdf8',
+      ...m,
       avatarUrl: sanitizeAvatarUrl(m.avatarUrl),
       userIcon: normalizeUserIcon(m.userIcon, m.userId || m.username),
-      text: m.text || '',
-      imageUrl: m.imageUrl || null,
+      streakMinutes: normalizeStreakMinutes(m.streakMinutes),
       styleVariant: ALLOWED_STYLE_VARIANTS.includes(m.styleVariant) ? m.styleVariant : 'default',
       reactions: normalizeReactions(m.reactions),
-      reactionMeta: normalizeReactionMeta(m.reactionMeta),
-      timestamp: m.timestamp,
-      replyTo: m.replyTo || null
+      reactionMeta: normalizeReactionMeta(m.reactionMeta)
     }));
   },
 
@@ -184,6 +185,7 @@ module.exports = {
       color: msg.color || '#38bdf8',
       avatarUrl: sanitizeAvatarUrl(msg.avatarUrl),
       userIcon: normalizeUserIcon(msg.userIcon, msg.userId || msg.username),
+      streakMinutes: normalizeStreakMinutes(msg.streakMinutes),
       text: msg.text || '',
       imageUrl: msg.imageUrl || null,
       styleVariant,

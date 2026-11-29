@@ -9,7 +9,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-  <meta name="worldchat-version" content="1.7.4">
+  <meta name="worldchat-version" content="1.8.0">
   <title>World Chat — Global Live Chat</title>
   <link rel="icon" type="image/svg+xml" href="favicon.svg">
   <link rel="stylesheet" href="style.css">
@@ -88,6 +88,7 @@
           <button id="profile-btn" class="glass-pill profile-pill" title="Profile & Settings" aria-expanded="false" aria-haspopup="true">
             <div id="user-avatar" class="user-avatar">?</div>
             <span id="user-display-name" class="user-name">Guest</span>
+            <span id="header-streak-flame" class="streak-name-badge header-streak-badge hidden" aria-hidden="true"></span>
             <span class="dropdown-chevron neo-icon">
               <svg viewBox="0 0 24 24" width="12" height="12" fill="currentColor">
                 <path d="M7.41 8.59L12 13.17l4.59-4.58L18 10l-6 6-6-6 1.41-1.41z"/>
@@ -103,8 +104,16 @@
                 <div id="dropdown-user-avatar" class="user-avatar">?</div>
               </div>
               <div class="dropdown-user-info">
-                <span id="dropdown-user-name" class="dropdown-username">Guest</span>
-                <span class="dropdown-user-role">Anonymous Guest</span>
+                <div class="dropdown-username-row">
+                  <span id="dropdown-user-name" class="dropdown-username">Guest</span>
+                  <span id="dropdown-streak-flame" class="streak-name-badge dropdown-streak-badge hidden" aria-hidden="true"></span>
+                </div>
+                <div class="dropdown-user-meta-row">
+                  <span class="dropdown-user-role">Anonymous Guest</span>
+                  <span id="dropdown-streak-pill" class="dropdown-streak-pill" title="Active ember streak">
+                    <span class="dropdown-streak-num" id="dropdown-streak-count">0</span>
+                  </span>
+                </div>
               </div>
               <button type="button" id="edit-profile-btn" class="dropdown-edit-btn" title="Edit nickname & color">
                 <span class="neo-icon">
@@ -183,7 +192,7 @@
                   </svg>
                 </span>
                 <span class="dropdown-item-label">App Updates</span>
-                <span class="dropdown-item-badge on" id="dropdown-version-badge">Update 1.7.4</span>
+                <span class="dropdown-item-badge on" id="dropdown-version-badge">Update 1.8.0</span>
               </button>
             </div>
           </div>
@@ -465,7 +474,7 @@
             </svg>
           </span>
           <span>App Updates</span>
-          <span id="update-version-badge" class="update-version-pill">Update 1.7.4</span>
+          <span id="update-version-badge" class="update-version-pill">Update 1.8.0</span>
         </h3>
         <button type="button" id="close-update-notice" class="close-btn" title="Close">
           <svg class="neo-icon" viewBox="0 0 24 24" width="14" height="14" fill="currentColor">
@@ -475,7 +484,7 @@
       </div>
       <div class="modal-body">
         <p id="update-notice-subtitle" class="update-notice-subtitle">
-          World Chat Update 1.7.4 is ready! Review Latest Highlights below or click Update to apply.
+          World Chat Update 1.8.0 is ready! Review Latest Highlights below or click Update to apply.
         </p>
         <div class="update-highlights-card">
           <div class="update-highlights-heading">Latest Highlights</div>
