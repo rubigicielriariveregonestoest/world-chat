@@ -1,7 +1,7 @@
 /*
  * Centralized Release Manifest & Semantic Versioning Registry
  * Traces the full patch progression chronologically from world_chat_plan.md
- * ("Update 1.0.0") to the present ("Update 1.9.4"), keeping /api/version,
+ * ("Update 1.0.0") to the present ("Update 1.9.5"), keeping /api/version,
  * Socket.IO popups, and Settings -> App Updates history cleanly synchronized.
  */
 const pkg = require('../package.json');
@@ -13,13 +13,24 @@ function formatUpdateLabel(version) {
   return SEMVER_REGEX.test(clean) ? `Update ${clean}` : `Update 1.0.0`;
 }
 
-// Chronological newest-first changelog tracing every milestone from initial launch (1.0.0) to present (1.9.4)
+// Chronological newest-first changelog tracing every milestone from initial launch (1.0.0) to present (1.9.5)
 const RELEASE_HISTORY = [
+  {
+    version: '1.9.5',
+    label: formatUpdateLabel('1.9.5'),
+    updateNumber: 14,
+    commit: 'latest',
+    title: 'Unified Grouped Bubble & Author Left-Edge Alignment',
+    highlights: [
+      'Moved behind-avatar streak gutter clearance onto the message list container so the first bubble, consecutive follow-up bubbles, and author names align along one exact vertical column across Orbit Rays and Flame styles on both desktop and mobile',
+      'Synced author header left padding flush with the bubble left rail cleanly across standard and Message Card Mood messages'
+    ]
+  },
   {
     version: '1.9.4',
     label: formatUpdateLabel('1.9.4'),
     updateNumber: 13,
-    commit: 'latest',
+    commit: 'dd807aa',
     title: 'High-Contrast Message Card Moods Across All Themes & Custom Widgets',
     highlights: [
       'Added independent luminance & surface-tone adaptation for incoming, outgoing, and backdrop Color Widgets so message text and quote cards never show mismatched glow halos',

@@ -1620,7 +1620,7 @@ body {
   font-size: 0.84rem;
   font-weight: 700;
   margin-bottom: 4px;
-  padding-left: 50px; /* Aligns author name cleanly above the bubble beside the left avatar */
+  padding-left: 48px; /* Aligns flush with 38px avatar column + 10px row gap for all grouped bubbles */
   text-shadow: 0 1px 3px rgba(0, 0, 0, 0.9);
   user-select: none;
 }
@@ -4662,14 +4662,15 @@ body {
 .msg-bubble-avatar-slot {
   position: relative;
   z-index: 1;
+  margin-left: 0;
 }
 
-html[data-streak-style="orbit-rays"] .msg-bubble-avatar-slot {
-  margin-left: 6px;
+html[data-streak-style="orbit-rays"] .messages-list {
+  padding-left: 16px;
 }
 
-html[data-streak-style="flame"] .msg-bubble-avatar-slot {
-  margin-left: 8px;
+html[data-streak-style="flame"] .messages-list {
+  padding-left: 18px;
 }
 
 .msg-bubble-avatar {
@@ -5123,11 +5124,11 @@ html[data-streak-style="flame"] .msg-bubble-avatar-slot {
   .msg-bubble-avatar {
     --orbit-ctx: 0.90;
   }
-  html[data-streak-style="orbit-rays"] .msg-bubble-avatar-slot {
-    margin-left: 4px;
+  html[data-streak-style="orbit-rays"] .messages-list {
+    padding-left: 14px;
   }
-  html[data-streak-style="flame"] .msg-bubble-avatar-slot {
-    margin-left: 5px;
+  html[data-streak-style="flame"] .messages-list {
+    padding-left: 15px;
   }
 }
 

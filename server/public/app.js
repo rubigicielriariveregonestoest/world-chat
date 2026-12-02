@@ -726,7 +726,7 @@
   const NOUNS = ['Pulsar', 'Voyager', 'Comet', 'Falcon', 'Orion', 'Nomad', 'Spark', 'Phoenix', 'Star', 'Specter', 'Drifter', 'Echo'];
 
   const DISTINGUISHED_USER_ICONS = ['🌟', '🚀', '🌙', '☀️', '🪐', '🔥', '⚡', '🧭', '🦋', '🦊', '🐬', '💎'];
-  const CLIENT_APP_VERSION = '1.9.4';
+  const CLIENT_APP_VERSION = '1.9.5';
 
   function formatUpdateLabel(version) {
     const clean = String(version || '').trim().replace(/^v/i, '');
@@ -735,10 +735,21 @@
 
   const DEFAULT_RELEASE_HISTORY = [
     {
+      version: '1.9.5',
+      label: formatUpdateLabel('1.9.5'),
+      updateNumber: 14,
+      commit: 'latest',
+      title: 'Unified Grouped Bubble & Author Left-Edge Alignment',
+      highlights: [
+        'Moved behind-avatar streak gutter clearance onto the message list container so the first bubble, consecutive follow-up bubbles, and author names align along one exact vertical column across Orbit Rays and Flame styles on both desktop and mobile',
+        'Synced author header left padding flush with the bubble left rail cleanly across standard and Message Card Mood messages'
+      ]
+    },
+    {
       version: '1.9.4',
       label: formatUpdateLabel('1.9.4'),
       updateNumber: 13,
-      commit: 'latest',
+      commit: 'dd807aa',
       title: 'High-Contrast Message Card Moods Across All Themes & Custom Widgets',
       highlights: [
         'Added independent luminance & surface-tone adaptation for incoming, outgoing, and backdrop Color Widgets so message text and quote cards never show mismatched glow halos',
