@@ -1020,51 +1020,99 @@ body {
   z-index: 1;
 }
 
+.mood-stage::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  z-index: 0;
+}
+
+/* Contrast-Matched Message Text, Quote & Rich-Text Protection Inside Any Mood Card */
+.msg-cloud-bubble.mood-calm .msg-text,
+.msg-cloud-bubble.mood-spotlight .msg-text,
+.msg-cloud-bubble.mood-greeting .msg-text {
+  text-shadow: var(--bubble-incoming-text-shadow, 0 1px 2px rgba(2, 6, 23, 0.72));
+}
+
+.own-message .msg-cloud-bubble.mood-calm .msg-text,
+.own-message .msg-cloud-bubble.mood-spotlight .msg-text,
+.own-message .msg-cloud-bubble.mood-greeting .msg-text {
+  text-shadow: var(--bubble-outgoing-text-shadow, 0 1px 2px rgba(2, 6, 23, 0.72));
+}
+
+.msg-cloud-bubble.mood-calm .msg-reply-quote,
+.msg-cloud-bubble.mood-spotlight .msg-reply-quote,
+.msg-cloud-bubble.mood-greeting .msg-reply-quote {
+  background: var(--bubble-incoming-quote-bg, var(--bg-inset));
+  backdrop-filter: blur(4px);
+}
+
+.own-message .msg-cloud-bubble.mood-calm .msg-reply-quote,
+.own-message .msg-cloud-bubble.mood-spotlight .msg-reply-quote,
+.own-message .msg-cloud-bubble.mood-greeting .msg-reply-quote {
+  background: var(--bubble-outgoing-quote-bg, var(--bg-inset));
+}
+
+.msg-cloud-bubble.mood-calm .reply-quote-snippet,
+.msg-cloud-bubble.mood-spotlight .reply-quote-snippet,
+.msg-cloud-bubble.mood-greeting .reply-quote-snippet {
+  color: var(--bubble-incoming-quote-snippet, var(--text-muted));
+}
+
+.own-message .msg-cloud-bubble.mood-calm .reply-quote-snippet,
+.own-message .msg-cloud-bubble.mood-spotlight .reply-quote-snippet,
+.own-message .msg-cloud-bubble.mood-greeting .reply-quote-snippet {
+  color: var(--bubble-outgoing-quote-snippet, var(--text-muted));
+}
+
 /* --- 1. Calm Note: Stormy Wind, Fluttering Leaves, Thunder & Lightning --- */
 .msg-cloud-bubble.mood-calm,
 :is([data-theme="neomorphism-light"], [data-theme="neomorphism"]) .msg-cloud-bubble.mood-calm {
   border-left: 3px solid var(--accent-calm);
 }
 
-.mood-calm .mood-stage {
-  background: linear-gradient(135deg, rgba(15, 118, 110, 0.20), rgba(15, 23, 42, 0.28) 65%, rgba(30, 41, 59, 0.34));
+/* Deep/saturated bubble surfaces (Dark theme OR dark/vivid custom Color Widgets) */
+.mood-calm .mood-stage::before {
+  background: linear-gradient(135deg, rgba(6, 36, 42, 0.44), rgba(10, 20, 38, 0.48) 65%, rgba(15, 23, 42, 0.54));
 }
 
-:is([data-theme="neomorphism-light"], [data-theme="neomorphism"]) .mood-calm .mood-stage {
-  background: linear-gradient(135deg, rgba(204, 251, 241, 0.50), rgba(224, 242, 254, 0.42) 65%, rgba(241, 245, 249, 0.48));
-}
-
-:is([data-theme="neomorphism-light"], [data-theme="neomorphism"]) .mood-calm .msg-text,
-:is([data-theme="neomorphism-light"], [data-theme="neomorphism"]) .mood-spotlight .msg-text,
-:is([data-theme="neomorphism-light"], [data-theme="neomorphism"]) .mood-greeting .msg-text {
-  text-shadow: 0 1px 2px rgba(255, 255, 255, 0.92);
+/* Bright/light bubble surfaces (Light theme OR pastel/white custom Color Widgets) */
+:root[data-incoming-tone="light"] .message-item:not(.own-message) .mood-calm .mood-stage::before,
+:root[data-outgoing-tone="light"] .own-message .mood-calm .mood-stage::before {
+  background: linear-gradient(135deg, rgba(13, 148, 136, 0.22), rgba(14, 116, 144, 0.16) 58%, rgba(15, 23, 42, 0.14));
 }
 
 .calm-storm-clouds {
   position: absolute;
   inset: -10% -30%;
   background:
-    radial-gradient(ellipse at 25% 25%, rgba(45, 212, 191, 0.16), transparent 55%),
-    radial-gradient(ellipse at 75% 65%, rgba(56, 189, 248, 0.14), transparent 55%);
+    radial-gradient(ellipse at 25% 25%, rgba(45, 212, 191, 0.30), transparent 56%),
+    radial-gradient(ellipse at 75% 65%, rgba(56, 189, 248, 0.26), transparent 56%),
+    radial-gradient(ellipse at 50% 10%, rgba(15, 23, 42, 0.42), transparent 60%);
   animation: calmStormDrift 8s ease-in-out infinite alternate;
 }
 
-:is([data-theme="neomorphism-light"], [data-theme="neomorphism"]) .calm-storm-clouds {
+:root[data-incoming-tone="light"] .message-item:not(.own-message) .calm-storm-clouds,
+:root[data-outgoing-tone="light"] .own-message .calm-storm-clouds {
   background:
-    radial-gradient(ellipse at 25% 25%, rgba(20, 184, 166, 0.18), transparent 55%),
-    radial-gradient(ellipse at 75% 65%, rgba(56, 189, 248, 0.16), transparent 55%);
+    radial-gradient(ellipse at 25% 25%, rgba(13, 148, 136, 0.30), transparent 56%),
+    radial-gradient(ellipse at 75% 65%, rgba(2, 132, 199, 0.26), transparent 56%),
+    radial-gradient(ellipse at 50% 15%, rgba(51, 65, 85, 0.20), transparent 62%);
 }
 
 .calm-lightning-flash {
   position: absolute;
   inset: 0;
-  background: radial-gradient(circle at 72% 28%, rgba(224, 242, 254, 0.72), rgba(56, 189, 248, 0.16) 65%, transparent 90%);
+  background: radial-gradient(circle at 72% 28%, rgba(254, 249, 195, 0.78), rgba(56, 189, 248, 0.28) 62%, transparent 90%);
   opacity: 0;
   animation: calmLightningFlash 4.8s linear infinite;
 }
 
-:is([data-theme="neomorphism-light"], [data-theme="neomorphism"]) .calm-lightning-flash {
-  background: radial-gradient(circle at 72% 28%, rgba(254, 240, 138, 0.48), rgba(147, 197, 253, 0.22) 65%, transparent 90%);
+:root[data-incoming-tone="light"] .message-item:not(.own-message) .calm-lightning-flash,
+:root[data-outgoing-tone="light"] .own-message .calm-lightning-flash {
+  background: radial-gradient(circle at 72% 28%, rgba(253, 224, 71, 0.56), rgba(56, 189, 248, 0.26) 62%, transparent 90%);
 }
 
 .calm-bolt {
@@ -1073,41 +1121,45 @@ body {
   right: 12%;
   width: 24px;
   height: 78%;
-  color: #e0f2fe;
-  filter: drop-shadow(0 0 6px rgba(56, 189, 248, 0.95));
+  color: #fef9c3;
+  filter: drop-shadow(0 0 3px rgba(15, 23, 42, 0.75)) drop-shadow(0 0 8px rgba(56, 189, 248, 0.95));
   opacity: 0;
   animation: calmBoltStrike 4.8s linear infinite;
 }
 
-:is([data-theme="neomorphism-light"], [data-theme="neomorphism"]) .calm-bolt {
-  color: #0284c7;
-  filter: drop-shadow(0 0 4px rgba(251, 191, 36, 0.7));
+:root[data-incoming-tone="light"] .message-item:not(.own-message) .calm-bolt,
+:root[data-outgoing-tone="light"] .own-message .calm-bolt {
+  color: #f59e0b;
+  filter: drop-shadow(0 1px 1.5px rgba(15, 23, 42, 0.45)) drop-shadow(0 0 6px rgba(250, 204, 21, 0.80));
 }
 
 .calm-wind-line {
   position: absolute;
   left: -40%;
   width: 65%;
-  height: 2px;
+  height: 2.5px;
   border-radius: 999px;
-  background: linear-gradient(90deg, transparent, rgba(167, 243, 208, 0.58), transparent);
+  background: linear-gradient(90deg, transparent, rgba(204, 251, 241, 0.84), transparent);
+  box-shadow: 0 0 5px rgba(45, 212, 191, 0.48);
   opacity: 0;
   animation: calmWindGust var(--dur, 2.8s) linear infinite;
   animation-delay: var(--delay, 0s);
 }
 
-:is([data-theme="neomorphism-light"], [data-theme="neomorphism"]) .calm-wind-line {
-  background: linear-gradient(90deg, transparent, rgba(13, 148, 136, 0.34), transparent);
+:root[data-incoming-tone="light"] .message-item:not(.own-message) .calm-wind-line,
+:root[data-outgoing-tone="light"] .own-message .calm-wind-line {
+  background: linear-gradient(90deg, transparent, rgba(15, 118, 110, 0.72), transparent);
+  box-shadow: 0 1px 2px rgba(255, 255, 255, 0.55);
 }
 
 .calm-leaf {
   position: absolute;
   left: -18px;
-  width: 14px;
-  height: 14px;
+  width: 15px;
+  height: 15px;
   color: #34d399;
   opacity: 0;
-  filter: drop-shadow(0 1px 2px rgba(0, 0, 0, 0.25));
+  filter: drop-shadow(0 1px 2px rgba(2, 6, 23, 0.62));
   animation: calmLeafDrift var(--dur, 4.2s) linear infinite;
   animation-delay: var(--delay, 0s);
 }
@@ -1116,13 +1168,16 @@ body {
   color: #fbbf24;
 }
 
-:is([data-theme="neomorphism-light"], [data-theme="neomorphism"]) .calm-leaf {
-  color: rgba(16, 185, 129, 0.65);
-  filter: none;
+:root[data-incoming-tone="light"] .message-item:not(.own-message) .calm-leaf,
+:root[data-outgoing-tone="light"] .own-message .calm-leaf {
+  color: #059669;
+  filter: drop-shadow(0 1px 1.5px rgba(15, 23, 42, 0.36));
 }
 
-:is([data-theme="neomorphism-light"], [data-theme="neomorphism"]) .calm-leaf.alt {
-  color: rgba(245, 158, 11, 0.62);
+:root[data-incoming-tone="light"] .message-item:not(.own-message) .calm-leaf.alt,
+:root[data-outgoing-tone="light"] .own-message .calm-leaf.alt {
+  color: #d97706;
+  filter: drop-shadow(0 1px 1.5px rgba(15, 23, 42, 0.36));
 }
 
 @keyframes calmStormDrift {
@@ -1132,72 +1187,84 @@ body {
 
 @keyframes calmWindGust {
   0% { transform: translateX(-20%) skewX(-18deg); opacity: 0; }
-  20% { opacity: 0.78; }
-  80% { opacity: 0.65; }
+  20% { opacity: 0.90; }
+  80% { opacity: 0.78; }
   100% { transform: translateX(250%) skewX(-18deg); opacity: 0; }
 }
 
 @keyframes calmLeafDrift {
   0% { left: -10%; transform: translateY(0px) rotate(0deg) scale(0.85); opacity: 0; }
-  12% { opacity: 0.92; }
-  50% { left: 48%; transform: translateY(-8px) rotate(180deg) scale(1.04); opacity: 0.95; }
-  88% { opacity: 0.85; }
-  100% { left: 108%; transform: translateY(10px) rotate(360deg) scale(0.8); opacity: 0; }
+  12% { opacity: 0.96; }
+  50% { left: 48%; transform: translateY(-8px) rotate(180deg) scale(1.06); opacity: 1; }
+  88% { opacity: 0.92; }
+  100% { left: 108%; transform: translateY(10px) rotate(360deg) scale(0.82); opacity: 0; }
 }
 
 @keyframes calmLightningFlash {
   0%, 72%, 78%, 82%, 100% { opacity: 0; }
-  74% { opacity: 0.85; }
-  79% { opacity: 0.55; }
+  74% { opacity: 0.92; }
+  79% { opacity: 0.62; }
 }
 
 @keyframes calmBoltStrike {
   0%, 72%, 78%, 82%, 100% { opacity: 0; transform: scaleY(0.92); }
-  74% { opacity: 0.95; transform: scaleY(1); }
-  79% { opacity: 0.65; transform: scaleY(0.98); }
+  74% { opacity: 1; transform: scaleY(1); }
+  79% { opacity: 0.72; transform: scaleY(0.98); }
 }
 
-/* --- 2. Spotlight: LED Uplights, Waving Left/Right Spotlights & Inner Glow Only --- */
+/* --- 2. Spotlight: LED Uplights, Sharp Waving Cones & Adaptive Theater Stage --- */
 .msg-cloud-bubble.mood-spotlight {
-  border: 1px solid rgba(56, 189, 248, 0.52);
+  border: 1px solid rgba(125, 211, 252, 0.68);
   box-shadow:
     var(--bubble-incoming-shadow),
-    inset 0 0 22px rgba(56, 189, 248, 0.42),
-    inset 0 0 8px rgba(186, 230, 253, 0.34);
+    inset 0 0 18px rgba(56, 189, 248, 0.44),
+    inset 0 0 6px rgba(254, 249, 195, 0.28);
 }
 
 .own-message .msg-cloud-bubble.mood-spotlight {
+  border: 1px solid rgba(125, 211, 252, 0.72);
   box-shadow:
     var(--bubble-outgoing-shadow),
-    inset 0 0 22px rgba(56, 189, 248, 0.44),
-    inset 0 0 8px rgba(186, 230, 253, 0.34);
+    inset 0 0 18px rgba(56, 189, 248, 0.46),
+    inset 0 0 6px rgba(254, 249, 195, 0.30);
 }
 
-:is([data-theme="neomorphism-light"], [data-theme="neomorphism"]) .msg-cloud-bubble.mood-spotlight {
-  border: 1px solid rgba(56, 189, 248, 0.52);
+:root[data-incoming-tone="light"] .message-item:not(.own-message) .msg-cloud-bubble.mood-spotlight {
+  border: 1px solid rgba(14, 165, 233, 0.56);
   box-shadow:
     var(--bubble-incoming-shadow),
-    inset 0 0 18px rgba(56, 189, 248, 0.22),
-    inset 0 0 8px rgba(186, 230, 253, 0.34);
+    inset 0 0 16px rgba(14, 165, 233, 0.26),
+    inset 0 0 6px rgba(15, 23, 42, 0.10);
 }
 
-:is([data-theme="neomorphism-light"], [data-theme="neomorphism"]) .own-message .msg-cloud-bubble.mood-spotlight {
-  border: 1px solid rgba(56, 189, 248, 0.56);
+:root[data-outgoing-tone="light"] .own-message .msg-cloud-bubble.mood-spotlight {
+  border: 1px solid rgba(14, 165, 233, 0.58);
   box-shadow:
     var(--bubble-outgoing-shadow),
-    inset 0 0 18px rgba(56, 189, 248, 0.24),
-    inset 0 0 8px rgba(186, 230, 253, 0.36);
+    inset 0 0 16px rgba(14, 165, 233, 0.28),
+    inset 0 0 6px rgba(15, 23, 42, 0.10);
+}
+
+/* Atmospheric theatrical scrim prevents saturated widget fills (e.g. blue/green/white) from swallowing spotlights */
+.mood-spotlight .mood-stage::before {
+  background: radial-gradient(ellipse at center, rgba(8, 15, 32, 0.36) 0%, rgba(4, 9, 22, 0.56) 100%);
+}
+
+:root[data-incoming-tone="light"] .message-item:not(.own-message) .mood-spotlight .mood-stage::before,
+:root[data-outgoing-tone="light"] .own-message .mood-spotlight .mood-stage::before {
+  background: linear-gradient(180deg, rgba(15, 23, 42, 0.17) 0%, rgba(15, 23, 42, 0.08) 50%, rgba(15, 23, 42, 0.17) 100%);
 }
 
 .spotlight-inner-glow {
   position: absolute;
   inset: 0;
-  background: radial-gradient(ellipse at center, rgba(56, 189, 248, 0.24) 0%, rgba(56, 189, 248, 0.08) 55%, transparent 85%);
+  background: radial-gradient(ellipse at center, rgba(254, 249, 195, 0.20) 0%, rgba(56, 189, 248, 0.18) 52%, transparent 86%);
   animation: spotlightInnerPulse 3.2s ease-in-out infinite alternate;
 }
 
-:is([data-theme="neomorphism-light"], [data-theme="neomorphism"]) .spotlight-inner-glow {
-  background: radial-gradient(ellipse at center, rgba(125, 211, 252, 0.28) 0%, rgba(186, 230, 253, 0.16) 55%, transparent 85%);
+:root[data-incoming-tone="light"] .message-item:not(.own-message) .spotlight-inner-glow,
+:root[data-outgoing-tone="light"] .own-message .spotlight-inner-glow {
+  background: radial-gradient(ellipse at center, rgba(254, 240, 138, 0.34) 0%, rgba(14, 165, 233, 0.22) 55%, transparent 86%);
 }
 
 .spotlight-led-bar {
@@ -1211,19 +1278,23 @@ body {
 }
 
 .spotlight-led-bar.top {
-  top: 2px;
+  top: 2.5px;
 }
 
 .spotlight-led-bar.bottom {
-  bottom: 2px;
+  bottom: 2.5px;
 }
 
 .spotlight-led {
-  width: 6px;
-  height: 3px;
+  width: 7px;
+  height: 3.5px;
   border-radius: 999px;
-  background: #bae6fd;
-  box-shadow: 0 0 6px 1px rgba(56, 189, 248, 0.9);
+  background: radial-gradient(circle, #ffffff 0%, #fef08a 52%, #38bdf8 100%);
+  border: 0.75px solid rgba(15, 23, 42, 0.72);
+  box-shadow:
+    0 0 0 1px rgba(15, 23, 42, 0.35),
+    0 0 7px 1.5px rgba(254, 240, 138, 0.85),
+    0 0 12px 2px rgba(56, 189, 248, 0.65);
   animation: spotlightLedBlink 1.8s ease-in-out infinite alternate;
 }
 
@@ -1231,30 +1302,35 @@ body {
   animation-delay: 0.9s;
 }
 
-:is([data-theme="neomorphism-light"], [data-theme="neomorphism"]) .spotlight-led {
-  background: #38bdf8;
-  box-shadow: 0 0 5px 1px rgba(14, 165, 233, 0.65);
+:root[data-incoming-tone="light"] .message-item:not(.own-message) .spotlight-led,
+:root[data-outgoing-tone="light"] .own-message .spotlight-led {
+  background: radial-gradient(circle, #ffffff 0%, #38bdf8 55%, #0284c7 100%);
+  border: 0.75px solid rgba(15, 23, 42, 0.52);
+  box-shadow:
+    0 0 0 1px rgba(15, 23, 42, 0.22),
+    0 0 6px 1.5px rgba(14, 165, 233, 0.78);
 }
 
 .spotlight-beam {
   position: absolute;
-  width: 44%;
-  height: 118%;
+  width: 46%;
+  height: 122%;
   pointer-events: none;
-  filter: blur(1px);
-  opacity: 0.72;
+  filter: none;
+  opacity: 0.94;
 }
 
-:is([data-theme="neomorphism-light"], [data-theme="neomorphism"]) .spotlight-beam {
-  opacity: 0.45;
+:root[data-incoming-tone="light"] .message-item:not(.own-message) .spotlight-beam,
+:root[data-outgoing-tone="light"] .own-message .spotlight-beam {
+  opacity: 0.86;
 }
 
 .spotlight-beam.top-left {
   top: -8%;
   left: 8%;
   transform-origin: 50% 0%;
-  clip-path: polygon(44% 0%, 56% 0%, 100% 100%, 0% 100%);
-  background: radial-gradient(ellipse at top, rgba(125, 211, 252, 0.56), rgba(56, 189, 248, 0.16) 65%, transparent 95%);
+  clip-path: polygon(45% 0%, 55% 0%, 100% 100%, 0% 100%);
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.76) 0%, rgba(254, 240, 138, 0.42) 34%, rgba(56, 189, 248, 0.22) 72%, transparent 98%);
   animation: spotlightWaveA 3.4s ease-in-out infinite alternate;
 }
 
@@ -1262,47 +1338,57 @@ body {
   top: -8%;
   right: 8%;
   transform-origin: 50% 0%;
-  clip-path: polygon(44% 0%, 56% 0%, 100% 100%, 0% 100%);
-  background: radial-gradient(ellipse at top, rgba(45, 212, 191, 0.48), rgba(56, 189, 248, 0.14) 65%, transparent 95%);
+  clip-path: polygon(45% 0%, 55% 0%, 100% 100%, 0% 100%);
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.72) 0%, rgba(167, 243, 208, 0.40) 36%, rgba(45, 212, 191, 0.20) 74%, transparent 98%);
   animation: spotlightWaveB 3.8s ease-in-out infinite alternate;
 }
 
 .spotlight-beam.bottom-left {
   bottom: -8%;
-  left: 16%;
+  left: 15%;
   transform-origin: 50% 100%;
-  clip-path: polygon(0% 0%, 100% 0%, 56% 100%, 44% 100%);
-  background: radial-gradient(ellipse at bottom, rgba(56, 189, 248, 0.52), rgba(99, 102, 241, 0.14) 65%, transparent 95%);
+  clip-path: polygon(0% 0%, 100% 0%, 55% 100%, 45% 100%);
+  background: linear-gradient(0deg, rgba(255, 255, 255, 0.72) 0%, rgba(186, 230, 253, 0.40) 36%, rgba(99, 102, 241, 0.22) 74%, transparent 98%);
   animation: spotlightWaveB 3.1s ease-in-out infinite alternate;
 }
 
 .spotlight-beam.bottom-right {
   bottom: -8%;
-  right: 16%;
+  right: 15%;
   transform-origin: 50% 100%;
-  clip-path: polygon(0% 0%, 100% 0%, 56% 100%, 44% 100%);
-  background: radial-gradient(ellipse at bottom, rgba(167, 139, 250, 0.46), rgba(56, 189, 248, 0.14) 65%, transparent 95%);
+  clip-path: polygon(0% 0%, 100% 0%, 55% 100%, 45% 100%);
+  background: linear-gradient(0deg, rgba(255, 255, 255, 0.70) 0%, rgba(221, 214, 254, 0.40) 36%, rgba(167, 139, 250, 0.22) 74%, transparent 98%);
   animation: spotlightWaveA 3.6s ease-in-out infinite alternate;
 }
 
-:is([data-theme="neomorphism-light"], [data-theme="neomorphism"]) .spotlight-beam.top-left,
-:is([data-theme="neomorphism-light"], [data-theme="neomorphism"]) .spotlight-beam.bottom-left {
-  background: radial-gradient(ellipse at center, rgba(56, 189, 248, 0.24), rgba(147, 197, 253, 0.12) 65%, transparent 95%);
+:root[data-incoming-tone="light"] .message-item:not(.own-message) .spotlight-beam.top-left,
+:root[data-outgoing-tone="light"] .own-message .spotlight-beam.top-left {
+  background: linear-gradient(180deg, rgba(245, 158, 11, 0.62) 0%, rgba(251, 191, 36, 0.34) 40%, rgba(14, 165, 233, 0.16) 76%, transparent 98%);
 }
 
-:is([data-theme="neomorphism-light"], [data-theme="neomorphism"]) .spotlight-beam.top-right,
-:is([data-theme="neomorphism-light"], [data-theme="neomorphism"]) .spotlight-beam.bottom-right {
-  background: radial-gradient(ellipse at center, rgba(45, 212, 191, 0.22), rgba(125, 211, 252, 0.10) 65%, transparent 95%);
+:root[data-incoming-tone="light"] .message-item:not(.own-message) .spotlight-beam.top-right,
+:root[data-outgoing-tone="light"] .own-message .spotlight-beam.top-right {
+  background: linear-gradient(180deg, rgba(2, 132, 199, 0.56) 0%, rgba(14, 165, 233, 0.30) 40%, rgba(13, 148, 136, 0.14) 76%, transparent 98%);
+}
+
+:root[data-incoming-tone="light"] .message-item:not(.own-message) .spotlight-beam.bottom-left,
+:root[data-outgoing-tone="light"] .own-message .spotlight-beam.bottom-left {
+  background: linear-gradient(0deg, rgba(37, 99, 235, 0.54) 0%, rgba(56, 189, 248, 0.28) 40%, rgba(99, 102, 241, 0.14) 76%, transparent 98%);
+}
+
+:root[data-incoming-tone="light"] .message-item:not(.own-message) .spotlight-beam.bottom-right,
+:root[data-outgoing-tone="light"] .own-message .spotlight-beam.bottom-right {
+  background: linear-gradient(0deg, rgba(124, 58, 237, 0.48) 0%, rgba(167, 139, 250, 0.26) 40%, rgba(56, 189, 248, 0.14) 76%, transparent 98%);
 }
 
 @keyframes spotlightInnerPulse {
-  0% { opacity: 0.65; }
+  0% { opacity: 0.72; }
   100% { opacity: 1; }
 }
 
 @keyframes spotlightLedBlink {
-  0% { opacity: 0.45; transform: scaleX(0.88); }
-  100% { opacity: 1; transform: scaleX(1.15); }
+  0% { opacity: 0.62; transform: scaleX(0.92); }
+  100% { opacity: 1; transform: scaleX(1.16); }
 }
 
 @keyframes spotlightWaveA {
@@ -1322,6 +1408,15 @@ body {
   border-bottom: 2px solid var(--accent-calm);
 }
 
+.mood-greeting .mood-stage::before {
+  background: radial-gradient(ellipse at 50% 45%, rgba(120, 53, 15, 0.18), rgba(15, 23, 42, 0.28));
+}
+
+:root[data-incoming-tone="light"] .message-item:not(.own-message) .mood-greeting .mood-stage::before,
+:root[data-outgoing-tone="light"] .own-message .mood-greeting .mood-stage::before {
+  background: linear-gradient(135deg, rgba(245, 158, 11, 0.16), rgba(56, 189, 248, 0.10) 60%, rgba(15, 23, 42, 0.10));
+}
+
 .mood-sun-rays {
   position: absolute;
   inset: -14px;
@@ -1331,8 +1426,8 @@ body {
   pointer-events: none;
   z-index: 0;
   overflow: hidden;
-  -webkit-mask-image: radial-gradient(ellipse at center, rgba(0, 0, 0, 0.92) 48%, rgba(0, 0, 0, 0.48) 76%, transparent 100%);
-  mask-image: radial-gradient(ellipse at center, rgba(0, 0, 0, 0.92) 48%, rgba(0, 0, 0, 0.48) 76%, transparent 100%);
+  -webkit-mask-image: radial-gradient(ellipse at center, rgba(0, 0, 0, 0.94) 48%, rgba(0, 0, 0, 0.54) 76%, transparent 100%);
+  mask-image: radial-gradient(ellipse at center, rgba(0, 0, 0, 0.94) 48%, rgba(0, 0, 0, 0.54) 76%, transparent 100%);
 }
 
 .mood-sun-rays::before {
@@ -1341,41 +1436,43 @@ body {
   inset: -45%;
   background: repeating-conic-gradient(
     from 0deg,
-    rgba(251, 191, 36, 0.42) 0deg 10deg,
-    transparent 10deg 24deg
+    rgba(251, 191, 36, 0.62) 0deg 10deg,
+    rgba(245, 158, 11, 0.14) 10deg 12deg,
+    transparent 12deg 24deg
   );
   animation: greetingRaysSpin 16s linear infinite;
 }
 
-:is([data-theme="neomorphism-light"], [data-theme="neomorphism"]) .mood-sun-rays::before {
+:root[data-backdrop-tone="light"] .mood-sun-rays::before {
   background: repeating-conic-gradient(
     from 0deg,
-    rgba(251, 191, 36, 0.28) 0deg 10deg,
-    transparent 10deg 24deg
+    rgba(217, 119, 6, 0.48) 0deg 10deg,
+    rgba(245, 158, 11, 0.14) 10deg 12deg,
+    transparent 12deg 24deg
   );
 }
 
-:is([data-theme="neomorphism-light"], [data-theme="neomorphism"]) .greeting-confetti {
-  filter: saturate(0.85) brightness(1.08);
-  opacity: 0;
-}
-
 .greeting-confetti {
-  --confetti-peak: 0.90;
-  --confetti-mid: 0.84;
+  --confetti-peak: 0.95;
+  --confetti-mid: 0.90;
   position: absolute;
   top: -14px;
-  width: 6px;
-  height: 9px;
+  width: 6.5px;
+  height: 9.5px;
   border-radius: 2px;
+  border: 1px solid rgba(255, 255, 255, 0.42);
+  box-shadow: 0 1px 2.5px rgba(2, 6, 23, 0.42);
   opacity: 0;
   animation: greetingConfettiFall var(--dur, 3.4s) linear infinite;
   animation-delay: var(--delay, 0s);
 }
 
-:is([data-theme="neomorphism-light"], [data-theme="neomorphism"]) .greeting-confetti {
-  --confetti-peak: 0.56;
-  --confetti-mid: 0.48;
+:root[data-incoming-tone="light"] .message-item:not(.own-message) .greeting-confetti,
+:root[data-outgoing-tone="light"] .own-message .greeting-confetti {
+  --confetti-peak: 0.90;
+  --confetti-mid: 0.84;
+  border: 1px solid rgba(15, 23, 42, 0.24);
+  box-shadow: 0 1px 2px rgba(15, 23, 42, 0.30);
 }
 
 .mood-party-hat {
@@ -1386,7 +1483,7 @@ body {
   height: 30px;
   z-index: 3;
   pointer-events: none;
-  filter: drop-shadow(0 2px 4px rgba(0, 0, 0, 0.35));
+  filter: drop-shadow(0 2px 3.5px rgba(2, 6, 23, 0.42));
   transform-origin: 65% 85%;
   animation: greetingHatBob 2.4s ease-in-out infinite;
 }

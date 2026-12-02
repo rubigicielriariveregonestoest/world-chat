@@ -726,7 +726,7 @@
   const NOUNS = ['Pulsar', 'Voyager', 'Comet', 'Falcon', 'Orion', 'Nomad', 'Spark', 'Phoenix', 'Star', 'Specter', 'Drifter', 'Echo'];
 
   const DISTINGUISHED_USER_ICONS = ['🌟', '🚀', '🌙', '☀️', '🪐', '🔥', '⚡', '🧭', '🦋', '🦊', '🐬', '💎'];
-  const CLIENT_APP_VERSION = '1.9.3';
+  const CLIENT_APP_VERSION = '1.9.4';
 
   function formatUpdateLabel(version) {
     const clean = String(version || '').trim().replace(/^v/i, '');
@@ -735,10 +735,21 @@
 
   const DEFAULT_RELEASE_HISTORY = [
     {
+      version: '1.9.4',
+      label: formatUpdateLabel('1.9.4'),
+      updateNumber: 13,
+      commit: 'latest',
+      title: 'High-Contrast Message Card Moods Across All Themes & Custom Widgets',
+      highlights: [
+        'Added independent luminance & surface-tone adaptation for incoming, outgoing, and backdrop Color Widgets so message text and quote cards never show mismatched glow halos',
+        'Upgraded Calm, Spotlight, and Greeting mood cards with atmospheric stage scrims, crisp unblurred Spotlight cones & LED pods, sharp Calm lightning/wind/leaves contrast, and unfaded Greeting confetti & sun rays across Light, Dark, and all customized Color Widgets'
+      ]
+    },
+    {
       version: '1.9.3',
       label: formatUpdateLabel('1.9.3'),
       updateNumber: 12,
-      commit: 'latest',
+      commit: 'df785c5',
       title: 'Balanced Orbit Rays (-25%) & Early Flame (+5%) Proportions',
       highlights: [
         'Reduced all Streak Style: Orbit Rays phases by 25% so crowns frame circular avatars crisply without feeling oversized or overly wide',
@@ -1870,6 +1881,31 @@
     return `#${toHex(r + delta)}${toHex(g + delta)}${toHex(b + delta)}`;
   }
 
+  function computeBubbleTone(hex) {
+    if (!isValidHexColor(hex)) return 'dark';
+    const { r, g, b } = hexToRgb(hex);
+    const luminance = (0.299 * r + 0.587 * g + 0.114 * b) / 255;
+    return luminance > 0.56 ? 'light' : 'dark';
+  }
+
+  function buildSurfaceContrastMeta(hex) {
+    const tone = computeBubbleTone(hex);
+    if (tone === 'light') {
+      return {
+        tone: 'light',
+        textShadow: '0 1px 1.5px rgba(255, 255, 255, 0.90)',
+        quoteBg: 'rgba(255, 255, 255, 0.72)',
+        quoteSnippet: '#1e293b'
+      };
+    }
+    return {
+      tone: 'dark',
+      textShadow: '0 1px 2.5px rgba(2, 6, 23, 0.80), 0 0 1px rgba(2, 6, 23, 0.52)',
+      quoteBg: 'rgba(9, 15, 29, 0.58)',
+      quoteSnippet: '#e2e8f0'
+    };
+  }
+
   // Derives convex 145deg dome gradient, translucent rim, and dual surrounding shadows for a custom bubble color
   function buildBubbleNeomorphicTokens(hex, isLight) {
     const topStop = adjustHexColor(hex, isLight ? 9 : 11);
@@ -1897,6 +1933,22 @@
     const root = document.documentElement;
     const isLight = getThemeKey(themeOverride) === 'neomorphism-light';
     const colors = normalizeWidgetSet(colorsObj);
+
+    const effectiveIncomingHex = isValidHexColor(colors.incoming) ? colors.incoming : (isLight ? '#eef3fa' : '#212b3c');
+    const effectiveOutgoingHex = isValidHexColor(colors.outgoing) ? colors.outgoing : (isLight ? '#dbe8f8' : '#1b3450');
+    const effectiveBackdropHex = isValidHexColor(colors.backdrop) ? colors.backdrop : (isLight ? '#e7edf5' : '#1a2230');
+
+    const incomingMeta = buildSurfaceContrastMeta(effectiveIncomingHex);
+    const outgoingMeta = buildSurfaceContrastMeta(effectiveOutgoingHex);
+    root.setAttribute('data-incoming-tone', incomingMeta.tone);
+    root.setAttribute('data-outgoing-tone', outgoingMeta.tone);
+    root.setAttribute('data-backdrop-tone', computeBubbleTone(effectiveBackdropHex));
+    root.style.setProperty('--bubble-incoming-text-shadow', incomingMeta.textShadow);
+    root.style.setProperty('--bubble-outgoing-text-shadow', outgoingMeta.textShadow);
+    root.style.setProperty('--bubble-incoming-quote-bg', incomingMeta.quoteBg);
+    root.style.setProperty('--bubble-outgoing-quote-bg', outgoingMeta.quoteBg);
+    root.style.setProperty('--bubble-incoming-quote-snippet', incomingMeta.quoteSnippet);
+    root.style.setProperty('--bubble-outgoing-quote-snippet', outgoingMeta.quoteSnippet);
 
     // Surrounding canvas backdrop & global neomorphic shadow harmonization
     if (isValidHexColor(colors.backdrop)) {

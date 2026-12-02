@@ -1,7 +1,7 @@
 /*
  * Centralized Release Manifest & Semantic Versioning Registry
  * Traces the full patch progression chronologically from world_chat_plan.md
- * ("Update 1.0.0") to the present ("Update 1.9.3"), keeping /api/version,
+ * ("Update 1.0.0") to the present ("Update 1.9.4"), keeping /api/version,
  * Socket.IO popups, and Settings -> App Updates history cleanly synchronized.
  */
 const pkg = require('../package.json');
@@ -13,13 +13,24 @@ function formatUpdateLabel(version) {
   return SEMVER_REGEX.test(clean) ? `Update ${clean}` : `Update 1.0.0`;
 }
 
-// Chronological newest-first changelog tracing every milestone from initial launch (1.0.0) to present (1.9.3)
+// Chronological newest-first changelog tracing every milestone from initial launch (1.0.0) to present (1.9.4)
 const RELEASE_HISTORY = [
+  {
+    version: '1.9.4',
+    label: formatUpdateLabel('1.9.4'),
+    updateNumber: 13,
+    commit: 'latest',
+    title: 'High-Contrast Message Card Moods Across All Themes & Custom Widgets',
+    highlights: [
+      'Added independent luminance & surface-tone adaptation for incoming, outgoing, and backdrop Color Widgets so message text and quote cards never show mismatched glow halos',
+      'Upgraded Calm, Spotlight, and Greeting mood cards with atmospheric stage scrims, crisp unblurred Spotlight cones & LED pods, sharp Calm lightning/wind/leaves contrast, and unfaded Greeting confetti & sun rays across Light, Dark, and all customized Color Widgets'
+    ]
+  },
   {
     version: '1.9.3',
     label: formatUpdateLabel('1.9.3'),
     updateNumber: 12,
-    commit: 'latest',
+    commit: 'df785c5',
     title: 'Balanced Orbit Rays (-25%) & Early Flame (+5%) Proportions',
     highlights: [
       'Reduced all Streak Style: Orbit Rays phases by 25% so crowns frame circular avatars crisply without feeling oversized or overly wide',
