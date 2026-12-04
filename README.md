@@ -1,6 +1,19 @@
+<div align="center">
+
 # 🌍 World Chat
 
-A real-time global "All Chat" web application where every visitor shares a single synchronized celestial chat room. Built with native WebSockets (Socket.IO), Express, and Web Audio API.
+A real-time global **"All Chat"** web application where every visitor shares a single synchronized celestial chat room. Built with native WebSockets (Socket.IO), Express, and Web Audio API.
+
+## 🔗 Live Website
+
+# [🌐 https://world-chat-jqol.onrender.com/](https://world-chat-jqol.onrender.com/)
+
+[![Open World Chat Live on Render](https://img.shields.io/badge/LIVE_DEMO-OPEN_WORLD_CHAT-2563eb?style=for-the-badge&logo=render&logoColor=white)](https://world-chat-jqol.onrender.com/)
+
+</div>
+
+> [!IMPORTANT]
+> **Try World Chat live now:** [**https://world-chat-jqol.onrender.com/**](https://world-chat-jqol.onrender.com/) — instant guest access, no login required *(free Render instances may take ~30–50 seconds to wake on first visit if idle)*.
 
 ---
 
