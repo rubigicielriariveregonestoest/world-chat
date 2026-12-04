@@ -1,7 +1,7 @@
 /*
  * Centralized Release Manifest & Semantic Versioning Registry
  * Traces the full patch progression chronologically from world_chat_plan.md
- * ("Update 1.0.0") to the present ("Update 1.9.6"), keeping /api/version,
+ * ("Update 1.0.0") to the present ("Update 1.9.7"), keeping /api/version,
  * Socket.IO popups, and Settings -> App Updates history cleanly synchronized.
  */
 const pkg = require('../package.json');
@@ -13,8 +13,20 @@ function formatUpdateLabel(version) {
   return SEMVER_REGEX.test(clean) ? `Update ${clean}` : `Update 1.0.0`;
 }
 
-// Chronological newest-first changelog tracing every milestone from initial launch (1.0.0) to present (1.9.6)
+// Chronological newest-first changelog tracing every milestone from initial launch (1.0.0) to present (1.9.7)
 const RELEASE_HISTORY = [
+  {
+    version: '1.9.7',
+    label: formatUpdateLabel('1.9.7'),
+    updateNumber: 16,
+    commit: 'latest',
+    title: 'WYSIWYG Composer Formatting, Toggle-to-Undo & Polish Removal',
+    highlights: [
+      'Upgraded the message composer to a live WYSIWYG rich-text field so Bold, Italic, Highlight, and Code display with true visual styling as you type—with zero raw asterisks, ==, or backtick tokens',
+      'Added second-click toggle-to-undo across all four formatting buttons (including caret enter/exit and single-layer unwrapping on combined styles) with active toolbar highlights',
+      'Improved rich-text bubble rendering for combined highlight + bold/italic formatting and removed the legacy Polish button from the beautifier popover'
+    ]
+  },
   {
     version: '1.9.6',
     label: formatUpdateLabel('1.9.6'),

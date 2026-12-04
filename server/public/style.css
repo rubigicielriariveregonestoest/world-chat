@@ -2228,6 +2228,7 @@ body {
 /* Neomorphic Inset Input Bubble (Trust & Calm Slate Theme) */
 .chat-input-bubble {
   flex: 1;
+  min-width: 0;
   position: relative;
   display: flex;
   align-items: center;
@@ -2250,9 +2251,12 @@ body {
 }
 
 .chat-input-bubble .message-input {
-  width: 100%;
+  flex: 1;
+  min-width: 0;
   height: 44px;
-  padding: 0 112px 0 50px; /* Left room for send thumb; right room for beautifier + counter */
+  line-height: 44px;
+  margin: 0 112px 0 50px; /* Left room for send thumb; right room for beautifier + counter */
+  padding: 0;
   background: transparent;
   border: none;
   color: var(--text-main);
@@ -2260,6 +2264,47 @@ body {
   font-size: 0.92rem;
   outline: none;
   box-shadow: none;
+  white-space: nowrap;
+  overflow-x: auto;
+  overflow-y: hidden;
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+  cursor: text;
+}
+
+.chat-input-bubble .message-input::-webkit-scrollbar {
+  display: none;
+}
+
+.chat-input-bubble .message-input:empty::before {
+  content: attr(data-placeholder);
+  color: var(--text-muted);
+  pointer-events: none;
+}
+
+.chat-input-bubble .message-input br {
+  display: none;
+}
+
+.chat-input-bubble .message-input .fmt-bold {
+  font-weight: 800;
+}
+
+.chat-input-bubble .message-input .fmt-italic {
+  font-style: italic;
+  font-weight: 500;
+}
+
+.chat-input-bubble .message-input .fmt-highlight {
+  padding: 1px 5px;
+  border-radius: 5px;
+  line-height: 1.35;
+}
+
+.chat-input-bubble .message-input .fmt-mono {
+  padding: 1px 5px;
+  border-radius: 5px;
+  line-height: 1.35;
 }
 
 /* Attached Swipe-to-Send Button (Inside Input Bubble, Far Left) */
@@ -3213,7 +3258,7 @@ body {
   color: #0f172a;
 }
 
-:is([data-theme="neomorphism-light"], [data-theme="neomorphism"]) .chat-input-bubble .message-input::placeholder {
+:is([data-theme="neomorphism-light"], [data-theme="neomorphism"]) .chat-input-bubble .message-input:empty::before {
   color: #64748b;
 }
 
@@ -3780,7 +3825,6 @@ body {
 }
 
 .beautify-tool-btn,
-.beautify-polish-btn,
 .beautify-mood-btn {
   background: var(--bg-inset);
   border: 1px solid var(--border-color);
@@ -3793,29 +3837,24 @@ body {
 }
 
 .beautify-tool-btn {
-  width: 30px;
-  height: 30px;
+  flex: 1;
+  height: 32px;
   display: inline-flex;
   align-items: center;
   justify-content: center;
 }
 
 .beautify-tool-btn:hover,
-.beautify-polish-btn:hover,
 .beautify-mood-btn:hover {
   border-color: var(--accent-cyan);
   color: var(--accent-cyan);
 }
 
-.beautify-polish-btn {
-  flex: 1;
-  height: 30px;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 5px;
-  padding: 0 8px;
-  color: var(--accent-calm);
+.beautify-tool-btn.active,
+.beautify-tool-btn.active:hover {
+  background: var(--accent-cyan);
+  color: var(--accent-btn-text);
+  border-color: transparent;
 }
 
 .beautify-mood-row {
@@ -4093,7 +4132,7 @@ body {
     width: 248px;
   }
   .chat-input-bubble .message-input {
-    padding: 0 98px 0 46px;
+    margin: 0 98px 0 46px;
   }
   .msg-bubble-row {
     gap: 8px;

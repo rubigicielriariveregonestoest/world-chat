@@ -9,7 +9,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-  <meta name="worldchat-version" content="1.9.6">
+  <meta name="worldchat-version" content="1.9.7">
   <title>World Chat — Global Live Chat</title>
   <link rel="icon" type="image/svg+xml" href="favicon.svg">
   <link rel="stylesheet" href="style.css">
@@ -205,7 +205,7 @@
                   </svg>
                 </span>
                 <span class="dropdown-item-label">App Updates</span>
-                <span class="dropdown-item-badge on" id="dropdown-version-badge">Update 1.9.6</span>
+                <span class="dropdown-item-badge on" id="dropdown-version-badge">Update 1.9.7</span>
               </button>
             </div>
           </div>
@@ -361,14 +361,16 @@
             </span>
           </button>
 
-          <input 
-            type="text" 
-            id="message-input" 
-            class="message-input" 
-            placeholder="Say something to the world..." 
-            autocomplete="off" 
-            maxlength="350"
-          />
+          <div
+            id="message-input"
+            class="message-input"
+            contenteditable="true"
+            role="textbox"
+            aria-multiline="false"
+            aria-label="Message input"
+            data-placeholder="Say something to the world..."
+            spellcheck="true"
+          ></div>
 
           <!-- Message Beautifier Trigger -->
           <div class="beautify-wrapper" id="beautify-wrapper">
@@ -381,25 +383,21 @@
 
             <!--
               Floating Message Beautifier & Noto Emoji Popover
-              Provides pre-send rich formatting tokens, one-click typography polish,
+              Provides live WYSIWYG rich formatting toggles,
               selectable message card moods, and a quick Noto Color Emoji palette for
               direct insertion into the message draft.
             -->
             <!-- Floating Message Beautifier Popover -->
             <div id="beautify-popover" class="beautify-popover hidden">
-              <div class="beautify-section-title">Format & Polish</div>
+              <div class="beautify-section-title">Format</div>
               <div class="beautify-format-row">
-                <button type="button" class="beautify-tool-btn" data-format="bold" title="Bold (**text**)"><strong>B</strong></button>
-                <button type="button" class="beautify-tool-btn" data-format="italic" title="Italic (*text*)"><em>I</em></button>
-                <button type="button" class="beautify-tool-btn" data-format="highlight" title="Highlight (==text==)">
+                <button type="button" class="beautify-tool-btn" data-format="bold" title="Bold"><strong>B</strong></button>
+                <button type="button" class="beautify-tool-btn" data-format="italic" title="Italic"><em>I</em></button>
+                <button type="button" class="beautify-tool-btn" data-format="highlight" title="Highlight">
                   <svg class="neo-icon" viewBox="0 0 24 24" width="13" height="13" fill="currentColor"><path d="M6 14l3 3v5h6v-5l3-3V9H6v5zm5-12h2v3h-2V2zM3.5 5.88l1.41-1.41 2.12 2.12L5.62 8 3.5 5.88zm13.46.71l2.12-2.12 1.41 1.41L18.38 8l-1.42-1.41z"/></svg>
                 </button>
-                <button type="button" class="beautify-tool-btn" data-format="mono" title="Code (`text`)">
+                <button type="button" class="beautify-tool-btn" data-format="mono" title="Code">
                   <svg class="neo-icon" viewBox="0 0 24 24" width="13" height="13" fill="currentColor"><path d="M9.4 16.6L4.8 12l4.6-4.6L8 6l-6 6 6 6 1.4-1.4zm5.2 0l4.6-4.6-4.6-4.6L16 6l6 6-6 6-1.4-1.4z"/></svg>
-                </button>
-                <button type="button" id="polish-msg-btn" class="beautify-polish-btn" title="Auto-polish spacing, caps & punctuation">
-                  <svg class="neo-icon" viewBox="0 0 24 24" width="13" height="13" fill="currentColor"><path d="M7.5 5.6L10 7 8.6 4.5 10 2 7.5 3.4 5 2l1.4 2.5L5 7zm12 9.8L17 14l1.4 2.5L17 19l2.5-1.4L22 19l-1.4-2.5L22 14zM22 2l-2.5 1.4L17 2l1.4 2.5L17 7l2.5-1.4L22 7l-1.4-2.5zm-7.63 5.29a1 1 0 0 0-1.41 0L1.29 18.96a1 1 0 0 0 0 1.41l2.34 2.34c.39.39 1.02.39 1.41 0L16.7 11.05a1 1 0 0 0 0-1.41l-2.33-2.35z"/></svg>
-                  <span>Polish</span>
                 </button>
               </div>
               <div class="beautify-section-title" style="margin-top: 8px;">Noto Emojis</div>
@@ -487,7 +485,7 @@
             </svg>
           </span>
           <span>App Updates</span>
-          <span id="update-version-badge" class="update-version-pill">Update 1.9.6</span>
+          <span id="update-version-badge" class="update-version-pill">Update 1.9.7</span>
         </h3>
         <button type="button" id="close-update-notice" class="close-btn" title="Close">
           <svg class="neo-icon" viewBox="0 0 24 24" width="14" height="14" fill="currentColor">
@@ -497,7 +495,7 @@
       </div>
       <div class="modal-body">
         <p id="update-notice-subtitle" class="update-notice-subtitle">
-          World Chat Update 1.9.6 is ready! Review Latest Highlights below or click Update to apply.
+          World Chat Update 1.9.7 is ready! Review Latest Highlights below or click Update to apply.
         </p>
         <div class="update-highlights-card">
           <div class="update-highlights-heading">Latest Highlights</div>

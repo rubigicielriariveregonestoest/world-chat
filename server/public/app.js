@@ -580,7 +580,7 @@
   const NOUNS = ['Pulsar', 'Voyager', 'Comet', 'Falcon', 'Orion', 'Nomad', 'Spark', 'Phoenix', 'Star', 'Specter', 'Drifter', 'Echo'];
 
   const DISTINGUISHED_USER_ICONS = ['🌟', '🚀', '🌙', '☀️', '🪐', '🔥', '⚡', '🧭', '🦋', '🦊', '🐬', '💎'];
-  const CLIENT_APP_VERSION = '1.9.6';
+  const CLIENT_APP_VERSION = '1.9.7';
 
   function formatUpdateLabel(version) {
     const clean = String(version || '').trim().replace(/^v/i, '');
@@ -588,6 +588,18 @@
   }
 
   const DEFAULT_RELEASE_HISTORY = [
+    {
+      version: '1.9.7',
+      label: formatUpdateLabel('1.9.7'),
+      updateNumber: 16,
+      commit: 'latest',
+      title: 'WYSIWYG Composer Formatting, Toggle-to-Undo & Polish Removal',
+      highlights: [
+        'Upgraded the message composer to a live WYSIWYG rich-text field so Bold, Italic, Highlight, and Code display with true visual styling as you type—with zero raw asterisks, ==, or backtick tokens',
+        'Added second-click toggle-to-undo across all four formatting buttons (including caret enter/exit and single-layer unwrapping on combined styles) with active toolbar highlights',
+        'Improved rich-text bubble rendering for combined highlight + bold/italic formatting and removed the legacy Polish button from the beautifier popover'
+      ]
+    },
     {
       version: '1.9.6',
       label: formatUpdateLabel('1.9.6'),
@@ -1031,7 +1043,6 @@
   const beautifyMoodCooldown = document.getElementById('beautify-mood-cooldown');
   const beautifyPopover = document.getElementById('beautify-popover');
   const beautifyEmojiRow = document.getElementById('beautify-emoji-row');
-  const polishMsgBtn = document.getElementById('polish-msg-btn');
   const beautifyMoodRow = document.getElementById('beautify-mood-row');
   const attachBtn = document.getElementById('attach-btn');
   const plusBtn = document.getElementById('plus-btn');
@@ -2659,16 +2670,29 @@
 
   function formatSafeRichText(rawText) {
     if (!rawText) return '';
-    // Raw text from server is already HTML-escaped by sanitizeText; apply safe inline formatting & links
-    let out = String(rawText);
-    out = out.replace(/`([^`\n]+?)`/g, '<code class="fmt-mono">$1</code>');
-    out = out.replace(/\*\*([^*\n]+?)\*\*/g, '<strong class="fmt-bold">$1</strong>');
-    out = out.replace(/\*([^*\n]+?)\*/g, '<em class="fmt-italic">$1</em>');
+    // Raw text from server is already HTML-escaped by sanitizeText; protect URLs first so
+    // query '=' or '*' never collide with inline formatting tokens, and parse ==...== before
+    // inserting HTML tags that carry class="..." attributes.
+    const urlTokens = [];
+    let out = String(rawText).replace(/(https?:\/\/[^\s<]+)/g, (match) => {
+      const trailMatch = match.match(/((?:\*{1,3}|==|`)+)$/);
+      const suffix = trailMatch ? trailMatch[1] : '';
+      const cleanUrl = suffix ? match.slice(0, -suffix.length) : match;
+      if (!cleanUrl) return match;
+      const token = `\uE000WCURL${urlTokens.length}\uE001`;
+      urlTokens.push(cleanUrl);
+      return token + suffix;
+    });
+
     out = out.replace(/==([^=\n]+?)==/g, '<mark class="fmt-highlight">$1</mark>');
-    out = out.replace(
-      /(https?:\/\/[^\s<]+)/g,
-      '<a href="$1" target="_blank" rel="noopener noreferrer">$1</a>'
-    );
+    out = out.replace(/`([^`\n]+?)`/g, '<code class="fmt-mono">$1</code>');
+    out = out.replace(/\*\*\*([^*\n]+?)\*\*\*/g, '<strong class="fmt-bold"><em class="fmt-italic">$1</em></strong>');
+    out = out.replace(/\*\*((?:[^*\n]+|\*[^*\n]+?\*)+?)\*\*/g, '<strong class="fmt-bold">$1</strong>');
+    out = out.replace(/\*([^*\n]+?)\*/g, '<em class="fmt-italic">$1</em>');
+    out = out.replace(/\uE000WCURL(\d+)\uE001/g, (_, idx) => {
+      const url = urlTokens[Number(idx)];
+      return `<a href="${url}" target="_blank" rel="noopener noreferrer">${url}</a>`;
+    });
     return out;
   }
 
@@ -3246,9 +3270,378 @@
     scrollToBottom();
   });
 
-  // --- Character Counter & Typing Status ---
-  messageInput.addEventListener('input', () => {
-    const len = messageInput.value.length;
+  // --- WYSIWYG Composer Helpers, Selection Tracker & Character Counter ---
+  const COMPOSER_FORMAT_MAP = {
+    bold: { tagName: 'strong', className: 'fmt-bold', open: '**', close: '**' },
+    italic: { tagName: 'em', className: 'fmt-italic', open: '*', close: '*' },
+    highlight: { tagName: 'mark', className: 'fmt-highlight', open: '==', close: '==' },
+    mono: { tagName: 'code', className: 'fmt-mono', open: '`', close: '`' }
+  };
+
+  let lastComposerRange = null;
+
+  function getComposerFormatType(node) {
+    if (!node || node.nodeType !== Node.ELEMENT_NODE) return null;
+    const tag = node.tagName;
+    if (tag === 'STRONG' || tag === 'B' || node.classList.contains('fmt-bold')) return 'bold';
+    if (tag === 'EM' || tag === 'I' || node.classList.contains('fmt-italic')) return 'italic';
+    if (tag === 'MARK' || node.classList.contains('fmt-highlight')) return 'highlight';
+    if (tag === 'CODE' || node.classList.contains('fmt-mono')) return 'mono';
+    return null;
+  }
+
+  function createFormatElement(type) {
+    const cfg = COMPOSER_FORMAT_MAP[type];
+    const el = document.createElement(cfg.tagName);
+    el.className = cfg.className;
+    return el;
+  }
+
+  function findAncestorFormat(node, type) {
+    let cur = node;
+    while (cur && cur !== messageInput) {
+      if (getComposerFormatType(cur) === type) return cur;
+      cur = cur.parentNode;
+    }
+    return null;
+  }
+
+  function getComposerPlainText(root = messageInput) {
+    if (!root) return '';
+    return String(root.textContent || '').replace(/\u200B/g, '');
+  }
+
+  function serializeComposerToTokens(root = messageInput) {
+    if (!root) return '';
+    let out = '';
+    root.childNodes.forEach(node => {
+      if (node.nodeType === Node.TEXT_NODE) {
+        out += String(node.nodeValue || '').replace(/\u200B/g, '');
+        return;
+      }
+      if (node.nodeType !== Node.ELEMENT_NODE) return;
+      if (node.tagName === 'BR') return;
+      const inner = serializeComposerToTokens(node);
+      if (!inner) return;
+      const fmtType = getComposerFormatType(node);
+      if (fmtType) {
+        const cfg = COMPOSER_FORMAT_MAP[fmtType];
+        out += `${cfg.open}${inner}${cfg.close}`;
+      } else {
+        out += inner;
+      }
+    });
+    return out;
+  }
+
+  function isRangeInComposer(range) {
+    return Boolean(
+      range &&
+      messageInput &&
+      range.commonAncestorContainer &&
+      messageInput.contains(range.commonAncestorContainer)
+    );
+  }
+
+  function saveComposerRange() {
+    if (!messageInput) return;
+    const sel = window.getSelection();
+    if (!sel || sel.rangeCount === 0) return;
+    const range = sel.getRangeAt(0);
+    if (isRangeInComposer(range)) {
+      lastComposerRange = range.cloneRange();
+    }
+  }
+
+  function placeCaretAtEndOfComposer() {
+    if (!messageInput) return null;
+    const sel = window.getSelection();
+    const range = document.createRange();
+    range.selectNodeContents(messageInput);
+    range.collapse(false);
+    if (sel) {
+      sel.removeAllRanges();
+      sel.addRange(range);
+    }
+    lastComposerRange = range.cloneRange();
+    return range;
+  }
+
+  function focusComposer(placeAtEnd = false) {
+    if (!messageInput) return;
+    messageInput.focus();
+    if (placeAtEnd) {
+      placeCaretAtEndOfComposer();
+      return;
+    }
+    const sel = window.getSelection();
+    if (sel && sel.rangeCount > 0 && isRangeInComposer(sel.getRangeAt(0))) {
+      saveComposerRange();
+      return;
+    }
+    if (lastComposerRange && isRangeInComposer(lastComposerRange)) {
+      if (sel) {
+        sel.removeAllRanges();
+        sel.addRange(lastComposerRange);
+      }
+      return;
+    }
+    placeCaretAtEndOfComposer();
+  }
+
+  function getSelectedRangeInComposer() {
+    const sel = window.getSelection();
+    if (sel && sel.rangeCount > 0) {
+      const liveRange = sel.getRangeAt(0);
+      if (isRangeInComposer(liveRange)) {
+        return liveRange;
+      }
+    }
+    if (messageInput) messageInput.focus();
+    if (lastComposerRange && isRangeInComposer(lastComposerRange)) {
+      const restored = lastComposerRange.cloneRange();
+      if (sel) {
+        sel.removeAllRanges();
+        sel.addRange(restored);
+      }
+      return restored;
+    }
+    return placeCaretAtEndOfComposer();
+  }
+
+  function countZwspBeforeOffset(str, offset) {
+    let count = 0;
+    const limit = Math.min(offset, str.length);
+    for (let i = 0; i < limit; i++) {
+      if (str[i] === '\u200B') count++;
+    }
+    return count;
+  }
+
+  function normalizeComposerDOM() {
+    if (!messageInput) return;
+    const sel = window.getSelection();
+    let activeRange = (sel && sel.rangeCount > 0 && isRangeInComposer(sel.getRangeAt(0)))
+      ? sel.getRangeAt(0).cloneRange()
+      : null;
+    let mutated = false;
+
+    const rangeTouchesNode = (node) => Boolean(
+      activeRange && (
+        activeRange.startContainer === node ||
+        activeRange.endContainer === node ||
+        (node.nodeType === Node.ELEMENT_NODE && (node.contains(activeRange.startContainer) || node.contains(activeRange.endContainer)))
+      )
+    );
+
+    const unwrapElement = (el) => {
+      const parent = el.parentNode;
+      if (!parent) return;
+      const idxInParent = Array.prototype.indexOf.call(parent.childNodes, el);
+      const childCount = el.childNodes.length;
+      if (activeRange) {
+        if (activeRange.startContainer === el) {
+          activeRange.setStart(parent, idxInParent + activeRange.startOffset);
+        } else if (activeRange.startContainer === parent && activeRange.startOffset > idxInParent) {
+          activeRange.setStart(parent, activeRange.startOffset + Math.max(0, childCount - 1));
+        }
+        if (activeRange.endContainer === el) {
+          activeRange.setEnd(parent, idxInParent + activeRange.endOffset);
+        } else if (activeRange.endContainer === parent && activeRange.endOffset > idxInParent) {
+          activeRange.setEnd(parent, activeRange.endOffset + Math.max(0, childCount - 1));
+        }
+      }
+      while (el.firstChild) {
+        parent.insertBefore(el.firstChild, el);
+      }
+      parent.removeChild(el);
+      mutated = true;
+    };
+
+    const removeNodeCleanly = (node) => {
+      const parent = node.parentNode;
+      if (!parent) return;
+      const idx = Array.prototype.indexOf.call(parent.childNodes, node);
+      if (activeRange) {
+        if (activeRange.startContainer === node || (node.nodeType === Node.ELEMENT_NODE && node.contains(activeRange.startContainer))) {
+          activeRange.setStart(parent, idx);
+        } else if (activeRange.startContainer === parent && activeRange.startOffset > idx) {
+          activeRange.setStart(parent, activeRange.startOffset - 1);
+        }
+        if (activeRange.endContainer === node || (node.nodeType === Node.ELEMENT_NODE && node.contains(activeRange.endContainer))) {
+          activeRange.setEnd(parent, idx);
+        } else if (activeRange.endContainer === parent && activeRange.endOffset > idx) {
+          activeRange.setEnd(parent, activeRange.endOffset - 1);
+        }
+      }
+      parent.removeChild(node);
+      mutated = true;
+    };
+
+    function cleanSubtree(container) {
+      let i = 0;
+      while (i < container.childNodes.length) {
+        const child = container.childNodes[i];
+        if (child.nodeType === Node.ELEMENT_NODE) {
+          if (child.tagName === 'BR') {
+            removeNodeCleanly(child);
+            continue;
+          }
+          const fmtType = getComposerFormatType(child);
+          if (!fmtType) {
+            unwrapElement(child);
+            continue;
+          }
+          // Flatten redundant nested identical format wrappers (e.g. <strong><strong>x</strong></strong>)
+          if (findAncestorFormat(container, fmtType)) {
+            unwrapElement(child);
+            continue;
+          }
+          cleanSubtree(child);
+          const hasVisibleText = getComposerPlainText(child).length > 0;
+          if (!hasVisibleText && !rangeTouchesNode(child)) {
+            removeNodeCleanly(child);
+            continue;
+          }
+          if (child.childNodes.length === 0) {
+            removeNodeCleanly(child);
+            continue;
+          }
+        } else if (child.nodeType === Node.TEXT_NODE) {
+          const raw = child.nodeValue || '';
+          const stripped = raw.replace(/\u200B/g, '');
+          if (stripped.length > 0 && raw.includes('\u200B')) {
+            const wasCollapsed = Boolean(activeRange && activeRange.collapsed);
+            const hasStart = Boolean(activeRange && activeRange.startContainer === child);
+            const hasEnd = Boolean(activeRange && activeRange.endContainer === child);
+            const nextStart = hasStart
+              ? Math.max(0, activeRange.startOffset - countZwspBeforeOffset(raw, activeRange.startOffset))
+              : 0;
+            const nextEnd = hasEnd
+              ? Math.max(0, activeRange.endOffset - countZwspBeforeOffset(raw, activeRange.endOffset))
+              : 0;
+            child.nodeValue = stripped;
+            if (activeRange) {
+              if (hasStart) activeRange.setStart(child, nextStart);
+              if (hasEnd) {
+                if (wasCollapsed && hasStart) {
+                  activeRange.collapse(true);
+                } else {
+                  activeRange.setEnd(child, nextEnd);
+                }
+              }
+            }
+            mutated = true;
+          } else if (raw.length === 0 && !(activeRange && (activeRange.startContainer === child || activeRange.endContainer === child))) {
+            removeNodeCleanly(child);
+            continue;
+          } else if (stripped.length === 0 && raw.includes('\u200B') && !rangeTouchesNode(child)) {
+            removeNodeCleanly(child);
+            continue;
+          }
+        }
+        i++;
+      }
+
+      // Merge adjacent text nodes and adjacent identical format elements
+      let j = 0;
+      while (j < container.childNodes.length - 1) {
+        const curr = container.childNodes[j];
+        const next = container.childNodes[j + 1];
+        if (curr.nodeType === Node.TEXT_NODE && next.nodeType === Node.TEXT_NODE) {
+          const prevLen = curr.nodeValue.length;
+          const wasCollapsed = Boolean(activeRange && activeRange.collapsed);
+          const startInCurr = Boolean(activeRange && activeRange.startContainer === curr);
+          const endInCurr = Boolean(activeRange && activeRange.endContainer === curr);
+          const startInNext = Boolean(activeRange && activeRange.startContainer === next);
+          const endInNext = Boolean(activeRange && activeRange.endContainer === next);
+          const startInContainerAtNext = Boolean(activeRange && activeRange.startContainer === container && activeRange.startOffset === j + 1);
+          const endInContainerAtNext = Boolean(activeRange && activeRange.endContainer === container && activeRange.endOffset === j + 1);
+          const savedStartOff = activeRange ? activeRange.startOffset : 0;
+          const savedEndOff = activeRange ? activeRange.endOffset : 0;
+
+          curr.nodeValue += next.nodeValue;
+          container.removeChild(next);
+
+          if (activeRange) {
+            if (startInCurr) {
+              activeRange.setStart(curr, savedStartOff);
+            } else if (startInNext) {
+              activeRange.setStart(curr, prevLen + savedStartOff);
+            } else if (startInContainerAtNext) {
+              activeRange.setStart(curr, prevLen);
+            } else if (activeRange.startContainer === container && activeRange.startOffset > j + 1) {
+              activeRange.setStart(container, savedStartOff - 1);
+            }
+
+            if (wasCollapsed && (startInCurr || startInNext || startInContainerAtNext)) {
+              activeRange.collapse(true);
+            } else if (endInCurr) {
+              activeRange.setEnd(curr, savedEndOff);
+            } else if (endInNext) {
+              activeRange.setEnd(curr, prevLen + savedEndOff);
+            } else if (endInContainerAtNext) {
+              activeRange.setEnd(curr, prevLen);
+            } else if (activeRange.endContainer === container && activeRange.endOffset > j + 1) {
+              activeRange.setEnd(container, savedEndOff - 1);
+            }
+          }
+          mutated = true;
+          continue;
+        }
+        if (curr.nodeType === Node.ELEMENT_NODE && next.nodeType === Node.ELEMENT_NODE) {
+          const currFmt = getComposerFormatType(curr);
+          const nextFmt = getComposerFormatType(next);
+          if (currFmt && currFmt === nextFmt) {
+            const oldChildCount = curr.childNodes.length;
+            if (activeRange) {
+              if (activeRange.startContainer === next) {
+                activeRange.setStart(curr, oldChildCount + activeRange.startOffset);
+              }
+              if (activeRange.endContainer === next) {
+                activeRange.setEnd(curr, oldChildCount + activeRange.endOffset);
+              }
+              if (activeRange.startContainer === container && activeRange.startOffset > j + 1) {
+                activeRange.setStart(container, activeRange.startOffset - 1);
+              }
+              if (activeRange.endContainer === container && activeRange.endOffset > j + 1) {
+                activeRange.setEnd(container, activeRange.endOffset - 1);
+              }
+            }
+            while (next.firstChild) {
+              curr.appendChild(next.firstChild);
+            }
+            container.removeChild(next);
+            mutated = true;
+            cleanSubtree(curr);
+            continue;
+          }
+        }
+        j++;
+      }
+    }
+
+    for (let pass = 0; pass < 6; pass++) {
+      const beforeMutated = mutated;
+      mutated = false;
+      cleanSubtree(messageInput);
+      if (!mutated && pass > 0) break;
+      if (!mutated && !beforeMutated) break;
+      if (!mutated) break;
+    }
+
+    if (activeRange && sel && document.activeElement === messageInput) {
+      try {
+        sel.removeAllRanges();
+        sel.addRange(activeRange);
+        lastComposerRange = activeRange.cloneRange();
+      } catch (_) {}
+    }
+  }
+
+  function updateComposerCounterAndTyping() {
+    const serialized = serializeComposerToTokens();
+    const len = serialized.length;
     charCounter.innerText = `${len} / 350`;
 
     if (len >= 350) {
@@ -3265,10 +3658,129 @@
       state.lastTypingSent = now;
       socket.emit('typing:update', { isTyping: len > 0 });
     }
+  }
+
+  function clearComposer() {
+    if (!messageInput) return;
+    messageInput.innerHTML = '';
+    lastComposerRange = null;
+    charCounter.innerText = '0 / 350';
+    charCounter.className = 'char-counter';
+    syncComposerFormatButtons();
+  }
+
+  function getRangeSerializedLength(range) {
+    if (!range || range.collapsed) return 0;
+    const frag = range.cloneContents();
+    return serializeComposerToTokens(frag).length;
+  }
+
+  function getPendingFormatOverheadAtCaret(node) {
+    let overhead = 0;
+    let cur = node;
+    while (cur && cur !== messageInput) {
+      const fmtType = getComposerFormatType(cur);
+      if (fmtType && getComposerPlainText(cur).length === 0) {
+        const cfg = COMPOSER_FORMAT_MAP[fmtType];
+        overhead += cfg.open.length + cfg.close.length;
+      }
+      cur = cur.parentNode;
+    }
+    return overhead;
+  }
+
+  messageInput.addEventListener('beforeinput', (e) => {
+    if (e.inputType === 'insertParagraph' || e.inputType === 'insertLineBreak') {
+      e.preventDefault();
+      return;
+    }
+    if ((e.inputType === 'insertText' || e.inputType === 'insertReplacementText' || e.inputType === 'insertFromDrop') && !e.isComposing) {
+      let incoming = typeof e.data === 'string' ? e.data : '';
+      if (!incoming && e.dataTransfer) {
+        incoming = e.dataTransfer.getData('text/plain') || '';
+      }
+      incoming = incoming.replace(/[\r\n]+/g, ' ');
+      const sel = window.getSelection();
+      const range = (sel && sel.rangeCount > 0 && isRangeInComposer(sel.getRangeAt(0)))
+        ? sel.getRangeAt(0)
+        : null;
+      const currentLen = serializeComposerToTokens().length;
+      const selectedLen = range && !range.collapsed ? getRangeSerializedLength(range) : 0;
+      const overhead = range ? getPendingFormatOverheadAtCaret(range.startContainer) : 0;
+      if (currentLen - selectedLen + incoming.length + overhead > 350) {
+        e.preventDefault();
+        showToast('Message exceeds 350 character limit.', 'error');
+      }
+    }
+  });
+
+  messageInput.addEventListener('paste', (e) => {
+    e.preventDefault();
+    const raw = (e.clipboardData || window.clipboardData)?.getData('text/plain') || '';
+    const cleanText = raw.replace(/[\r\n]+/g, ' ');
+    if (!cleanText) return;
+
+    const range = getSelectedRangeInComposer();
+    if (!range) return;
+
+    const currentLen = serializeComposerToTokens().length;
+    const selectedLen = range.collapsed ? 0 : getRangeSerializedLength(range);
+    const overhead = getPendingFormatOverheadAtCaret(range.startContainer);
+    const remaining = 350 - (currentLen - selectedLen + overhead);
+    if (remaining <= 0) {
+      showToast('Message exceeds 350 character limit.', 'error');
+      return;
+    }
+
+    const toInsert = cleanText.length > remaining ? cleanText.slice(0, remaining) : cleanText;
+    if (cleanText.length > remaining) {
+      showToast('Pasted text trimmed to fit 350 character limit.', 'warning', 2200);
+    }
+
+    if (!range.collapsed) {
+      range.deleteContents();
+    }
+    const textNode = document.createTextNode(toInsert);
+    range.insertNode(textNode);
+    range.setStartAfter(textNode);
+    range.collapse(true);
+    const sel = window.getSelection();
+    if (sel) {
+      sel.removeAllRanges();
+      sel.addRange(range);
+    }
+
+    normalizeComposerDOM();
+    saveComposerRange();
+    syncComposerFormatButtons();
+    updateComposerCounterAndTyping();
+  });
+
+  messageInput.addEventListener('input', () => {
+    normalizeComposerDOM();
+    saveComposerRange();
+    syncComposerFormatButtons();
+    updateComposerCounterAndTyping();
   });
 
   messageInput.addEventListener('blur', () => {
+    saveComposerRange();
     socket.emit('typing:update', { isTyping: false });
+  });
+
+  ['keyup', 'mouseup', 'touchend', 'focus'].forEach(evtName => {
+    messageInput.addEventListener(evtName, () => {
+      saveComposerRange();
+      syncComposerFormatButtons();
+    });
+  });
+
+  document.addEventListener('selectionchange', () => {
+    const sel = window.getSelection();
+    if (sel && sel.rangeCount > 0 && isRangeInComposer(sel.getRangeAt(0))) {
+      saveComposerRange();
+      syncComposerFormatButtons();
+    }
   });
 
   // --- Photo Attachment & Plus Popup Handling ---
@@ -3361,7 +3873,7 @@
     previewFilesize.innerText = (preparedFile.size / (1024 * 1024)).toFixed(2) + ' MB';
     SoundFX.attach();
     attachmentBar.classList.remove('hidden');
-    messageInput.focus();
+    focusComposer();
   }
 
   cancelAttachmentBtn.addEventListener('click', clearAttachment);
@@ -3423,7 +3935,7 @@
     }
 
     replyPreviewBar.classList.remove('hidden');
-    messageInput.focus();
+    focusComposer();
     SoundFX.click();
   }
 
@@ -3439,6 +3951,16 @@
   messageInput.addEventListener('keydown', (e) => {
     if (e.key === 'Escape' && state.replyTo) {
       clearReply();
+      return;
+    }
+    if (e.key === 'Enter') {
+      e.preventDefault();
+      if (!e.shiftKey && !state.isUploading) {
+        if (serializeComposerToTokens().trim() || state.stagedFile) {
+          SoundFX.sendSuccess();
+          handleSendMessage();
+        }
+      }
     }
   });
 
@@ -3478,7 +4000,8 @@
 
   // --- Message Dispatch Engine ---
   async function handleSendMessage() {
-    const text = messageInput.value.trim();
+    normalizeComposerDOM();
+    const text = serializeComposerToTokens().trim();
 
     if (!text && !state.stagedFile) return;
 
@@ -3542,9 +4065,7 @@
     }
 
     // Reset input states
-    messageInput.value = '';
-    charCounter.innerText = '0 / 350';
-    charCounter.className = 'char-counter';
+    clearComposer();
     setMessageMood('default');
     clearAttachment(true);
     if (state.replyTo) {
@@ -3556,7 +4077,7 @@
     sendBtn.disabled = false;
     sendBtn.innerHTML = sendBtnIconHtml;
     sendBtn.style.transform = 'translateY(-50%)';
-    messageInput.focus();
+    focusComposer();
   }
 
   // --- Message Beautifier Engine & 5s Mood Cooldown ---
@@ -3610,69 +4131,385 @@
     }
   }
 
-  function applyComposerFormat(type) {
-    const delimiters = {
-      bold: ['**', '**'],
-      italic: ['*', '*'],
-      highlight: ['==', '=='],
-      mono: ['`', '`']
-    };
-    const pair = delimiters[type];
-    if (!pair) return;
+  function splitRangeBoundaryTextNodes(range) {
+    if (!range || range.collapsed) return;
 
-    const start = messageInput.selectionStart ?? messageInput.value.length;
-    const end = messageInput.selectionEnd ?? messageInput.value.length;
-    const val = messageInput.value;
-    const selected = val.substring(start, end);
-    const wrapped = `${pair[0]}${selected || 'text'}${pair[1]}`;
-    const nextVal = val.substring(0, start) + wrapped + val.substring(end);
-
-    if (nextVal.length > 350) {
-      showToast('Formatted text exceeds 350 character limit.', 'error');
+    if (range.startContainer === range.endContainer && range.startContainer.nodeType === Node.TEXT_NODE) {
+      let node = range.startContainer;
+      const startOff = range.startOffset;
+      const endOff = range.endOffset;
+      if (endOff < node.nodeValue.length) {
+        node.splitText(endOff);
+      }
+      if (startOff > 0) {
+        node = node.splitText(startOff);
+      }
+      range.setStart(node, 0);
+      range.setEnd(node, node.nodeValue.length);
       return;
     }
 
-    messageInput.value = nextVal;
-    messageInput.focus();
-    const cursorStart = start + pair[0].length;
-    const cursorEnd = cursorStart + (selected ? selected.length : 4);
-    messageInput.setSelectionRange(cursorStart, cursorEnd);
-    messageInput.dispatchEvent(new Event('input'));
+    if (range.endContainer.nodeType === Node.TEXT_NODE) {
+      const endNode = range.endContainer;
+      if (range.endOffset > 0 && range.endOffset < endNode.nodeValue.length) {
+        endNode.splitText(range.endOffset);
+      } else if (range.endOffset === 0) {
+        range.setEndBefore(endNode);
+      }
+    }
+
+    if (range.startContainer.nodeType === Node.TEXT_NODE) {
+      const startNode = range.startContainer;
+      if (range.startOffset > 0 && range.startOffset < startNode.nodeValue.length) {
+        const right = startNode.splitText(range.startOffset);
+        range.setStart(right, 0);
+      } else if (range.startOffset === startNode.nodeValue.length) {
+        range.setStartAfter(startNode);
+      }
+    }
+  }
+
+  function getSelectedTextNodesInRange(range) {
+    const nodes = [];
+    if (!range || range.collapsed || !messageInput) return nodes;
+    const walker = document.createTreeWalker(messageInput, NodeFilter.SHOW_TEXT);
+    let node;
+    while ((node = walker.nextNode())) {
+      if (!node.nodeValue || node.nodeValue.replace(/\u200B/g, '').length === 0) continue;
+      try {
+        if (range.comparePoint(node, 0) === 0 && range.comparePoint(node, node.nodeValue.length) === 0) {
+          nodes.push(node);
+        }
+      } catch (_) {}
+    }
+    return nodes;
+  }
+
+  function removeFormatFromTextNode(textNode, type) {
+    const fmtEl = findAncestorFormat(textNode, type);
+    if (!fmtEl) return;
+
+    let branch = textNode;
+    let parent = branch.parentNode;
+    while (parent && parent !== messageInput) {
+      const nextParent = parent.parentNode;
+      if (branch.previousSibling || branch.nextSibling) {
+        const beforeSiblings = [];
+        while (branch.previousSibling) {
+          beforeSiblings.unshift(parent.removeChild(branch.previousSibling));
+        }
+        const afterSiblings = [];
+        while (branch.nextSibling) {
+          afterSiblings.push(parent.removeChild(branch.nextSibling));
+        }
+        if (beforeSiblings.length) {
+          const beforeClone = parent.cloneNode(false);
+          beforeSiblings.forEach(s => beforeClone.appendChild(s));
+          nextParent.insertBefore(beforeClone, parent);
+        }
+        if (afterSiblings.length) {
+          const afterClone = parent.cloneNode(false);
+          afterSiblings.forEach(s => afterClone.appendChild(s));
+          nextParent.insertBefore(afterClone, parent.nextSibling);
+        }
+      }
+      if (parent === fmtEl) break;
+      branch = parent;
+      parent = nextParent;
+    }
+
+    if (fmtEl.parentNode) {
+      while (fmtEl.firstChild) {
+        fmtEl.parentNode.insertBefore(fmtEl.firstChild, fmtEl);
+      }
+      fmtEl.parentNode.removeChild(fmtEl);
+    }
+  }
+
+  function getFormatChainBetween(innerNode, outerStopEl) {
+    const chain = [];
+    let cur = innerNode;
+    while (cur && cur !== outerStopEl && cur !== messageInput) {
+      const fmtType = getComposerFormatType(cur);
+      if (fmtType) chain.unshift(fmtType);
+      cur = cur.parentNode;
+    }
+    return chain;
+  }
+
+  function insertNodeAtCollapsedRange(range, node) {
+    if (range.startContainer.nodeType === Node.TEXT_NODE) {
+      const textNode = range.startContainer;
+      const offset = range.startOffset;
+      if (offset > 0 && offset < textNode.nodeValue.length) {
+        const right = textNode.splitText(offset);
+        textNode.parentNode.insertBefore(node, right);
+      } else if (offset === 0) {
+        textNode.parentNode.insertBefore(node, textNode);
+      } else {
+        textNode.parentNode.insertBefore(node, textNode.nextSibling);
+      }
+      return;
+    }
+    range.insertNode(node);
+  }
+
+  function syncComposerFormatButtons() {
+    if (!beautifyPopover) return;
+    const buttons = beautifyPopover.querySelectorAll('.beautify-tool-btn[data-format]');
+    if (!buttons.length) return;
+
+    const sel = window.getSelection();
+    let range = null;
+    if (sel && sel.rangeCount > 0 && isRangeInComposer(sel.getRangeAt(0))) {
+      range = sel.getRangeAt(0);
+    } else if (lastComposerRange && isRangeInComposer(lastComposerRange)) {
+      range = lastComposerRange;
+    }
+
+    const activeFormats = new Set();
+    if (range) {
+      if (range.collapsed) {
+        let cur = range.startContainer;
+        while (cur && cur !== messageInput) {
+          const fmt = getComposerFormatType(cur);
+          if (fmt) activeFormats.add(fmt);
+          cur = cur.parentNode;
+        }
+      } else {
+        const probeRange = range.cloneRange();
+        const walker = document.createTreeWalker(messageInput, NodeFilter.SHOW_TEXT);
+        const selectedNodes = [];
+        let node;
+        while ((node = walker.nextNode())) {
+          if (!node.nodeValue || node.nodeValue.replace(/\u200B/g, '').length === 0) continue;
+          try {
+            if (probeRange.intersectsNode(node)) {
+              selectedNodes.push(node);
+            }
+          } catch (_) {}
+        }
+        if (selectedNodes.length > 0) {
+          Object.keys(COMPOSER_FORMAT_MAP).forEach(fmt => {
+            if (selectedNodes.every(n => Boolean(findAncestorFormat(n, fmt)))) {
+              activeFormats.add(fmt);
+            }
+          });
+        }
+      }
+    }
+
+    buttons.forEach(btn => {
+      btn.classList.toggle('active', activeFormats.has(btn.dataset.format));
+    });
+  }
+
+  function applyComposerFormat(type) {
+    if (!COMPOSER_FORMAT_MAP[type] || !messageInput) return;
+
+    const range = getSelectedRangeInComposer();
+    if (!range) return;
+    const sel = window.getSelection();
+
+    if (!range.collapsed) {
+      const snapshotHtml = messageInput.innerHTML;
+      const snapshotRange = range.cloneRange();
+
+      splitRangeBoundaryTextNodes(range);
+      const selectedNodes = getSelectedTextNodesInRange(range);
+      if (selectedNodes.length === 0) {
+        syncComposerFormatButtons();
+        return;
+      }
+
+      const allFormatted = selectedNodes.every(t => Boolean(findAncestorFormat(t, type)));
+      if (allFormatted) {
+        selectedNodes.forEach(t => removeFormatFromTextNode(t, type));
+      } else {
+        selectedNodes.forEach(t => {
+          if (!findAncestorFormat(t, type)) {
+            const wrapper = createFormatElement(type);
+            t.parentNode.insertBefore(wrapper, t);
+            wrapper.appendChild(t);
+          }
+        });
+      }
+
+      const firstNode = selectedNodes[0];
+      const lastNode = selectedNodes[selectedNodes.length - 1];
+      const nextRange = document.createRange();
+      nextRange.setStart(firstNode, 0);
+      nextRange.setEnd(lastNode, lastNode.nodeValue.length);
+      if (sel) {
+        sel.removeAllRanges();
+        sel.addRange(nextRange);
+      }
+
+      normalizeComposerDOM();
+
+      if (!allFormatted && serializeComposerToTokens().length > 350) {
+        messageInput.innerHTML = snapshotHtml;
+        if (sel) {
+          sel.removeAllRanges();
+          try {
+            sel.addRange(snapshotRange);
+          } catch (_) {
+            placeCaretAtEndOfComposer();
+          }
+        }
+        saveComposerRange();
+        syncComposerFormatButtons();
+        showToast('Formatted text exceeds 350 character limit.', 'error');
+        return;
+      }
+
+      saveComposerRange();
+      syncComposerFormatButtons();
+      updateComposerCounterAndTyping();
+      SoundFX.click();
+      return;
+    }
+
+    // Collapsed caret: toggle active tag ON or OFF/exit
+    const fmtEl = findAncestorFormat(range.startContainer, type);
+    if (fmtEl) {
+      if (getComposerPlainText(fmtEl).length === 0) {
+        // Empty active marker (<tag>\u200B</tag> or wrapper around other empty tags)
+        const hasChildElement = Array.from(fmtEl.childNodes).some(n => n.nodeType === Node.ELEMENT_NODE);
+        const parent = fmtEl.parentNode;
+        const idx = Array.prototype.indexOf.call(parent.childNodes, fmtEl);
+        if (hasChildElement) {
+          while (fmtEl.firstChild) {
+            parent.insertBefore(fmtEl.firstChild, fmtEl);
+          }
+          parent.removeChild(fmtEl);
+        } else {
+          parent.removeChild(fmtEl);
+          if (parent !== messageInput) {
+            const zwsp = document.createTextNode('\u200B');
+            parent.insertBefore(zwsp, parent.childNodes[idx] || null);
+            const r = document.createRange();
+            r.setStart(zwsp, 1);
+            r.collapse(true);
+            if (sel) {
+              sel.removeAllRanges();
+              sel.addRange(r);
+            }
+          } else {
+            const r = document.createRange();
+            r.setStart(parent, Math.min(idx, parent.childNodes.length));
+            r.collapse(true);
+            if (sel) {
+              sel.removeAllRanges();
+              sel.addRange(r);
+            }
+          }
+        }
+      } else {
+        const preRange = document.createRange();
+        preRange.setStart(fmtEl, 0);
+        preRange.setEnd(range.startContainer, range.startOffset);
+        const beforeLen = preRange.toString().replace(/\u200B/g, '').length;
+        const totalLen = getComposerPlainText(fmtEl).length;
+
+        if (beforeLen === totalLen || beforeLen === 0) {
+          // Step caret outside of fmtEl while preserving any inner sibling formats
+          const innerFormats = getFormatChainBetween(range.startContainer, fmtEl);
+          const caretText = document.createTextNode('\u200B');
+          let insertNode = caretText;
+          for (let k = innerFormats.length - 1; k >= 0; k--) {
+            const wrapper = createFormatElement(innerFormats[k]);
+            wrapper.appendChild(insertNode);
+            insertNode = wrapper;
+          }
+          if (beforeLen === totalLen) {
+            fmtEl.parentNode.insertBefore(insertNode, fmtEl.nextSibling);
+          } else {
+            fmtEl.parentNode.insertBefore(insertNode, fmtEl);
+          }
+          const r = document.createRange();
+          r.setStart(caretText, 1);
+          r.collapse(true);
+          if (sel) {
+            sel.removeAllRanges();
+            sel.addRange(r);
+          }
+        } else {
+          // Caret strictly inside word: unwrap only this format layer cleanly
+          const parent = fmtEl.parentNode;
+          while (fmtEl.firstChild) {
+            parent.insertBefore(fmtEl.firstChild, fmtEl);
+          }
+          parent.removeChild(fmtEl);
+          if (sel) {
+            sel.removeAllRanges();
+            sel.addRange(range);
+          }
+        }
+      }
+    } else {
+      if (serializeComposerToTokens().length >= 350) {
+        showToast('Message exceeds 350 character limit.', 'error');
+        return;
+      }
+      const newEl = createFormatElement(type);
+      const zwsp = document.createTextNode('\u200B');
+      newEl.appendChild(zwsp);
+      insertNodeAtCollapsedRange(range, newEl);
+
+      const nextRange = document.createRange();
+      nextRange.setStart(zwsp, 1);
+      nextRange.collapse(true);
+      if (sel) {
+        sel.removeAllRanges();
+        sel.addRange(nextRange);
+      }
+    }
+
+    normalizeComposerDOM();
+    saveComposerRange();
+    syncComposerFormatButtons();
+    updateComposerCounterAndTyping();
     SoundFX.click();
   }
 
-  function polishMessageText(str) {
-    let text = String(str || '').trim().replace(/\s{2,}/g, ' ');
-    if (!text) return '';
-    // Capitalize first letter and sentence starts neatly
-    text = text.charAt(0).toUpperCase() + text.slice(1);
-    text = text.replace(/([.!?]\s+)([a-z])/g, (_, sep, ch) => sep + ch.toUpperCase());
-    // Smart arrows and ellipses (ASCII/math glyphs only, zero emojis)
-    text = text.replace(/\s*->\s*/g, ' \u2192 ');
-    text = text.replace(/\.{4,}/g, '...');
-    return text.substring(0, 350);
-  }
-
   /*
-   * Message Beautifier, Noto Emoji Tray & Smart Polish Controls
-   * Wraps draft selections in bold/italic/highlight/mono tokens, inserts curated
-   * Noto Color Emojis at the composer cursor, polishes punctuation/spacing, and
-   * tags messages with calm/spotlight/greeting presentation moods before send.
+   * Message Beautifier & Noto Emoji Tray Controls
+   * Applies live WYSIWYG rich-text formatting in the composer, inserts curated
+   * Noto Color Emojis at the composer cursor, and tags messages with
+   * calm/spotlight/greeting presentation moods before send.
    */
   function insertEmojiAtCursor(emoji) {
-    const start = messageInput.selectionStart ?? messageInput.value.length;
-    const end = messageInput.selectionEnd ?? messageInput.value.length;
-    const val = messageInput.value;
-    const nextVal = val.substring(0, start) + emoji + val.substring(end);
-    if (nextVal.length > 350) {
+    const range = getSelectedRangeInComposer();
+    if (!range) return;
+
+    const currentLen = serializeComposerToTokens().length;
+    const selectedLen = range.collapsed ? 0 : getRangeSerializedLength(range);
+    const overhead = getPendingFormatOverheadAtCaret(range.startContainer);
+    if (currentLen - selectedLen + emoji.length + overhead > 350) {
       showToast('Message exceeds 350 character limit.', 'error');
       return;
     }
-    messageInput.value = nextVal;
-    messageInput.focus();
-    const pos = start + emoji.length;
-    messageInput.setSelectionRange(pos, pos);
-    messageInput.dispatchEvent(new Event('input'));
+
+    if (!range.collapsed) {
+      range.deleteContents();
+    }
+    const emojiNode = document.createTextNode(emoji);
+    insertNodeAtCollapsedRange(range, emojiNode);
+
+    const nextRange = document.createRange();
+    nextRange.setStartAfter(emojiNode);
+    nextRange.collapse(true);
+    const sel = window.getSelection();
+    if (sel) {
+      sel.removeAllRanges();
+      sel.addRange(nextRange);
+    }
+
+    normalizeComposerDOM();
+    saveComposerRange();
+    syncComposerFormatButtons();
+    updateComposerCounterAndTyping();
     SoundFX.click();
   }
 
@@ -3684,6 +4521,9 @@
       btn.className = 'emoji-insert-btn';
       btn.innerText = emoji;
       btn.title = `Insert ${emoji}`;
+      btn.addEventListener('mousedown', (e) => {
+        e.preventDefault();
+      });
       btn.addEventListener('click', (e) => {
         e.stopPropagation();
         insertEmojiAtCursor(emoji);
@@ -3693,6 +4533,10 @@
   }
 
   if (beautifyBtn && beautifyPopover) {
+    beautifyBtn.addEventListener('mousedown', (e) => {
+      e.preventDefault();
+    });
+
     beautifyBtn.addEventListener('click', (e) => {
       e.stopPropagation();
       const isHidden = beautifyPopover.classList.contains('hidden');
@@ -3701,6 +4545,7 @@
         beautifyPopover.classList.remove('hidden');
         beautifyBtn.classList.add('active');
         beautifyBtn.setAttribute('aria-expanded', 'true');
+        syncComposerFormatButtons();
       } else {
         SoundFX.menuClose();
         beautifyPopover.classList.add('hidden');
@@ -3710,26 +4555,14 @@
     });
 
     beautifyPopover.querySelectorAll('.beautify-tool-btn').forEach(btn => {
+      btn.addEventListener('mousedown', (e) => {
+        e.preventDefault();
+      });
       btn.addEventListener('click', (e) => {
         e.stopPropagation();
         applyComposerFormat(btn.dataset.format);
       });
     });
-
-    if (polishMsgBtn) {
-      polishMsgBtn.addEventListener('click', (e) => {
-        e.stopPropagation();
-        const polished = polishMessageText(messageInput.value);
-        if (!polished) {
-          showToast('Type a message first to polish it.', 'info');
-          return;
-        }
-        messageInput.value = polished;
-        messageInput.dispatchEvent(new Event('input'));
-        SoundFX.click();
-        showToast('Message polished!', 'info', 2000);
-      });
-    }
 
     if (beautifyMoodRow) {
       beautifyMoodRow.querySelectorAll('.beautify-mood-btn').forEach(btn => {
@@ -3869,7 +4702,7 @@
   // Desktop Enter key shortcut
   chatForm.addEventListener('submit', (e) => {
     e.preventDefault();
-    if (messageInput.value.trim() || state.stagedFile) {
+    if (serializeComposerToTokens().trim() || state.stagedFile) {
       SoundFX.sendSuccess();
     }
     handleSendMessage();
