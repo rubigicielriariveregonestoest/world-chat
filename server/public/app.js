@@ -38,478 +38,308 @@
   }
 
   // --- Audio Synthesizer (Web Audio API) ---
+  const SOUND_MASTER_GAIN = 1.35;
   let audioCtx = null;
+  let audioBus = null;
+  let soundVolumeScale = 1.0;
+
+  function ensureAudioBus(ctx) {
+    if (audioBus && audioBus.ctx === ctx) return audioBus;
+    const masterGain = ctx.createGain();
+    masterGain.gain.setValueAtTime(SOUND_MASTER_GAIN * soundVolumeScale, ctx.currentTime);
+
+    const compressor = ctx.createDynamicsCompressor();
+    compressor.threshold.setValueAtTime(-12, ctx.currentTime);
+    compressor.knee.setValueAtTime(10, ctx.currentTime);
+    compressor.ratio.setValueAtTime(4, ctx.currentTime);
+    compressor.attack.setValueAtTime(0.002, ctx.currentTime);
+    compressor.release.setValueAtTime(0.12, ctx.currentTime);
+
+    const analyser = ctx.createAnalyser();
+    analyser.fftSize = 2048;
+
+    masterGain.connect(compressor);
+    compressor.connect(analyser);
+    analyser.connect(ctx.destination);
+
+    audioBus = { ctx, masterGain, compressor, analyser };
+    return audioBus;
+  }
+
   function getAudioContext() {
     if (!audioCtx) {
       audioCtx = new (window.AudioContext || window.webkitAudioContext)();
     }
     if (audioCtx.state === 'suspended') {
-      audioCtx.resume();
+      audioCtx.resume().catch(() => {});
     }
     return audioCtx;
   }
 
+  // Unlock Web Audio hardware cleanly on earliest user gesture
+  ['pointerdown', 'keydown', 'touchstart'].forEach((evt) => {
+    window.addEventListener(evt, () => {
+      if (typeof state !== 'undefined' && state && state.soundEnabled) {
+        try { getAudioContext(); } catch (_) {}
+      }
+    }, { capture: true, passive: true });
+  });
+
+  function withAudioOutput(forcePlay, fn) {
+    if (!state.soundEnabled && !forcePlay) return;
+    try {
+      const ctx = getAudioContext();
+      const bus = ensureAudioBus(ctx);
+      if (ctx.state === 'suspended') {
+        ctx.resume().then(() => {
+          try { fn(ctx, bus.masterGain, ctx.currentTime); } catch (_) {}
+        }).catch(() => {});
+      } else {
+        fn(ctx, bus.masterGain, ctx.currentTime);
+      }
+    } catch (_) {}
+  }
+
+  function playTone(ctx, dest, {
+    type = 'sine',
+    f0,
+    f1 = f0,
+    fMid = null,
+    tMid = null,
+    start = ctx.currentTime,
+    dur = 0.08,
+    gain = 0.24,
+    endGain = 0.002,
+    attack = 0.003,
+    lowpassHz = 0
+  }) {
+    const osc = ctx.createOscillator();
+    const g = ctx.createGain();
+    osc.type = type;
+    osc.frequency.setValueAtTime(f0, start);
+    if (tMid && fMid) {
+      osc.frequency.exponentialRampToValueAtTime(fMid, start + tMid);
+      osc.frequency.exponentialRampToValueAtTime(f1, start + dur);
+    } else if (f1 !== f0) {
+      osc.frequency.exponentialRampToValueAtTime(f1, start + dur);
+    }
+
+    const atkEnd = start + Math.min(attack, dur * 0.35);
+    g.gain.setValueAtTime(0.0001, start);
+    g.gain.linearRampToValueAtTime(gain, atkEnd);
+    g.gain.exponentialRampToValueAtTime(Math.max(0.0001, endGain), start + dur);
+
+    if (lowpassHz > 0) {
+      const lp = ctx.createBiquadFilter();
+      lp.type = 'lowpass';
+      lp.frequency.setValueAtTime(lowpassHz, start);
+      osc.connect(lp);
+      lp.connect(g);
+    } else {
+      osc.connect(g);
+    }
+    g.connect(dest);
+    osc.start(start);
+    osc.stop(start + dur + 0.005);
+    return osc;
+  }
+
   const SoundFX = {
-    // 1. Soft tactile neomorphic micro-click
+    setVolumeScale(scale = 1.0) {
+      const clamped = Math.max(0, Math.min(1, Number.isFinite(Number(scale)) ? Number(scale) : 1.0));
+      soundVolumeScale = clamped;
+      if (audioBus && audioBus.ctx && audioBus.masterGain) {
+        audioBus.masterGain.gain.setValueAtTime(SOUND_MASTER_GAIN * soundVolumeScale, audioBus.ctx.currentTime);
+      }
+      return soundVolumeScale;
+    },
+
+    getAudioDebugState() {
+      return {
+        volumeScale: soundVolumeScale,
+        masterGain: SOUND_MASTER_GAIN,
+        ctxState: audioCtx ? audioCtx.state : 'uninitialized',
+        analyser: audioBus ? audioBus.analyser : null
+      };
+    },
+
+    // 1. Tactile neomorphic click (bright presence overtone so micro-clicks carry at half volume)
     click() {
-      if (!state.soundEnabled) return;
-      try {
-        const ctx = getAudioContext();
-        const now = ctx.currentTime;
-        const osc = ctx.createOscillator();
-        const gain = ctx.createGain();
-
-        osc.type = 'triangle';
-        osc.frequency.setValueAtTime(1100, now);
-        osc.frequency.exponentialRampToValueAtTime(220, now + 0.025);
-
-        gain.gain.setValueAtTime(0.08, now);
-        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.025);
-
-        osc.connect(gain);
-        gain.connect(ctx.destination);
-
-        osc.start(now);
-        osc.stop(now + 0.025);
-      } catch (_) {}
+      withAudioOutput(false, (ctx, dest, now) => {
+        playTone(ctx, dest, { type: 'triangle', f0: 1250, f1: 520, start: now, dur: 0.062, gain: 0.32, attack: 0.002 });
+        playTone(ctx, dest, { type: 'sine', f0: 2400, f1: 980, start: now, dur: 0.050, gain: 0.16, attack: 0.002 });
+      });
     },
 
-    // 2. Dropdown / Menu Open (Smooth upward pop/flutter)
+    // 2. Dropdown / Menu Open (Crisp ascending two-note bloom)
     menuOpen() {
-      if (!state.soundEnabled) return;
-      try {
-        const ctx = getAudioContext();
-        const now = ctx.currentTime;
-        const osc = ctx.createOscillator();
-        const gain = ctx.createGain();
-
-        osc.type = 'sine';
-        osc.frequency.setValueAtTime(420, now);
-        osc.frequency.exponentialRampToValueAtTime(680, now + 0.06);
-
-        gain.gain.setValueAtTime(0.09, now);
-        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.06);
-
-        osc.connect(gain);
-        gain.connect(ctx.destination);
-
-        osc.start(now);
-        osc.stop(now + 0.06);
-      } catch (_) {}
+      withAudioOutput(false, (ctx, dest, now) => {
+        playTone(ctx, dest, { type: 'sine', f0: 523.25, f1: 659.25, start: now, dur: 0.085, gain: 0.28 });
+        playTone(ctx, dest, { type: 'triangle', f0: 783.99, f1: 880, start: now + 0.028, dur: 0.090, gain: 0.21 });
+      });
     },
 
-    // 3. Dropdown / Menu Close (Descending tuck-in click)
+    // 3. Dropdown / Menu Close (Descending harmonic tuck)
     menuClose() {
-      if (!state.soundEnabled) return;
-      try {
-        const ctx = getAudioContext();
-        const now = ctx.currentTime;
-        const osc = ctx.createOscillator();
-        const gain = ctx.createGain();
-
-        osc.type = 'sine';
-        osc.frequency.setValueAtTime(620, now);
-        osc.frequency.exponentialRampToValueAtTime(320, now + 0.04);
-
-        gain.gain.setValueAtTime(0.07, now);
-        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.04);
-
-        osc.connect(gain);
-        gain.connect(ctx.destination);
-
-        osc.start(now);
-        osc.stop(now + 0.04);
-      } catch (_) {}
+      withAudioOutput(false, (ctx, dest, now) => {
+        playTone(ctx, dest, { type: 'triangle', f0: 783.99, f1: 523.25, start: now, dur: 0.085, gain: 0.25 });
+        playTone(ctx, dest, { type: 'sine', f0: 523.25, f1: 392, start: now + 0.022, dur: 0.075, gain: 0.23 });
+      });
     },
 
-    // 4. Swipe Drag Start (Tactile pickup snap)
+    // 4. Swipe Drag Start (Audible magnetic pickup flick)
     swipeStart() {
-      if (!state.soundEnabled) return;
-      try {
-        const ctx = getAudioContext();
-        const now = ctx.currentTime;
-        const osc = ctx.createOscillator();
-        const gain = ctx.createGain();
-
-        osc.type = 'triangle';
-        osc.frequency.setValueAtTime(800, now);
-        osc.frequency.exponentialRampToValueAtTime(280, now + 0.018);
-
-        gain.gain.setValueAtTime(0.06, now);
-        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.018);
-
-        osc.connect(gain);
-        gain.connect(ctx.destination);
-
-        osc.start(now);
-        osc.stop(now + 0.018);
-      } catch (_) {}
+      withAudioOutput(false, (ctx, dest, now) => {
+        playTone(ctx, dest, { type: 'triangle', f0: 920, fMid: 460, tMid: 0.025, f1: 680, start: now, dur: 0.064, gain: 0.31, attack: 0.002 });
+        playTone(ctx, dest, { type: 'sine', f0: 1760, f1: 1180, start: now, dur: 0.045, gain: 0.15, attack: 0.002 });
+      });
     },
 
-    // 5. Swipe Hint / Warning bounce (When user clicks instead of swiping)
+    // 5. Swipe Hint / Warning bounce (Harmonic nudge)
     swipeHint() {
-      if (!state.soundEnabled) return;
-      try {
-        const ctx = getAudioContext();
-        const now = ctx.currentTime;
-        const osc = ctx.createOscillator();
-        const gain = ctx.createGain();
-
-        osc.type = 'sine';
-        osc.frequency.setValueAtTime(360, now);
-        osc.frequency.exponentialRampToValueAtTime(480, now + 0.05);
-        osc.frequency.exponentialRampToValueAtTime(360, now + 0.12);
-
-        gain.gain.setValueAtTime(0.12, now);
-        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.12);
-
-        osc.connect(gain);
-        gain.connect(ctx.destination);
-
-        osc.start(now);
-        osc.stop(now + 0.12);
-      } catch (_) {}
+      withAudioOutput(false, (ctx, dest, now) => {
+        playTone(ctx, dest, { type: 'sine', f0: 415, fMid: 554.37, tMid: 0.055, f1: 415, start: now, dur: 0.130, gain: 0.28 });
+        playTone(ctx, dest, { type: 'triangle', f0: 830, fMid: 1108.73, tMid: 0.055, f1: 830, start: now, dur: 0.100, gain: 0.12 });
+      });
     },
 
-    // 6. Message Sent (Satisfying ascending celestial tri-tone chord)
+    // 6. Message Sent (Ascending celestial tri-tone chord)
     sendSuccess() {
-      if (!state.soundEnabled) return;
-      try {
-        const ctx = getAudioContext();
-        const now = ctx.currentTime;
-        const notes = [587.33, 739.99, 880];
-        notes.forEach((freq, idx) => {
-          const osc = ctx.createOscillator();
-          const gain = ctx.createGain();
-          const start = now + (idx * 0.035);
-
-          osc.type = 'sine';
-          osc.frequency.setValueAtTime(freq, start);
-
-          gain.gain.setValueAtTime(0.09, start);
-          gain.gain.exponentialRampToValueAtTime(0.001, start + 0.14);
-
-          osc.connect(gain);
-          gain.connect(ctx.destination);
-
-          osc.start(start);
-          osc.stop(start + 0.14);
+      withAudioOutput(false, (ctx, dest, now) => {
+        [
+          { freq: 587.33, dur: 0.150, gain: 0.20 },
+          { freq: 739.99, dur: 0.150, gain: 0.20 },
+          { freq: 880.00, dur: 0.160, gain: 0.22 }
+        ].forEach((n, idx) => {
+          playTone(ctx, dest, { type: 'sine', f0: n.freq, start: now + idx * 0.035, dur: n.dur, gain: n.gain });
         });
-      } catch (_) {}
+      });
     },
 
-    // 7. Message Received (Dual starlight pop D5 -> A5)
+    // 7. Message Received (Dual starlight chime D5 -> A5 + shimmer)
     receiveMessage() {
-      if (!state.soundEnabled) return;
-      try {
-        const ctx = getAudioContext();
-        const now = ctx.currentTime;
-        const osc = ctx.createOscillator();
-        const gain = ctx.createGain();
-
-        osc.type = 'sine';
-        osc.frequency.setValueAtTime(587.33, now); // D5
-        osc.frequency.exponentialRampToValueAtTime(880, now + 0.08); // A5
-
-        gain.gain.setValueAtTime(0.12, now);
-        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.12);
-
-        osc.connect(gain);
-        gain.connect(ctx.destination);
-
-        osc.start(now);
-        osc.stop(now + 0.12);
-      } catch (_) {}
+      withAudioOutput(false, (ctx, dest, now) => {
+        playTone(ctx, dest, { type: 'sine', f0: 587.33, f1: 880, start: now, dur: 0.135, gain: 0.28 });
+        playTone(ctx, dest, { type: 'sine', f0: 1174.66, f1: 1318.51, start: now + 0.025, dur: 0.105, gain: 0.12 });
+      });
     },
 
-    // 8. Toggle Switch ON (Crisp high-register tactile switch)
+    // 8. Toggle Switch ON (Crisp bright octave switch)
     toggleOn(forcePlay = false) {
-      if (!state.soundEnabled && !forcePlay) return;
-      try {
-        const ctx = getAudioContext();
-        const now = ctx.currentTime;
-        const osc = ctx.createOscillator();
-        const gain = ctx.createGain();
-
-        osc.type = 'sine';
-        osc.frequency.setValueAtTime(700, now);
-        osc.frequency.exponentialRampToValueAtTime(1100, now + 0.035);
-
-        gain.gain.setValueAtTime(0.1, now);
-        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.035);
-
-        osc.connect(gain);
-        gain.connect(ctx.destination);
-
-        osc.start(now);
-        osc.stop(now + 0.035);
-      } catch (_) {}
+      withAudioOutput(forcePlay, (ctx, dest, now) => {
+        playTone(ctx, dest, { type: 'sine', f0: 740, f1: 1245, start: now, dur: 0.082, gain: 0.28 });
+        playTone(ctx, dest, { type: 'triangle', f0: 1480, f1: 2490, start: now, dur: 0.062, gain: 0.13 });
+      });
     },
 
-    // 9. Toggle Switch OFF (Muffled lower tactile switch)
-    toggleOff() {
-      if (!state.soundEnabled) return;
-      try {
-        const ctx = getAudioContext();
-        const now = ctx.currentTime;
-        const osc = ctx.createOscillator();
-        const gain = ctx.createGain();
-
-        osc.type = 'sine';
-        osc.frequency.setValueAtTime(750, now);
-        osc.frequency.exponentialRampToValueAtTime(380, now + 0.035);
-
-        gain.gain.setValueAtTime(0.09, now);
-        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.035);
-
-        osc.connect(gain);
-        gain.connect(ctx.destination);
-
-        osc.start(now);
-        osc.stop(now + 0.035);
-      } catch (_) {}
+    // 9. Toggle Switch OFF (Clean tactile mechanical step-down)
+    toggleOff(forcePlay = false) {
+      withAudioOutput(forcePlay, (ctx, dest, now) => {
+        playTone(ctx, dest, { type: 'triangle', f0: 920, f1: 460, start: now, dur: 0.082, gain: 0.28 });
+        playTone(ctx, dest, { type: 'sine', f0: 460, f1: 320, start: now, dur: 0.082, gain: 0.19 });
+      });
     },
 
     // 10. Theme Switch (Resonant harmonic fifth bell E5 + B5)
     themeSwitch() {
-      if (!state.soundEnabled) return;
-      try {
-        const ctx = getAudioContext();
-        const now = ctx.currentTime;
-        [659.25, 987.77].forEach(freq => {
-          const osc = ctx.createOscillator();
-          const gain = ctx.createGain();
-
-          osc.type = 'sine';
-          osc.frequency.setValueAtTime(freq, now);
-
-          gain.gain.setValueAtTime(0.08, now);
-          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.26);
-
-          osc.connect(gain);
-          gain.connect(ctx.destination);
-
-          osc.start(now);
-          osc.stop(now + 0.26);
-        });
-      } catch (_) {}
+      withAudioOutput(false, (ctx, dest, now) => {
+        playTone(ctx, dest, { type: 'sine', f0: 659.25, start: now, dur: 0.240, gain: 0.19 });
+        playTone(ctx, dest, { type: 'sine', f0: 987.77, start: now, dur: 0.240, gain: 0.17 });
+      });
     },
 
-    // 11. Profile Color Palette Swatch Click (Pentatonic bubble pop)
+    // 11. Profile Color Palette Swatch Click (Pentatonic marimba pop)
     colorSelect(index = 0) {
-      if (!state.soundEnabled) return;
-      try {
-        const ctx = getAudioContext();
-        const now = ctx.currentTime;
+      withAudioOutput(false, (ctx, dest, now) => {
         const scale = [523.25, 587.33, 659.25, 783.99, 880, 1046.5, 1174.66, 1318.5, 1567.98];
         const freq = scale[Math.abs(index) % scale.length];
-
-        const osc = ctx.createOscillator();
-        const gain = ctx.createGain();
-
-        osc.type = 'sine';
-        osc.frequency.setValueAtTime(freq * 0.9, now);
-        osc.frequency.exponentialRampToValueAtTime(freq, now + 0.04);
-
-        gain.gain.setValueAtTime(0.1, now);
-        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.08);
-
-        osc.connect(gain);
-        gain.connect(ctx.destination);
-
-        osc.start(now);
-        osc.stop(now + 0.08);
-      } catch (_) {}
+        playTone(ctx, dest, { type: 'sine', f0: freq * 0.9, f1: freq, start: now, dur: 0.105, gain: 0.25 });
+        playTone(ctx, dest, { type: 'sine', f0: freq * 1.8, f1: freq * 2, start: now, dur: 0.075, gain: 0.11 });
+      });
     },
 
-    // 12. Modal Open (Warm ambient swell C5 + G5)
+    // 12. Modal Open (Warm neomorphic triad swell C5 + G5 + C6)
     modalOpen() {
-      if (!state.soundEnabled) return;
-      try {
-        const ctx = getAudioContext();
-        const now = ctx.currentTime;
-        [523.25, 783.99].forEach(freq => {
-          const osc = ctx.createOscillator();
-          const gain = ctx.createGain();
-
-          osc.type = 'sine';
-          osc.frequency.setValueAtTime(freq, now);
-
-          gain.gain.setValueAtTime(0.06, now);
-          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.13);
-
-          osc.connect(gain);
-          gain.connect(ctx.destination);
-
-          osc.start(now);
-          osc.stop(now + 0.13);
-        });
-      } catch (_) {}
+      withAudioOutput(false, (ctx, dest, now) => {
+        playTone(ctx, dest, { type: 'sine', f0: 523.25, start: now, dur: 0.170, gain: 0.18, attack: 0.010 });
+        playTone(ctx, dest, { type: 'sine', f0: 783.99, start: now, dur: 0.170, gain: 0.16, attack: 0.010 });
+        playTone(ctx, dest, { type: 'sine', f0: 1046.5, start: now + 0.02, dur: 0.150, gain: 0.11, attack: 0.010 });
+      });
     },
 
-    // 13. Modal Close (Soft acoustic thud)
+    // 13. Modal Close (Audible mid-band damped ceramic settle)
     modalClose() {
-      if (!state.soundEnabled) return;
-      try {
-        const ctx = getAudioContext();
-        const now = ctx.currentTime;
-        const osc = ctx.createOscillator();
-        const gain = ctx.createGain();
-
-        osc.type = 'sine';
-        osc.frequency.setValueAtTime(220, now);
-        osc.frequency.exponentialRampToValueAtTime(95, now + 0.05);
-
-        gain.gain.setValueAtTime(0.08, now);
-        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.05);
-
-        osc.connect(gain);
-        gain.connect(ctx.destination);
-
-        osc.start(now);
-        osc.stop(now + 0.05);
-      } catch (_) {}
+      withAudioOutput(false, (ctx, dest, now) => {
+        playTone(ctx, dest, { type: 'triangle', f0: 540, f1: 310, start: now, dur: 0.095, gain: 0.30 });
+        playTone(ctx, dest, { type: 'sine', f0: 810, f1: 440, start: now, dur: 0.075, gain: 0.17 });
+      });
     },
 
-    // 14. File Attachment Staged
+    // 14. File Attachment Staged (Bright magnetic paperclip latch)
     attach() {
-      if (!state.soundEnabled) return;
-      try {
-        const ctx = getAudioContext();
-        const now = ctx.currentTime;
-        const osc = ctx.createOscillator();
-        const gain = ctx.createGain();
-
-        osc.type = 'triangle';
-        osc.frequency.setValueAtTime(1400, now);
-        osc.frequency.exponentialRampToValueAtTime(550, now + 0.045);
-
-        gain.gain.setValueAtTime(0.1, now);
-        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.045);
-
-        osc.connect(gain);
-        gain.connect(ctx.destination);
-
-        osc.start(now);
-        osc.stop(now + 0.045);
-      } catch (_) {}
+      withAudioOutput(false, (ctx, dest, now) => {
+        playTone(ctx, dest, { type: 'triangle', f0: 880, f1: 1320, start: now, dur: 0.090, gain: 0.29 });
+        playTone(ctx, dest, { type: 'sine', f0: 1760, f1: 1760, start: now + 0.02, dur: 0.068, gain: 0.16 });
+      });
     },
 
-    // 15. File Attachment Canceled
+    // 15. File Attachment / Reply Canceled (Clear unlatch sweep)
     detach() {
-      if (!state.soundEnabled) return;
-      try {
-        const ctx = getAudioContext();
-        const now = ctx.currentTime;
-        const osc = ctx.createOscillator();
-        const gain = ctx.createGain();
-
-        osc.type = 'sine';
-        osc.frequency.setValueAtTime(450, now);
-        osc.frequency.exponentialRampToValueAtTime(180, now + 0.035);
-
-        gain.gain.setValueAtTime(0.08, now);
-        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.035);
-
-        osc.connect(gain);
-        gain.connect(ctx.destination);
-
-        osc.start(now);
-        osc.stop(now + 0.035);
-      } catch (_) {}
+      withAudioOutput(false, (ctx, dest, now) => {
+        playTone(ctx, dest, { type: 'triangle', f0: 880, f1: 440, start: now, dur: 0.088, gain: 0.30 });
+        playTone(ctx, dest, { type: 'sine', f0: 1320, f1: 660, start: now, dur: 0.064, gain: 0.15 });
+      });
     },
 
-    // 16. Chat Photo Expanded in Lightbox
+    // 16. Chat Photo Expanded in Lightbox (Optical zoom shimmer)
     imageExpand() {
-      if (!state.soundEnabled) return;
-      try {
-        const ctx = getAudioContext();
-        const now = ctx.currentTime;
-        const osc = ctx.createOscillator();
-        const gain = ctx.createGain();
-
-        osc.type = 'sine';
-        osc.frequency.setValueAtTime(350, now);
-        osc.frequency.exponentialRampToValueAtTime(750, now + 0.07);
-
-        gain.gain.setValueAtTime(0.09, now);
-        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.07);
-
-        osc.connect(gain);
-        gain.connect(ctx.destination);
-
-        osc.start(now);
-        osc.stop(now + 0.07);
-      } catch (_) {}
+      withAudioOutput(false, (ctx, dest, now) => {
+        playTone(ctx, dest, { type: 'sine', f0: 440, f1: 880, start: now, dur: 0.115, gain: 0.25 });
+        playTone(ctx, dest, { type: 'sine', f0: 880, f1: 1320, start: now, dur: 0.105, gain: 0.13 });
+      });
     },
 
-    // 17. Scroll to Bottom Clicked
+    // 17. Scroll to Bottom Clicked (Crisp downward air glide)
     scroll() {
-      if (!state.soundEnabled) return;
-      try {
-        const ctx = getAudioContext();
-        const now = ctx.currentTime;
-        const osc = ctx.createOscillator();
-        const gain = ctx.createGain();
-
-        osc.type = 'sine';
-        osc.frequency.setValueAtTime(300, now);
-        osc.frequency.exponentialRampToValueAtTime(150, now + 0.09);
-
-        gain.gain.setValueAtTime(0.07, now);
-        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.09);
-
-        osc.connect(gain);
-        gain.connect(ctx.destination);
-
-        osc.start(now);
-        osc.stop(now + 0.09);
-      } catch (_) {}
+      withAudioOutput(false, (ctx, dest, now) => {
+        playTone(ctx, dest, { type: 'triangle', f0: 660, f1: 392, start: now, dur: 0.115, gain: 0.29 });
+        playTone(ctx, dest, { type: 'sine', f0: 990, f1: 523.25, start: now, dur: 0.095, gain: 0.16 });
+      });
     },
 
     // 18. Toast Alert (Informational or Error)
     toast(type = 'info') {
-      if (!state.soundEnabled) return;
-      try {
-        const ctx = getAudioContext();
-        const now = ctx.currentTime;
+      withAudioOutput(false, (ctx, dest, now) => {
         if (type === 'error') {
-          // Low double alert buzz
-          [280, 220].forEach((freq, i) => {
-            const osc = ctx.createOscillator();
-            const gain = ctx.createGain();
-            const start = now + (i * 0.06);
-
-            osc.type = 'sawtooth';
-            osc.frequency.setValueAtTime(freq, start);
-
-            gain.gain.setValueAtTime(0.06, start);
-            gain.gain.exponentialRampToValueAtTime(0.001, start + 0.05);
-
-            osc.connect(gain);
-            gain.connect(ctx.destination);
-
-            osc.start(start);
-            osc.stop(start + 0.05);
+          // Clear dual alert chime filtered cleanly in the speaker mid-band
+          [
+            { f0: 440, f1: 349.23, offset: 0, dur: 0.090 },
+            { f0: 370, f1: 293.66, offset: 0.10, dur: 0.110 }
+          ].forEach((step) => {
+            playTone(ctx, dest, {
+              type: 'sawtooth',
+              f0: step.f0,
+              f1: step.f1,
+              start: now + step.offset,
+              dur: step.dur,
+              gain: 0.28,
+              lowpassHz: 1900
+            });
+            playTone(ctx, dest, {
+              type: 'triangle',
+              f0: step.f0,
+              f1: step.f1,
+              start: now + step.offset,
+              dur: step.dur,
+              gain: 0.15
+            });
           });
         } else {
-          // Soft bright chime (880Hz)
-          const osc = ctx.createOscillator();
-          const gain = ctx.createGain();
-
-          osc.type = 'sine';
-          osc.frequency.setValueAtTime(880, now);
-
-          gain.gain.setValueAtTime(0.07, now);
-          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.12);
-
-          osc.connect(gain);
-          gain.connect(ctx.destination);
-
-          osc.start(now);
-          osc.stop(now + 0.12);
+          // Crisp glassy bell notification (A5 + E6 harmonic)
+          playTone(ctx, dest, { type: 'sine', f0: 880, start: now, dur: 0.145, gain: 0.24 });
+          playTone(ctx, dest, { type: 'sine', f0: 1318.51, start: now, dur: 0.125, gain: 0.12 });
         }
-      } catch (_) {}
+      });
     },
 
     // 19. Slowmode Cooldown / Rate Limit Error
@@ -518,131 +348,155 @@
     },
 
     /*
-     * 20. Message Card Mood Soundscapes (Exact 3.0s Envelope with Smooth Fade-Out)
-     * Synthesizes bespoke 3-second audio tracks per mood (breezy storm + thunder
-     * for Calm Note, stage sweep shimmer for Spotlight, celebratory sparkles for
-     * Greeting) while leaving the visual chat bubble animation running forever.
+     * 20. Message Card Mood Soundscapes (Exact 3.0s Envelope, dB-Matched Across Moods & UI FX)
+     * Synthesizes bespoke 3-second audio tracks per mood (audible breeze + resonant
+     * mid-band thunder & raindrop chimes for Calm Note, stage sweep shimmer for
+     * Spotlight, celebratory fanfare + sparkles for Greeting).
      */
     moodEffect(mood) {
-      if (!state.soundEnabled) return;
       if (!mood || mood === 'default') return;
-      try {
-        const ctx = getAudioContext();
-        const now = ctx.currentTime;
+      withAudioOutput(false, (ctx, dest, now) => {
         const masterGain = ctx.createGain();
+        const peakGain = mood === 'greeting' ? 0.36 : (mood === 'spotlight' ? 0.32 : 0.28);
         masterGain.gain.setValueAtTime(0.0001, now);
-        masterGain.gain.linearRampToValueAtTime(0.22, now + 0.14);
-        masterGain.gain.setValueAtTime(0.20, now + 2.15);
+        masterGain.gain.linearRampToValueAtTime(peakGain, now + 0.14);
+        masterGain.gain.setValueAtTime(peakGain * 0.92, now + 2.15);
         masterGain.gain.exponentialRampToValueAtTime(0.0001, now + 3.0);
-        masterGain.connect(ctx.destination);
+        masterGain.connect(dest);
 
         if (mood === 'calm') {
-          // 3.0s wind gusts & swirling leaves filtered noise + distant soft thunder
+          // 3.0s normalized wind gusts & rain breeze + audible warm thunder + misty chimes
           const bufferSize = Math.floor(ctx.sampleRate * 3.0);
           const noiseBuffer = ctx.createBuffer(1, bufferSize, ctx.sampleRate);
           const output = noiseBuffer.getChannelData(0);
           let b0 = 0;
           for (let i = 0; i < bufferSize; i++) {
             const white = Math.random() * 2 - 1;
-            b0 = 0.96 * b0 + white * 0.04;
-            output[i] = b0 * 2.4;
+            b0 = 0.94 * b0 + white * 0.06;
+            output[i] = b0 * 4.5;
           }
 
           const noise = ctx.createBufferSource();
           noise.buffer = noiseBuffer;
+
           const windFilter = ctx.createBiquadFilter();
           windFilter.type = 'bandpass';
-          windFilter.Q.setValueAtTime(2.2, now);
-          windFilter.frequency.setValueAtTime(260, now);
-          windFilter.frequency.linearRampToValueAtTime(640, now + 1.1);
-          windFilter.frequency.linearRampToValueAtTime(290, now + 2.8);
+          windFilter.Q.setValueAtTime(1.35, now);
+          windFilter.frequency.setValueAtTime(420, now);
+          windFilter.frequency.linearRampToValueAtTime(980, now + 1.1);
+          windFilter.frequency.linearRampToValueAtTime(520, now + 2.8);
 
           const windGain = ctx.createGain();
-          windGain.gain.setValueAtTime(0.55, now);
+          windGain.gain.setValueAtTime(0.62, now);
           noise.connect(windFilter);
           windFilter.connect(windGain);
           windGain.connect(masterGain);
+
+          const airFilter = ctx.createBiquadFilter();
+          airFilter.type = 'lowpass';
+          airFilter.frequency.setValueAtTime(1400, now);
+          const airGain = ctx.createGain();
+          airGain.gain.setValueAtTime(0.24, now);
+          noise.connect(airFilter);
+          airFilter.connect(airGain);
+          airGain.connect(masterGain);
+
           noise.start(now);
           noise.stop(now + 3.0);
 
-          // Low distant thunder rumble + brief lightning crack shimmer
+          // Audible mid-band warm thunder rumble (185Hz -> 95Hz) so small speakers carry it clearly
           const thunderOsc = ctx.createOscillator();
+          const thunderLp = ctx.createBiquadFilter();
           const thunderGain = ctx.createGain();
           thunderOsc.type = 'triangle';
-          thunderOsc.frequency.setValueAtTime(86, now + 0.45);
-          thunderOsc.frequency.exponentialRampToValueAtTime(42, now + 2.75);
-          thunderGain.gain.setValueAtTime(0.0001, now);
-          thunderGain.gain.linearRampToValueAtTime(0.28, now + 0.65);
-          thunderGain.gain.exponentialRampToValueAtTime(0.001, now + 2.9);
-          thunderOsc.connect(thunderGain);
+          thunderOsc.frequency.setValueAtTime(185, now + 0.35);
+          thunderOsc.frequency.exponentialRampToValueAtTime(95, now + 2.75);
+          thunderLp.type = 'lowpass';
+          thunderLp.frequency.setValueAtTime(520, now);
+          thunderGain.gain.setValueAtTime(0.0001, now + 0.3);
+          thunderGain.gain.linearRampToValueAtTime(0.30, now + 0.65);
+          thunderGain.gain.exponentialRampToValueAtTime(0.01, now + 2.9);
+          thunderOsc.connect(thunderLp);
+          thunderLp.connect(thunderGain);
           thunderGain.connect(masterGain);
-          thunderOsc.start(now + 0.4);
+          thunderOsc.start(now + 0.3);
           thunderOsc.stop(now + 2.95);
+
+          // Three delicate misty raindrop chimes woven gently across the 3s breeze
+          [587.33, 783.99, 659.25].forEach((freq, idx) => {
+            playTone(ctx, dest, {
+              type: 'sine',
+              f0: freq,
+              start: now + 0.25 + idx * 0.72,
+              dur: 0.85,
+              gain: 0.11,
+              endGain: 0.001,
+              attack: 0.015
+            });
+          });
         } else if (mood === 'spotlight') {
           // 3.0s stage spotlight warm chord + LED sweep chimes
-          const padFreqs = [293.66, 440, 659.25];
-          padFreqs.forEach((freq) => {
+          [293.66, 440, 659.25].forEach((freq) => {
             const osc = ctx.createOscillator();
             const g = ctx.createGain();
             osc.type = 'sine';
             osc.frequency.setValueAtTime(freq, now);
-            g.gain.setValueAtTime(0.14, now);
+            g.gain.setValueAtTime(0.16, now);
             osc.connect(g);
             g.connect(masterGain);
             osc.start(now);
             osc.stop(now + 3.0);
           });
 
-          const chimeNotes = [739.99, 880, 1174.66, 880];
-          chimeNotes.forEach((freq, idx) => {
+          [739.99, 880, 1174.66, 880].forEach((freq, idx) => {
             const start = now + idx * 0.42;
             const osc = ctx.createOscillator();
             const g = ctx.createGain();
             osc.type = 'triangle';
             osc.frequency.setValueAtTime(freq, start);
-            g.gain.setValueAtTime(0.18, start);
-            g.gain.exponentialRampToValueAtTime(0.001, Math.min(now + 2.95, start + 0.75));
+            g.gain.setValueAtTime(0.24, start);
+            g.gain.exponentialRampToValueAtTime(0.001, Math.min(now + 2.95, start + 0.80));
             osc.connect(g);
             g.connect(masterGain);
             osc.start(start);
-            osc.stop(Math.min(now + 3.0, start + 0.8));
+            osc.stop(Math.min(now + 3.0, start + 0.82));
           });
         } else if (mood === 'greeting') {
           // 3.0s celebratory greeting fanfare + confetti sparkles
-          const fanfare = [523.25, 659.25, 783.99, 1046.5];
-          fanfare.forEach((freq, idx) => {
+          [523.25, 659.25, 783.99, 1046.5].forEach((freq, idx) => {
             const start = now + idx * 0.11;
             const osc = ctx.createOscillator();
             const g = ctx.createGain();
             osc.type = 'triangle';
             osc.frequency.setValueAtTime(freq, start);
-            g.gain.setValueAtTime(0.22, start);
-            g.gain.exponentialRampToValueAtTime(0.01, Math.min(now + 2.95, start + 1.6));
+            g.gain.setValueAtTime(0.26, start);
+            g.gain.exponentialRampToValueAtTime(0.035, Math.min(now + 2.95, start + 2.1));
             osc.connect(g);
             g.connect(masterGain);
             osc.start(start);
-            osc.stop(Math.min(now + 3.0, start + 1.65));
+            osc.stop(Math.min(now + 3.0, start + 2.15));
           });
 
-          const sparkles = [1318.51, 1567.98, 1760, 2093, 1567.98, 1975.53];
-          sparkles.forEach((freq, idx) => {
-            const start = now + 0.45 + idx * 0.34;
+          [1318.51, 1567.98, 1760, 2093, 1567.98, 1975.53].forEach((freq, idx) => {
+            const start = now + 0.42 + idx * 0.34;
             if (start >= now + 2.8) return;
             const osc = ctx.createOscillator();
             const g = ctx.createGain();
             osc.type = 'sine';
             osc.frequency.setValueAtTime(freq, start);
-            g.gain.setValueAtTime(0.12, start);
-            g.gain.exponentialRampToValueAtTime(0.001, Math.min(now + 2.98, start + 0.36));
+            g.gain.setValueAtTime(0.18, start);
+            g.gain.exponentialRampToValueAtTime(0.001, Math.min(now + 2.98, start + 0.45));
             osc.connect(g);
             g.connect(masterGain);
             osc.start(start);
-            osc.stop(Math.min(now + 3.0, start + 0.4));
+            osc.stop(Math.min(now + 3.0, start + 0.50));
           });
         }
-      } catch (_) {}
+      });
     }
   };
+
+  window.WorldChatSoundFX = SoundFX;
 
   function playPopSound() {
     SoundFX.receiveMessage();
@@ -726,7 +580,7 @@
   const NOUNS = ['Pulsar', 'Voyager', 'Comet', 'Falcon', 'Orion', 'Nomad', 'Spark', 'Phoenix', 'Star', 'Specter', 'Drifter', 'Echo'];
 
   const DISTINGUISHED_USER_ICONS = ['🌟', '🚀', '🌙', '☀️', '🪐', '🔥', '⚡', '🧭', '🦋', '🦊', '🐬', '💎'];
-  const CLIENT_APP_VERSION = '1.9.5';
+  const CLIENT_APP_VERSION = '1.9.6';
 
   function formatUpdateLabel(version) {
     const clean = String(version || '').trim().replace(/^v/i, '');
@@ -734,6 +588,18 @@
   }
 
   const DEFAULT_RELEASE_HISTORY = [
+    {
+      version: '1.9.6',
+      label: formatUpdateLabel('1.9.6'),
+      updateNumber: 15,
+      commit: 'latest',
+      title: 'Loudness-Matched SoundFX & Half-Volume Audibility',
+      highlights: [
+        'Redesigned quiet UI and sub-bass SoundFX (click, swipe start, menu transitions, toggles, modal settle, attach/detach, scroll, error toast, and Calm mood thunder/breeze) into crisp speaker-friendly harmonics that match the dB level of core chat sounds',
+        'Routed all 20 SoundFX synthesizers through a unified master gain bus and gentle anti-clipping compressor with reliable gesture unlock so every effect stays clear and audible even at 50% volume',
+        'Synced Enter-to-send success chimes with swipe-to-send and prevented silent attachment-cancel clicks during plain text sends'
+      ]
+    },
     {
       version: '1.9.5',
       label: formatUpdateLabel('1.9.5'),
@@ -3500,8 +3366,11 @@
 
   cancelAttachmentBtn.addEventListener('click', clearAttachment);
 
-  function clearAttachment() {
-    SoundFX.detach();
+  function clearAttachment(silent = false) {
+    const hadAttachment = Boolean(state.stagedFile || state.stagedFileUrl);
+    if (!silent && hadAttachment) {
+      SoundFX.detach();
+    }
     if (state.stagedFileUrl) {
       URL.revokeObjectURL(state.stagedFileUrl);
     }
@@ -3677,7 +3546,7 @@
     charCounter.innerText = '0 / 350';
     charCounter.className = 'char-counter';
     setMessageMood('default');
-    clearAttachment();
+    clearAttachment(true);
     if (state.replyTo) {
       state.replyTo = null;
       replyPreviewBar.classList.add('hidden');
@@ -4000,6 +3869,9 @@
   // Desktop Enter key shortcut
   chatForm.addEventListener('submit', (e) => {
     e.preventDefault();
+    if (messageInput.value.trim() || state.stagedFile) {
+      SoundFX.sendSuccess();
+    }
     handleSendMessage();
   });
 

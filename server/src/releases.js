@@ -1,7 +1,7 @@
 /*
  * Centralized Release Manifest & Semantic Versioning Registry
  * Traces the full patch progression chronologically from world_chat_plan.md
- * ("Update 1.0.0") to the present ("Update 1.9.5"), keeping /api/version,
+ * ("Update 1.0.0") to the present ("Update 1.9.6"), keeping /api/version,
  * Socket.IO popups, and Settings -> App Updates history cleanly synchronized.
  */
 const pkg = require('../package.json');
@@ -13,8 +13,20 @@ function formatUpdateLabel(version) {
   return SEMVER_REGEX.test(clean) ? `Update ${clean}` : `Update 1.0.0`;
 }
 
-// Chronological newest-first changelog tracing every milestone from initial launch (1.0.0) to present (1.9.5)
+// Chronological newest-first changelog tracing every milestone from initial launch (1.0.0) to present (1.9.6)
 const RELEASE_HISTORY = [
+  {
+    version: '1.9.6',
+    label: formatUpdateLabel('1.9.6'),
+    updateNumber: 15,
+    commit: 'latest',
+    title: 'Loudness-Matched SoundFX & Half-Volume Audibility',
+    highlights: [
+      'Redesigned quiet UI and sub-bass SoundFX (click, swipe start, menu transitions, toggles, modal settle, attach/detach, scroll, error toast, and Calm mood thunder/breeze) into crisp speaker-friendly harmonics that match the dB level of core chat sounds',
+      'Routed all 20 SoundFX synthesizers through a unified master gain bus and gentle anti-clipping compressor with reliable gesture unlock so every effect stays clear and audible even at 50% volume',
+      'Synced Enter-to-send success chimes with swipe-to-send and prevented silent attachment-cancel clicks during plain text sends'
+    ]
+  },
   {
     version: '1.9.5',
     label: formatUpdateLabel('1.9.5'),
