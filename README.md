@@ -6,9 +6,11 @@ A real-time global **"All Chat"** web application where every visitor shares a s
 
 ## 🔗 Live Website
 
-# [🌐 https://world-chat-jqol.onrender.com/](https://world-chat-jqol.onrender.com/)
+### [🌐 https://world-chat-jqol.onrender.com/](https://world-chat-jqol.onrender.com/)
 
-[![Open World Chat Live on Render](https://img.shields.io/badge/LIVE_DEMO-OPEN_WORLD_CHAT-2563eb?style=for-the-badge&logo=render&logoColor=white)](https://world-chat-jqol.onrender.com/)
+<a href="https://world-chat-jqol.onrender.com/"><img src="assets/live-demo-banner.svg" alt="Open World Chat Live on Render" width="620" /></a>
+
+*[Open World Chat Live on Render](https://world-chat-jqol.onrender.com/)*
 
 </div>
 

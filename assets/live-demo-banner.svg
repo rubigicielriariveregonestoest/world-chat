@@ -1,0 +1,43 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="620" height="96" viewBox="0 0 620 96" role="img" aria-label="Live Demo: Open World Chat">
+  <title>Live Demo — Open World Chat</title>
+  <defs>
+    <clipPath id="banner-clip">
+      <rect x="0" y="0" width="620" height="96" rx="12" ry="12"/>
+    </clipPath>
+  </defs>
+
+  <g clip-path="url(#banner-clip)">
+    <!-- Dual flush panels: left #555555 (~41.6%), right #2563eb -->
+    <rect x="0" y="0" width="258" height="96" fill="#555555"/>
+    <rect x="258" y="0" width="362" height="96" fill="#2563eb"/>
+
+    <!-- White Render geometric emblem (44x44 centered vertically at y=26..70) -->
+    <g transform="translate(22, 26) scale(1.833333)">
+      <path fill="#ffffff" d="M 0 24 L 0 12.0369 A 10.3940 10.3940 0 0 0 11.8219 4.5560 A 6.2000 6.2000 0 1 1 19.4440 12.1781 A 10.3940 10.3940 0 0 0 11.9631 24 Z"/>
+    </g>
+
+    <!-- Left panel label: crisp tracked uppercase regular/medium -->
+    <text
+      x="162"
+      y="57.5"
+      text-anchor="middle"
+      fill="#ffffff"
+      font-family="Inter, 'Segoe UI', -apple-system, BlinkMacSystemFont, 'Liberation Sans', Arial, sans-serif"
+      font-size="27"
+      font-weight="500"
+      letter-spacing="3.2"
+    >LIVE DEMO</text>
+
+    <!-- Right panel label: crisp tracked uppercase bold -->
+    <text
+      x="439"
+      y="57.5"
+      text-anchor="middle"
+      fill="#ffffff"
+      font-family="Inter, 'Segoe UI', -apple-system, BlinkMacSystemFont, 'Liberation Sans', Arial, sans-serif"
+      font-size="27"
+      font-weight="700"
+      letter-spacing="2.8"
+    >OPEN WORLD CHAT</text>
+  </g>
+</svg>
