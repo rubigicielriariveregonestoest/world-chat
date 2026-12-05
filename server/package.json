@@ -1,6 +1,6 @@
 {
   "name": "world-chat-server",
-  "version": "1.9.7",
+  "version": "1.9.8",
   "description": "World Chat real-time backend",
   "main": "src/server.js",
   "scripts": {

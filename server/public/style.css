@@ -427,11 +427,11 @@ body {
   background: var(--widget-surface-bg);
   border: 1px solid var(--border-color);
   box-shadow: 5px 5px 12px var(--neo-shadow-dark), -4px -4px 10px var(--neo-shadow-light);
-  padding: 4px 10px 4px 5px;
+  padding: 4px 12px 4px 8px;
   border-radius: 24px;
   display: inline-flex;
   align-items: center;
-  gap: 8px;
+  gap: 10px;
   cursor: pointer;
   color: var(--text-main);
   transition: transform 0.16s cubic-bezier(0.16, 1, 0.3, 1);
@@ -548,8 +548,8 @@ body {
 .dropdown-user-header {
   display: flex;
   align-items: center;
-  gap: 10px;
-  padding: 2px 4px 6px 4px;
+  gap: 14px;
+  padding: 8px 8px 10px 10px;
 }
 
 .dropdown-avatar-wrap {
@@ -874,8 +874,8 @@ body {
   align-items: center;
   justify-content: center;
   flex-shrink: 0;
-  border: 1.5px solid var(--border-color);
-  box-shadow: 4px 4px 10px var(--neo-shadow-dark), -3px -3px 8px var(--neo-shadow-light);
+  border: 0;
+  box-shadow: 0 0 0 1.5px var(--bubble-avatar-ring, var(--border-color)), 4px 4px 10px var(--neo-shadow-dark), -3px -3px 8px var(--neo-shadow-light);
   user-select: none;
 }
 
@@ -918,6 +918,8 @@ body {
 
 .preview-bubble-avatar {
   margin-top: 2px;
+  --orbit-ctx: 1.00;
+  --flame-ctx: 1.00;
 }
 
 /* Consecutive Message Sticking (Same Sender) */
@@ -2573,10 +2575,14 @@ body {
 }
 
 .preview-message-box {
+  position: relative;
+  z-index: 1;
   display: flex;
-  gap: 10px;
+  gap: 22px;
   align-items: flex-start;
-  margin-top: 6px;
+  margin-top: 40px;
+  padding: 0 0 10px 20px;
+  overflow: visible;
 }
 
 .preview-header {
@@ -2870,8 +2876,8 @@ body {
   }
   .profile-pill {
     height: 36px;
-    padding: 3px 8px 3px 4px;
-    gap: 6px;
+    padding: 3px 10px 3px 6px;
+    gap: 8px;
   }
   .user-avatar {
     width: 26px;
@@ -3887,8 +3893,10 @@ body {
 .profile-photo-row {
   display: flex;
   align-items: center;
-  gap: 14px;
-  margin-top: 6px;
+  gap: 30px;
+  margin: 52px 0 22px 0;
+  padding-left: 28px;
+  overflow: visible;
 }
 
 .profile-photo-preview {
@@ -4202,7 +4210,7 @@ body {
 }
 
 :is([data-theme="neomorphism-light"], [data-theme="neomorphism"]) .msg-bubble-avatar {
-  border-color: rgba(255, 255, 255, 0.92);
+  --bubble-avatar-ring: rgba(255, 255, 255, 0.92);
 }
 
 :is([data-theme="neomorphism-light"], [data-theme="neomorphism"]) .msg-distinguished-badge {
@@ -4678,24 +4686,53 @@ body {
   justify-content: center;
   flex-shrink: 0;
   overflow: visible;
+  --orbit-ctx: 1.00;
+  --flame-ctx: 1.00;
 }
 
 .header-streak-host {
-  --orbit-ctx: 0.86;
+  --orbit-ctx: 1.00;
+  --flame-ctx: 1.00;
   width: 28px;
   height: 28px;
 }
 
 .dropdown-streak-host {
-  --orbit-ctx: 0.94;
+  --orbit-ctx: 1.00;
+  --flame-ctx: 1.00;
   width: 38px;
   height: 38px;
 }
 
-.header-streak-host .user-avatar,
+.modal-photo-streak-host {
+  --orbit-ctx: 1.00;
+  --flame-ctx: 1.00;
+  width: 52px;
+  height: 52px;
+}
+
+.header-streak-host .user-avatar {
+  position: relative;
+  z-index: 2;
+  width: 28px;
+  height: 28px;
+  font-size: 0.8rem;
+}
+
 .dropdown-streak-host .user-avatar {
   position: relative;
   z-index: 2;
+  width: 38px;
+  height: 38px;
+  font-size: 0.96rem;
+}
+
+.modal-photo-streak-host .user-avatar {
+  position: relative;
+  z-index: 2;
+  width: 52px;
+  height: 52px;
+  font-size: 1.2rem;
 }
 
 .msg-bubble-avatar-slot {
@@ -4712,8 +4749,10 @@ html[data-streak-style="flame"] .messages-list {
   padding-left: 18px;
 }
 
-.msg-bubble-avatar {
+.msg-bubble-avatar,
+.preview-bubble-avatar {
   --orbit-ctx: 1.00;
+  --flame-ctx: 1.00;
 }
 
 .msg-bubble-avatar .msg-bubble-avatar-img,
@@ -4729,24 +4768,22 @@ html[data-streak-style="flame"] .messages-list {
 .streak-flame-ring {
   position: absolute;
   left: 50%;
-  bottom: -64%;
-  width: 215%;
+  top: 50%;
+  width: 225%;
   height: 240%;
-  transform: translateX(-50%) scale(calc(var(--flame-scale, 1.11) * var(--flame-ctx, 1)));
-  transform-origin: 50% 68%;
+  transform: translate(-50%, -58%) scale(calc(var(--flame-scale, 1.18) * var(--flame-ctx, 1)));
+  transform-origin: 50% 62%;
   pointer-events: none;
   z-index: 1;
   overflow: visible;
   transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
-.header-streak-host .streak-flame-ring {
-  --flame-ctx: 0.80;
-  bottom: -60%;
-}
-
-.dropdown-streak-host .streak-flame-ring {
-  --flame-ctx: 0.90;
+.header-streak-host .streak-flame-ring,
+.dropdown-streak-host .streak-flame-ring,
+.modal-photo-streak-host .streak-flame-ring {
+  --flame-ctx: 1.00;
+  z-index: 1;
 }
 
 .msg-bubble-avatar > .streak-flame-ring {
@@ -4768,18 +4805,18 @@ html[data-streak-style="flame"] .messages-list {
 
 .streak-flame-neo-cast {
   fill: var(--flame-neo-dark, rgba(6, 10, 18, 0.54));
-  stroke: var(--flame-neo-dark, rgba(6, 10, 18, 0.30));
-  stroke-width: 7;
+  stroke: var(--flame-neo-dark, rgba(6, 10, 18, 0.28));
+  stroke-width: 5.5;
   stroke-linejoin: round;
-  opacity: 0.85;
+  opacity: 0.78;
 }
 
 .streak-flame-neo-glow {
   fill: var(--flame-neo-light, rgba(255, 255, 255, 0.08));
   stroke: var(--flame-glow-halo, rgba(239, 68, 68, 0.22));
-  stroke-width: 11;
+  stroke-width: 9;
   stroke-linejoin: round;
-  opacity: 0.62;
+  opacity: 0.60;
 }
 
 .streak-flame-outer-body {
@@ -4839,7 +4876,7 @@ html[data-streak-style="flame"] .messages-list {
 
 /* Tier 1 (1 min): Small Tactile Red Flame (+5% stage 1 boost) */
 .streak-flame-1 {
-  --flame-scale: 1.11;
+  --flame-scale: 1.18;
   --flame-outer-hi: #f87171;
   --flame-outer: #dc2626;
   --flame-outer-lo: #7f1d1d;
@@ -4856,7 +4893,7 @@ html[data-streak-style="flame"] .messages-list {
 
 /* Tier 2 (3 min): Tactile Vibrant Orange Flame (+5% stage 2 boost) */
 .streak-flame-3 {
-  --flame-scale: 1.20;
+  --flame-scale: 1.24;
   --flame-outer-hi: #fb923c;
   --flame-outer: #ff6b00;
   --flame-outer-lo: #9a3412;
@@ -4873,7 +4910,7 @@ html[data-streak-style="flame"] .messages-list {
 
 /* Tier 3 (5 min): Tactile Yellow Flame (+5% stage 3 boost) */
 .streak-flame-5 {
-  --flame-scale: 1.28;
+  --flame-scale: 1.31;
   --flame-outer-hi: #fde047;
   --flame-outer: #eab308;
   --flame-outer-lo: #854d0e;
@@ -4890,7 +4927,7 @@ html[data-streak-style="flame"] .messages-list {
 
 /* Tier 4 (7 min): Tactile Yellow-White Flame (-10% from 1.7.3) */
 .streak-flame-7 {
-  --flame-scale: 1.31;
+  --flame-scale: 1.37;
   --flame-outer-hi: #fef08a;
   --flame-outer: #facc15;
   --flame-outer-lo: #a16207;
@@ -4907,7 +4944,7 @@ html[data-streak-style="flame"] .messages-list {
 
 /* Tier 5 (9 min): Tactile White Flame (-10% from 1.7.3) */
 .streak-flame-9 {
-  --flame-scale: 1.39;
+  --flame-scale: 1.43;
   --flame-outer-hi: #ffffff;
   --flame-outer: #e2e8f0;
   --flame-outer-lo: #94a3b8;
@@ -4924,7 +4961,7 @@ html[data-streak-style="flame"] .messages-list {
 
 /* Tier 6 (11 min): Tactile Blue-White Flame (-10% from 1.7.3) */
 .streak-flame-11 {
-  --flame-scale: 1.47;
+  --flame-scale: 1.50;
   --flame-outer-hi: #bfdbfe;
   --flame-outer: #60a5fa;
   --flame-outer-lo: #1e40af;
@@ -4941,7 +4978,7 @@ html[data-streak-style="flame"] .messages-list {
 
 /* Tier 7 (13 min): Tactile Fiery Hot Blue Flame (-10% from 1.7.3) */
 .streak-flame-13 {
-  --flame-scale: 1.55;
+  --flame-scale: 1.56;
   --flame-outer-hi: #7dd3fc;
   --flame-outer: #2563eb;
   --flame-outer-lo: #1e3a8a;
@@ -4958,7 +4995,7 @@ html[data-streak-style="flame"] .messages-list {
 
 /* Tier 8 (15+ min): Maximum Blue Inferno + Name Ignition (-10% from 1.7.3) */
 .streak-flame-15 {
-  --flame-scale: 1.64;
+  --flame-scale: 1.62;
   --flame-outer-hi: #7dd3fc;
   --flame-outer: #1d4ed8;
   --flame-outer-lo: #172554;
@@ -5152,16 +5189,18 @@ html[data-streak-style="flame"] .messages-list {
 }
 
 @media (max-width: 640px) {
-  .header-streak-host {
-    --orbit-ctx: 0.78;
+  .header-streak-host,
+  .header-streak-host .user-avatar {
+    --orbit-ctx: 1.00;
+    --flame-ctx: 1.00;
     width: 24px;
     height: 24px;
+    font-size: 0.72rem;
   }
-  .header-streak-host .streak-flame-ring {
-    --flame-ctx: 0.74;
-  }
-  .msg-bubble-avatar {
-    --orbit-ctx: 0.90;
+  .msg-bubble-avatar,
+  .preview-bubble-avatar {
+    --orbit-ctx: 1.00;
+    --flame-ctx: 1.00;
   }
   html[data-streak-style="orbit-rays"] .messages-list {
     padding-left: 14px;
@@ -5190,16 +5229,36 @@ html[data-streak-style="flame"] .orbit-flame-ring {
   top: 50%;
   width: 100%;
   height: 100%;
-  transform: translate(-50%, -50%) scale(calc(var(--orbit-scale, 1.31) * var(--orbit-ctx, 1)));
+  transform: translate(-50%, -50%);
   pointer-events: none;
   z-index: 1;
   overflow: visible;
   filter: drop-shadow(0 0 var(--orbit-blur, 5px) var(--orbit-glow, rgba(239, 68, 68, 0.72)));
-  transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1), filter 0.35s ease;
+  transition: filter 0.35s ease;
 }
 
 .msg-bubble-avatar > .orbit-flame-ring {
   z-index: -1;
+}
+
+.streak-orbit-anchor-rim {
+  position: absolute;
+  inset: -3px;
+  border-radius: 50%;
+  box-sizing: border-box;
+  border: 2.5px solid var(--orbit-rim, #ef4444);
+  background: radial-gradient(
+    circle,
+    transparent 58%,
+    var(--orbit-outer, #dc2626) 86%,
+    var(--orbit-rim, #ef4444) 100%
+  );
+  box-shadow:
+    0 0 8px var(--orbit-glow, rgba(239, 68, 68, 0.72)),
+    inset 0 0 4px var(--orbit-core, #fca5a5);
+  opacity: 0.92;
+  pointer-events: none;
+  animation: streakOrbitAuraPulse 1.8s ease-in-out infinite alternate;
 }
 
 .orbit-flame-svg {
@@ -5207,6 +5266,9 @@ html[data-streak-style="flame"] .orbit-flame-ring {
   height: 100%;
   overflow: visible;
   display: block;
+  transform: scale(calc(var(--orbit-scale, 1.34) * var(--orbit-ctx, 1)));
+  transform-origin: 50% 50%;
+  transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 .streak-orbit-outer {
@@ -5217,14 +5279,6 @@ html[data-streak-style="flame"] .orbit-flame-ring {
 .streak-orbit-inner {
   transform-origin: 50% 50%;
   animation: streakOrbitInner 3.6s ease-in-out infinite alternate;
-}
-
-.streak-orbit-aura-circle {
-  fill: none;
-  stroke: var(--orbit-rim, #ef4444);
-  stroke-width: var(--orbit-rim-width, 3);
-  opacity: 0.80;
-  animation: streakOrbitAuraPulse 1.8s ease-in-out infinite alternate;
 }
 
 .streak-orbit-tongue {
@@ -5250,13 +5304,13 @@ html[data-streak-style="flame"] .orbit-flame-ring {
 }
 
 @keyframes streakOrbitAuraPulse {
-  0% { opacity: 0.58; }
-  100% { opacity: 0.94; }
+  0% { opacity: 0.78; }
+  100% { opacity: 0.98; }
 }
 
-/* Orbit Tier 1 (1 min): Red Sunburst (-25%) */
+/* Orbit Tier 1 (1 min): Red Sunburst */
 .streak-orbit-1 {
-  --orbit-scale: 1.31;
+  --orbit-scale: 1.34;
   --orbit-blur: 5px;
   --orbit-rim-width: 2.6;
   --orbit-outer: #dc2626;
@@ -5266,7 +5320,7 @@ html[data-streak-style="flame"] .orbit-flame-ring {
   --orbit-glow: rgba(239, 68, 68, 0.72);
 }
 
-/* Orbit Tier 2 (3 min): Vibrant Orange Sunburst (-25%) */
+/* Orbit Tier 2 (3 min): Vibrant Orange Sunburst */
 .streak-orbit-3 {
   --orbit-scale: 1.39;
   --orbit-blur: 6px;
@@ -5278,9 +5332,9 @@ html[data-streak-style="flame"] .orbit-flame-ring {
   --orbit-glow: rgba(255, 107, 0, 0.80);
 }
 
-/* Orbit Tier 3 (5 min): Yellow Sunburst (-25%) */
+/* Orbit Tier 3 (5 min): Yellow Sunburst */
 .streak-orbit-5 {
-  --orbit-scale: 1.47;
+  --orbit-scale: 1.45;
   --orbit-blur: 7px;
   --orbit-rim-width: 3.4;
   --orbit-outer: #eab308;
@@ -5290,9 +5344,9 @@ html[data-streak-style="flame"] .orbit-flame-ring {
   --orbit-glow: rgba(250, 204, 21, 0.84);
 }
 
-/* Orbit Tier 4 (7 min): Yellow-White Sunburst (-25%) */
+/* Orbit Tier 4 (7 min): Yellow-White Sunburst */
 .streak-orbit-7 {
-  --orbit-scale: 1.55;
+  --orbit-scale: 1.50;
   --orbit-blur: 8px;
   --orbit-rim-width: 3.8;
   --orbit-outer: #fde047;
@@ -5302,9 +5356,9 @@ html[data-streak-style="flame"] .orbit-flame-ring {
   --orbit-glow: rgba(254, 240, 138, 0.88);
 }
 
-/* Orbit Tier 5 (9 min): Pure White Hot Sunburst (-25%) */
+/* Orbit Tier 5 (9 min): Pure White Hot Sunburst */
 .streak-orbit-9 {
-  --orbit-scale: 1.64;
+  --orbit-scale: 1.56;
   --orbit-blur: 9px;
   --orbit-rim-width: 4.1;
   --orbit-outer: #e2e8f0;
@@ -5314,9 +5368,9 @@ html[data-streak-style="flame"] .orbit-flame-ring {
   --orbit-glow: rgba(255, 255, 255, 0.92);
 }
 
-/* Orbit Tier 6 (11 min): Blue-White Plasma Sunburst (-25%) */
+/* Orbit Tier 6 (11 min): Blue-White Plasma Sunburst */
 .streak-orbit-11 {
-  --orbit-scale: 1.73;
+  --orbit-scale: 1.61;
   --orbit-blur: 10px;
   --orbit-rim-width: 4.5;
   --orbit-outer: #60a5fa;
@@ -5326,9 +5380,9 @@ html[data-streak-style="flame"] .orbit-flame-ring {
   --orbit-glow: rgba(147, 197, 253, 0.94);
 }
 
-/* Orbit Tier 7 (13 min): Fiery Hot Blue Sunburst (-25%) */
+/* Orbit Tier 7 (13 min): Fiery Hot Blue Sunburst */
 .streak-orbit-13 {
-  --orbit-scale: 1.81;
+  --orbit-scale: 1.67;
   --orbit-blur: 11px;
   --orbit-rim-width: 4.9;
   --orbit-outer: #2563eb;
@@ -5338,9 +5392,9 @@ html[data-streak-style="flame"] .orbit-flame-ring {
   --orbit-glow: rgba(56, 189, 248, 0.96);
 }
 
-/* Orbit Tier 8 (15+ min): Maximum Blue Inferno Crown (-25%) */
+/* Orbit Tier 8 (15+ min): Maximum Blue Inferno Crown */
 .streak-orbit-15 {
-  --orbit-scale: 1.89;
+  --orbit-scale: 1.72;
   --orbit-blur: 13px;
   --orbit-rim-width: 5.3;
   --orbit-outer: #1d4ed8;
@@ -5417,15 +5471,4 @@ html[data-streak-style="flame"] .orbit-flame-ring {
   --orbit-core: #e0f2fe;
   --orbit-stroke: rgba(15, 23, 42, 0.42);
   --orbit-glow: rgba(37, 99, 235, 0.54);
-}
-
-@media (max-width: 640px) {
-  .header-streak-host {
-    --orbit-ctx: 0.72;
-    width: 24px;
-    height: 24px;
-  }
-  .msg-bubble-avatar {
-    --orbit-ctx: 0.88;
-  }
 }

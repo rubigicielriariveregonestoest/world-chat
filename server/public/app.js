@@ -580,7 +580,7 @@
   const NOUNS = ['Pulsar', 'Voyager', 'Comet', 'Falcon', 'Orion', 'Nomad', 'Spark', 'Phoenix', 'Star', 'Specter', 'Drifter', 'Echo'];
 
   const DISTINGUISHED_USER_ICONS = ['🌟', '🚀', '🌙', '☀️', '🪐', '🔥', '⚡', '🧭', '🦋', '🦊', '🐬', '💎'];
-  const CLIENT_APP_VERSION = '1.9.7';
+  const CLIENT_APP_VERSION = '1.9.8';
 
   function formatUpdateLabel(version) {
     const clean = String(version || '').trim().replace(/^v/i, '');
@@ -588,6 +588,18 @@
   }
 
   const DEFAULT_RELEASE_HISTORY = [
+    {
+      version: '1.9.8',
+      label: formatUpdateLabel('1.9.8'),
+      updateNumber: 17,
+      commit: 'latest',
+      title: 'Unified Chat-Bubble Streak Ratios & Seamless Behind-Circle Anchoring',
+      highlights: [
+        'Standardized avatar-to-streak proportions across chat bubbles, the top-right header pill, profile dropdown, and Profile Settings previews on both desktop and mobile',
+        'Anchored Orbit Rays with an avatar-hugging perimeter rim and deeper ray roots so crowns stay cleanly seated behind the circle at every tier from 1m to 15m+',
+        'Widened and centered the Flame cradle contour behind circular photos and monogram avatars so lower edges never detach or peek through unevenly'
+      ]
+    },
     {
       version: '1.9.7',
       label: formatUpdateLabel('1.9.7'),
@@ -1062,6 +1074,7 @@
   const tabIdentityPanel = document.getElementById('tab-identity-panel');
   const tabWidgetsPanel = document.getElementById('tab-widgets-panel');
   const modalPhotoPreview = document.getElementById('modal-photo-preview');
+  const modalPhotoPreviewStreakEl = document.getElementById('modal-photo-preview-streak');
   const profilePhotoInput = document.getElementById('profile-photo-input');
   const chooseProfilePhotoBtn = document.getElementById('choose-profile-photo-btn');
   const removeProfilePhotoBtn = document.getElementById('remove-profile-photo-btn');
@@ -1344,7 +1357,7 @@
     const tier = resolveStreakTier(streakMinutes);
     const streakCls = tier >= 1 ? ` streak-orbit-${tier} streak-flame-${tier}` : '';
     const behindRingHtml = tier >= 1
-      ? `<div class="orbit-flame-ring" aria-hidden="true">${buildOrbitFlameSvg()}</div><div class="streak-flame-ring" aria-hidden="true">${buildStreakFlameSvg()}</div>`
+      ? `<div class="orbit-flame-ring" aria-hidden="true"><div class="streak-orbit-anchor-rim"></div>${buildOrbitFlameSvg()}</div><div class="streak-flame-ring" aria-hidden="true">${buildStreakFlameSvg()}</div>`
       : '';
     const userAttr = userId ? ` data-avatar-user-id="${escapeHtml(userId)}"` : '';
     if (avatarUrl) {
@@ -1377,34 +1390,25 @@
   }
 
   function buildOrbitFlameSvg() {
+    const outerTonguePath = 'M50,3 C55,12 59,20 56,29 C52,27 48,27 44,29 C41,20 45,12 50,3 Z';
+    const innerCorePath = 'M50,7 C53.5,14 56,21 54,29 L46,29 C44,21 46.5,14 50,7 Z';
+    const outerRays = [0, 45, 90, 135, 180, 225, 270, 315]
+      .map((deg) => (deg === 0
+        ? `<path class="streak-orbit-tongue" d="${outerTonguePath}"/>`
+        : `<path class="streak-orbit-tongue" d="${outerTonguePath}" transform="rotate(${deg} 50 50)"/>`))
+      .join('');
+    const innerRays = [22.5, 67.5, 112.5, 157.5, 202.5, 247.5, 292.5, 337.5]
+      .map((deg) => `<path class="streak-orbit-core" d="${innerCorePath}" transform="rotate(${deg} 50 50)"/>`)
+      .join('');
     return (
       `<svg class="orbit-flame-svg" viewBox="0 0 100 100" aria-hidden="true">` +
-        `<circle class="streak-orbit-aura-circle" cx="50" cy="50" r="39"></circle>` +
-        `<g class="streak-orbit-outer">` +
-          `<path class="streak-orbit-tongue" d="M50,2 C54,11 58,16 55,21 C52,18 48,18 45,21 C42,16 46,11 50,2 Z"/>` +
-          `<path class="streak-orbit-tongue" d="M50,2 C54,11 58,16 55,21 C52,18 48,18 45,21 C42,16 46,11 50,2 Z" transform="rotate(45 50 50)"/>` +
-          `<path class="streak-orbit-tongue" d="M50,2 C54,11 58,16 55,21 C52,18 48,18 45,21 C42,16 46,11 50,2 Z" transform="rotate(90 50 50)"/>` +
-          `<path class="streak-orbit-tongue" d="M50,2 C54,11 58,16 55,21 C52,18 48,18 45,21 C42,16 46,11 50,2 Z" transform="rotate(135 50 50)"/>` +
-          `<path class="streak-orbit-tongue" d="M50,2 C54,11 58,16 55,21 C52,18 48,18 45,21 C42,16 46,11 50,2 Z" transform="rotate(180 50 50)"/>` +
-          `<path class="streak-orbit-tongue" d="M50,2 C54,11 58,16 55,21 C52,18 48,18 45,21 C42,16 46,11 50,2 Z" transform="rotate(225 50 50)"/>` +
-          `<path class="streak-orbit-tongue" d="M50,2 C54,11 58,16 55,21 C52,18 48,18 45,21 C42,16 46,11 50,2 Z" transform="rotate(270 50 50)"/>` +
-          `<path class="streak-orbit-tongue" d="M50,2 C54,11 58,16 55,21 C52,18 48,18 45,21 C42,16 46,11 50,2 Z" transform="rotate(315 50 50)"/>` +
-        `</g>` +
-        `<g class="streak-orbit-inner">` +
-          `<path class="streak-orbit-core" d="M50,7 C53,13 55,17 53,21 L47,21 C45,17 47,13 50,7 Z" transform="rotate(22.5 50 50)"/>` +
-          `<path class="streak-orbit-core" d="M50,7 C53,13 55,17 53,21 L47,21 C45,17 47,13 50,7 Z" transform="rotate(67.5 50 50)"/>` +
-          `<path class="streak-orbit-core" d="M50,7 C53,13 55,17 53,21 L47,21 C45,17 47,13 50,7 Z" transform="rotate(112.5 50 50)"/>` +
-          `<path class="streak-orbit-core" d="M50,7 C53,13 55,17 53,21 L47,21 C45,17 47,13 50,7 Z" transform="rotate(157.5 50 50)"/>` +
-          `<path class="streak-orbit-core" d="M50,7 C53,13 55,17 53,21 L47,21 C45,17 47,13 50,7 Z" transform="rotate(202.5 50 50)"/>` +
-          `<path class="streak-orbit-core" d="M50,7 C53,13 55,17 53,21 L47,21 C45,17 47,13 50,7 Z" transform="rotate(247.5 50 50)"/>` +
-          `<path class="streak-orbit-core" d="M50,7 C53,13 55,17 53,21 L47,21 C45,17 47,13 50,7 Z" transform="rotate(292.5 50 50)"/>` +
-          `<path class="streak-orbit-core" d="M50,7 C53,13 55,17 53,21 L47,21 C45,17 47,13 50,7 Z" transform="rotate(337.5 50 50)"/>` +
-        `</g>` +
+        `<g class="streak-orbit-outer">${outerRays}</g>` +
+        `<g class="streak-orbit-inner">${innerRays}</g>` +
       `</svg>`
     );
   }
 
-  function applyBehindAvatarStreakHostEl(hostEl, streakMinutes) {
+  function syncBubbleAvatarStreak(hostEl, streakMinutes) {
     if (!hostEl) return;
     const tier = resolveStreakTier(streakMinutes);
     STREAK_ORBIT_CLASSES.forEach((cls) => hostEl.classList.remove(cls));
@@ -1424,13 +1428,21 @@
         const orbitRing = document.createElement('div');
         orbitRing.className = 'orbit-flame-ring';
         orbitRing.setAttribute('aria-hidden', 'true');
-        orbitRing.innerHTML = buildOrbitFlameSvg();
+        orbitRing.innerHTML = `<div class="streak-orbit-anchor-rim"></div>${buildOrbitFlameSvg()}`;
         hostEl.prepend(orbitRing);
+      } else if (!existingOrbitRing.querySelector('.streak-orbit-anchor-rim')) {
+        const anchorRim = document.createElement('div');
+        anchorRim.className = 'streak-orbit-anchor-rim';
+        existingOrbitRing.prepend(anchorRim);
       }
     } else {
       if (existingOrbitRing) existingOrbitRing.remove();
       if (existingFlameRing) existingFlameRing.remove();
     }
+  }
+
+  function applyBehindAvatarStreakHostEl(hostEl, streakMinutes) {
+    syncBubbleAvatarStreak(hostEl, streakMinutes);
   }
 
   function resolveStreakTier(minutes) {
@@ -1532,6 +1544,7 @@
     const outerId = `wcFlameOuter_${uid}`;
     const midId = `wcFlameMid_${uid}`;
     const coreId = `wcFlameCore_${uid}`;
+    const outerFlamePath = 'M60,130 C22,130 6,112 6,84 C6,66 14,53 20,42 C22,52 25,55 30,50 C27,36 37,22 49,12 C48,23 52,26 57,21 C56,12 60,5 65,0 C78,16 88,31 85,48 C90,44 95,37 96,29 C109,46 115,65 114,84 C114,112 98,130 60,130 Z';
     return (
       `<svg class="streak-flame-svg" viewBox="-45 -45 210 225" width="100%" height="100%" aria-hidden="true">` +
         `<defs>` +
@@ -1550,12 +1563,12 @@
           `</linearGradient>` +
         `</defs>` +
         `<g class="streak-flame-sway-outer">` +
-          `<path class="streak-flame-neo-glow" transform="translate(-2.2 -2.8)" d="M60,126 C26,126 10,104 12,78 C13,64 21,54 25,44 C27,54 29,57 34,53 C30,39 39,25 50,15 C49,25 53,28 57,23 C56,14 60,7 64,2 C76,17 85,32 82,48 C87,44 92,38 92,31 C104,47 110,67 107,87 C104,111 85,126 60,126 Z" />` +
-          `<path class="streak-flame-neo-cast" transform="translate(3.4 4.4)" d="M60,126 C26,126 10,104 12,78 C13,64 21,54 25,44 C27,54 29,57 34,53 C30,39 39,25 50,15 C49,25 53,28 57,23 C56,14 60,7 64,2 C76,17 85,32 82,48 C87,44 92,38 92,31 C104,47 110,67 107,87 C104,111 85,126 60,126 Z" />` +
-          `<path class="streak-flame-outer-body" fill="url(#${outerId})" d="M60,126 C26,126 10,104 12,78 C13,64 21,54 25,44 C27,54 29,57 34,53 C30,39 39,25 50,15 C49,25 53,28 57,23 C56,14 60,7 64,2 C76,17 85,32 82,48 C87,44 92,38 92,31 C104,47 110,67 107,87 C104,111 85,126 60,126 Z" />` +
+          `<path class="streak-flame-neo-glow" transform="translate(0 0)" d="${outerFlamePath}" />` +
+          `<path class="streak-flame-neo-cast" transform="translate(0 1.2)" d="${outerFlamePath}" />` +
+          `<path class="streak-flame-outer-body" fill="url(#${outerId})" d="${outerFlamePath}" />` +
         `</g>` +
-        `<path class="streak-flame-mid-body" fill="url(#${midId})" d="M60,121 C34,121 21,103 23,82 C24,71 30,63 34,57 C35,64 39,65 42,61 C41,47 48,34 59,22 C68,36 74,47 72,58 C77,54 81,49 82,42 C92,57 96,74 94,91 C91,109 78,121 60,121 Z" />` +
-        `<path class="streak-flame-core-body" fill="url(#${coreId})" d="M60,117 C43,117 34,104 36,88 C37,78 44,68 53,55 C53,63 57,65 60,60 C60,52 63,46 66,42 C74,56 80,71 80,87 C80,105 71,117 60,117 Z" />` +
+        `<path class="streak-flame-mid-body" fill="url(#${midId})" d="M60,124 C30,124 16,107 17,83 C18,69 25,59 31,52 C32,60 36,62 40,57 C39,43 47,30 59,18 C69,32 76,44 74,56 C79,52 84,46 86,38 C97,54 103,72 101,91 C98,111 83,124 60,124 Z" />` +
+        `<path class="streak-flame-core-body" fill="url(#${coreId})" d="M60,119 C40,119 29,105 31,87 C32,76 41,65 52,51 C52,60 56,62 60,57 C60,48 63,41 67,37 C76,53 84,69 84,87 C84,107 74,119 60,119 Z" />` +
         `<circle class="streak-flame-ember ember-1" cx="29" cy="30" r="2.2" fill="url(#${midId})" />` +
         `<circle class="streak-flame-ember ember-2" cx="89" cy="23" r="2.0" fill="url(#${midId})" />` +
         `<circle class="streak-flame-ember ember-3" cx="46" cy="11" r="1.8" fill="url(#${coreId})" />` +
@@ -1653,6 +1666,11 @@
     }
     if (dropdownStreakPill) {
       dropdownStreakPill.classList.toggle('lit', currentStreakMins >= 1);
+    }
+
+    if (profileModal && !profileModal.classList.contains('hidden')) {
+      applyBehindAvatarStreakHostEl(modalPhotoPreviewStreakEl, currentStreakMins);
+      applyBehindAvatarStreakHostEl(modalPreviewAvatar, currentStreakMins);
     }
   }
 
@@ -5141,10 +5159,13 @@
 
   function updateModalPreview() {
     const previewName = customNameInput.value.trim() || 'Guest';
+    const currentStreakMins = Math.max(0, Math.floor(Number(state.streakMinutes) || 0));
     modalPreviewName.innerText = previewName;
     modalPreviewName.style.color = modalSelectedColor;
     applyBubbleAvatarVisual(modalPreviewAvatar, modalEffectiveAvatarUrl, previewName, modalSelectedColor, modalSelectedIcon);
+    applyBehindAvatarStreakHostEl(modalPreviewAvatar, currentStreakMins);
     renderAvatarElement(modalPhotoPreview, modalEffectiveAvatarUrl, previewName, modalSelectedColor, modalSelectedIcon);
+    applyBehindAvatarStreakHostEl(modalPhotoPreviewStreakEl, currentStreakMins);
     if (removeProfilePhotoBtn) {
       removeProfilePhotoBtn.classList.toggle('hidden', !modalEffectiveAvatarUrl);
     }

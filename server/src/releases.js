@@ -1,7 +1,7 @@
 /*
  * Centralized Release Manifest & Semantic Versioning Registry
  * Traces the full patch progression chronologically from world_chat_plan.md
- * ("Update 1.0.0") to the present ("Update 1.9.7"), keeping /api/version,
+ * ("Update 1.0.0") to the present ("Update 1.9.8"), keeping /api/version,
  * Socket.IO popups, and Settings -> App Updates history cleanly synchronized.
  */
 const pkg = require('../package.json');
@@ -13,8 +13,20 @@ function formatUpdateLabel(version) {
   return SEMVER_REGEX.test(clean) ? `Update ${clean}` : `Update 1.0.0`;
 }
 
-// Chronological newest-first changelog tracing every milestone from initial launch (1.0.0) to present (1.9.7)
+// Chronological newest-first changelog tracing every milestone from initial launch (1.0.0) to present (1.9.8)
 const RELEASE_HISTORY = [
+  {
+    version: '1.9.8',
+    label: formatUpdateLabel('1.9.8'),
+    updateNumber: 17,
+    commit: 'latest',
+    title: 'Unified Chat-Bubble Streak Ratios & Seamless Behind-Circle Anchoring',
+    highlights: [
+      'Standardized avatar-to-streak proportions across chat bubbles, the top-right header pill, profile dropdown, and Profile Settings previews on both desktop and mobile',
+      'Anchored Orbit Rays with an avatar-hugging perimeter rim and deeper ray roots so crowns stay cleanly seated behind the circle at every tier from 1m to 15m+',
+      'Widened and centered the Flame cradle contour behind circular photos and monogram avatars so lower edges never detach or peek through unevenly'
+    ]
+  },
   {
     version: '1.9.7',
     label: formatUpdateLabel('1.9.7'),
