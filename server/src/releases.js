@@ -1,7 +1,7 @@
 /*
  * Centralized Release Manifest & Semantic Versioning Registry
  * Traces the full patch progression chronologically from world_chat_plan.md
- * ("Update 1.0.0") to the present ("Update 1.9.8"), keeping /api/version,
+ * ("Update 1.0.0") to the present ("Update 1.9.9"), keeping /api/version,
  * Socket.IO popups, and Settings -> App Updates history cleanly synchronized.
  */
 const pkg = require('../package.json');
@@ -13,8 +13,19 @@ function formatUpdateLabel(version) {
   return SEMVER_REGEX.test(clean) ? `Update ${clean}` : `Update 1.0.0`;
 }
 
-// Chronological newest-first changelog tracing every milestone from initial launch (1.0.0) to present (1.9.8)
+// Chronological newest-first changelog tracing every milestone from initial launch (1.0.0) to present (1.9.9)
 const RELEASE_HISTORY = [
+  {
+    version: '1.9.9',
+    label: formatUpdateLabel('1.9.9'),
+    updateNumber: 18,
+    commit: 'latest',
+    title: 'Compact 10% Flame Streak Proportions',
+    highlights: [
+      'Reduced Streak Style: Flame sizes uniformly by 10% across all tiers (1m to 15m+) for cleaner framing behind circular avatars',
+      'Preserved identical avatar-to-flame ratios across chat bubbles, the top-right header pill, profile dropdown, and Profile Settings previews'
+    ]
+  },
   {
     version: '1.9.8',
     label: formatUpdateLabel('1.9.8'),

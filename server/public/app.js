@@ -580,7 +580,7 @@
   const NOUNS = ['Pulsar', 'Voyager', 'Comet', 'Falcon', 'Orion', 'Nomad', 'Spark', 'Phoenix', 'Star', 'Specter', 'Drifter', 'Echo'];
 
   const DISTINGUISHED_USER_ICONS = ['🌟', '🚀', '🌙', '☀️', '🪐', '🔥', '⚡', '🧭', '🦋', '🦊', '🐬', '💎'];
-  const CLIENT_APP_VERSION = '1.9.8';
+  const CLIENT_APP_VERSION = '1.9.9';
 
   function formatUpdateLabel(version) {
     const clean = String(version || '').trim().replace(/^v/i, '');
@@ -588,6 +588,17 @@
   }
 
   const DEFAULT_RELEASE_HISTORY = [
+    {
+      version: '1.9.9',
+      label: formatUpdateLabel('1.9.9'),
+      updateNumber: 18,
+      commit: 'latest',
+      title: 'Compact 10% Flame Streak Proportions',
+      highlights: [
+        'Reduced Streak Style: Flame sizes uniformly by 10% across all tiers (1m to 15m+) for cleaner framing behind circular avatars',
+        'Preserved identical avatar-to-flame ratios across chat bubbles, the top-right header pill, profile dropdown, and Profile Settings previews'
+      ]
+    },
     {
       version: '1.9.8',
       label: formatUpdateLabel('1.9.8'),
