@@ -1,7 +1,7 @@
 /*
  * Centralized Release Manifest & Semantic Versioning Registry
  * Traces the full patch progression chronologically from world_chat_plan.md
- * ("Update 1.0.0") to the present ("Update 1.9.9"), keeping /api/version,
+ * ("Update 1.0.0") to the present ("Update 1.9.10"), keeping /api/version,
  * Socket.IO popups, and Settings -> App Updates history cleanly synchronized.
  */
 const pkg = require('../package.json');
@@ -13,8 +13,19 @@ function formatUpdateLabel(version) {
   return SEMVER_REGEX.test(clean) ? `Update ${clean}` : `Update 1.0.0`;
 }
 
-// Chronological newest-first changelog tracing every milestone from initial launch (1.0.0) to present (1.9.9)
+// Chronological newest-first changelog tracing every milestone from initial launch (1.0.0) to present (1.9.10)
 const RELEASE_HISTORY = [
+  {
+    version: '1.9.10',
+    label: formatUpdateLabel('1.9.10'),
+    updateNumber: 19,
+    commit: 'latest',
+    title: 'Serene Light Concave Profile Pill Dent & Hover Preservation',
+    highlights: [
+      'Matched Serene Light clicked/active #profile-btn and .glass-pill concave neomorphic dent styling with Midnight Dark theme',
+      'Preserved active concave dent when hovering over an open profile pill across themes and customized Color Widgets'
+    ]
+  },
   {
     version: '1.9.9',
     label: formatUpdateLabel('1.9.9'),

@@ -203,11 +203,13 @@ body {
 }
 
 .glass-pill:active,
-.glass-pill.active {
+.glass-pill.active,
+.glass-pill.active:hover {
   background: var(--bg-inset);
   box-shadow: 
     inset 3px 3px 6px var(--neo-inset-dark), 
     inset -2px -2px 5px var(--neo-inset-light);
+  transform: translateY(0);
   color: var(--accent-cyan);
 }
 
@@ -446,9 +448,13 @@ body {
   transform: translateY(-1px);
 }
 
-.profile-pill:active {
+.profile-pill:active,
+.profile-pill.active,
+.profile-pill.active:hover {
   background: var(--bg-inset);
   box-shadow: inset 3px 3px 6px var(--neo-inset-dark), inset -2px -2px 5px var(--neo-inset-light);
+  transform: translateY(0);
+  color: var(--accent-cyan);
 }
 
 .user-avatar {
@@ -2985,21 +2991,18 @@ body {
   color: #0f172a;
 }
 
-:is([data-theme="neomorphism-light"], [data-theme="neomorphism"]) .glass-pill:active {
-  background: var(--bg-inset);
-  box-shadow: 
-    inset 2px 2px 5px var(--neo-inset-dark),
-    inset -2px -2px 5px var(--neo-inset-light);
-  color: var(--accent-cyan);
-}
-
+:is([data-theme="neomorphism-light"], [data-theme="neomorphism"]) .glass-pill:active,
 :is([data-theme="neomorphism-light"], [data-theme="neomorphism"]) .glass-pill.active,
-:is([data-theme="neomorphism-light"], [data-theme="neomorphism"]) .profile-pill.active {
-  background: var(--widget-surface-hover);
-  border-color: rgba(255, 255, 255, 1);
-  box-shadow: 
-    6px 6px 15px var(--neo-shadow-dark),
-    -5px -5px 12px var(--neo-shadow-light);
+:is([data-theme="neomorphism-light"], [data-theme="neomorphism"]) .glass-pill.active:hover,
+:is([data-theme="neomorphism-light"], [data-theme="neomorphism"]) .profile-pill:active,
+:is([data-theme="neomorphism-light"], [data-theme="neomorphism"]) .profile-pill.active,
+:is([data-theme="neomorphism-light"], [data-theme="neomorphism"]) .profile-pill.active:hover {
+  background: var(--bg-inset);
+  border-color: rgba(148, 163, 184, 0.36);
+  box-shadow:
+    inset 3px 3px 7px rgba(130, 145, 168, 0.54),
+    inset -2px -2px 5px var(--neo-inset-light);
+  transform: translateY(0);
   color: var(--accent-cyan);
 }
 

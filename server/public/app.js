@@ -580,7 +580,7 @@
   const NOUNS = ['Pulsar', 'Voyager', 'Comet', 'Falcon', 'Orion', 'Nomad', 'Spark', 'Phoenix', 'Star', 'Specter', 'Drifter', 'Echo'];
 
   const DISTINGUISHED_USER_ICONS = ['🌟', '🚀', '🌙', '☀️', '🪐', '🔥', '⚡', '🧭', '🦋', '🦊', '🐬', '💎'];
-  const CLIENT_APP_VERSION = '1.9.9';
+  const CLIENT_APP_VERSION = '1.9.10';
 
   function formatUpdateLabel(version) {
     const clean = String(version || '').trim().replace(/^v/i, '');
@@ -588,6 +588,17 @@
   }
 
   const DEFAULT_RELEASE_HISTORY = [
+    {
+      version: '1.9.10',
+      label: formatUpdateLabel('1.9.10'),
+      updateNumber: 19,
+      commit: 'latest',
+      title: 'Serene Light Concave Profile Pill Dent & Hover Preservation',
+      highlights: [
+        'Matched Serene Light clicked/active #profile-btn and .glass-pill concave neomorphic dent styling with Midnight Dark theme',
+        'Preserved active concave dent when hovering over an open profile pill across themes and customized Color Widgets'
+      ]
+    },
     {
       version: '1.9.9',
       label: formatUpdateLabel('1.9.9'),
