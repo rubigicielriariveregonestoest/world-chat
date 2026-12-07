@@ -50,11 +50,11 @@ app.use(express.json());
 const UPLOAD_DIR = path.join(__dirname, '..', 'uploads');
 app.use('/uploads', express.static(UPLOAD_DIR));
 
-// Serve static frontend app (revalidate HTML entry on each load)
+// Serve static frontend app (revalidate HTML, CSS, and JS assets on each load)
 const PUBLIC_DIR = path.join(__dirname, '..', 'public');
 app.use(express.static(PUBLIC_DIR, {
   setHeaders: (res, filePath) => {
-    if (filePath.endsWith('.html')) {
+    if (filePath.endsWith('.html') || filePath.endsWith('.css') || filePath.endsWith('.js')) {
       res.setHeader('Cache-Control', 'no-cache');
     }
   }

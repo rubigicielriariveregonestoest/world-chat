@@ -580,7 +580,7 @@
   const NOUNS = ['Pulsar', 'Voyager', 'Comet', 'Falcon', 'Orion', 'Nomad', 'Spark', 'Phoenix', 'Star', 'Specter', 'Drifter', 'Echo'];
 
   const DISTINGUISHED_USER_ICONS = ['🌟', '🚀', '🌙', '☀️', '🪐', '🔥', '⚡', '🧭', '🦋', '🦊', '🐬', '💎'];
-  const CLIENT_APP_VERSION = '1.9.11';
+  const CLIENT_APP_VERSION = '1.9.12';
 
   function formatUpdateLabel(version) {
     const clean = String(version || '').trim().replace(/^v/i, '');
@@ -588,6 +588,18 @@
   }
 
   const DEFAULT_RELEASE_HISTORY = [
+    {
+      version: '1.9.12',
+      label: formatUpdateLabel('1.9.12'),
+      updateNumber: 21,
+      commit: 'latest',
+      title: 'Cache-Busted Asset Delivery, Render PR Previews & OKLCH Fallbacks',
+      highlights: [
+        'Added ?v=1.9.12 asset cache-busting, Cache-Control: no-cache HTML/CSS/JS revalidation, and _v version-queried update reloads so returning visitors always receive the latest build',
+        'Enabled automatic Render Pull Request previews in render.yaml so feature branches test cleanly in isolation without affecting main',
+        'Added @supports not (color: oklch(...)) CSS theme fallbacks and JS oklchToSrgb255 rgb/rgba conversion for older browsers and WebViews'
+      ]
+    },
     {
       version: '1.9.11',
       label: formatUpdateLabel('1.9.11'),
@@ -1525,7 +1537,7 @@
         c2,
         c3,
         glow: formatOklch(midL, C * 0.96, H, 0.34),
-        depth: 'oklch(20.77% 0.0398 265.75 / 0.24)'
+        depth: formatOklch(0.2077, 0.0398, 265.75, 0.24)
       };
     }
 
@@ -1539,7 +1551,7 @@
       c2,
       c3,
       glow: formatOklch(baseL, C, H, 0.56),
-      depth: 'oklch(0% 0 0 / 0.72)'
+      depth: formatOklch(0, 0, 0, 0.72)
     };
   }
 
@@ -1779,6 +1791,8 @@
   }
 
   // --- Color Widget Contrast & Perceptual OKLCH Engine ---
+  const SUPPORTS_OKLCH = typeof CSS !== 'undefined' && typeof CSS.supports === 'function' && CSS.supports('color', 'oklch(0.5 0.1 200)');
+
   function isValidHexColor(hex) {
     return /^#([0-9a-fA-F]{6})$/.test(String(hex || '').trim());
   }
@@ -1841,6 +1855,44 @@
     return linearRgbToOklch(r, g, b);
   }
 
+  function linearToSrgb255(c) {
+    const clamped = Math.max(0, Math.min(1, Number.isFinite(c) ? c : 0));
+    const srgb = clamped <= 0.0031308
+      ? 12.92 * clamped
+      : 1.055 * Math.pow(clamped, 1 / 2.4) - 0.055;
+    return Math.max(0, Math.min(255, Math.round(srgb * 255)));
+  }
+
+  function oklchToSrgb255(L, C, H) {
+    const clampedL = Math.max(0, Math.min(1, Number.isFinite(Number(L)) ? Number(L) : 0));
+    const rawC = Math.max(0, Number.isFinite(Number(C)) ? Number(C) : 0);
+    const clampedC = rawC < 1e-4 ? 0 : rawC;
+    const normH = clampedC === 0
+      ? 0
+      : (((Number.isFinite(Number(H)) ? Number(H) : 0) % 360) + 360) % 360;
+    const rad = (normH * Math.PI) / 180;
+    const a = clampedC * Math.cos(rad);
+    const b = clampedC * Math.sin(rad);
+
+    const l_ = clampedL + 0.3963377774 * a + 0.2158037573 * b;
+    const m_ = clampedL - 0.1055613458 * a - 0.0638541728 * b;
+    const s_ = clampedL - 0.0894841775 * a - 1.2914855480 * b;
+
+    const l = l_ * l_ * l_;
+    const m = m_ * m_ * m_;
+    const s = s_ * s_ * s_;
+
+    const lr = 4.0767416621 * l - 3.3077115913 * m + 0.2309699292 * s;
+    const lg = -1.2684380046 * l + 2.6097574011 * m - 0.3413193965 * s;
+    const lb = -0.0041960863 * l - 0.7034186147 * m + 1.7076147010 * s;
+
+    return {
+      r: linearToSrgb255(lr),
+      g: linearToSrgb255(lg),
+      b: linearToSrgb255(lb)
+    };
+  }
+
   function formatOklch(L, C, H, alpha) {
     const clampedL = Math.max(0, Math.min(1, Number.isFinite(Number(L)) ? Number(L) : 0));
     const rawC = Math.max(0, Number.isFinite(Number(C)) ? Number(C) : 0);
@@ -1850,15 +1902,23 @@
       ? 0
       : (((Number.isFinite(Number(H)) ? Number(H) : 0) % 360) + 360) % 360;
 
+    const hasAlpha = alpha !== undefined && alpha !== null && Number.isFinite(Number(alpha));
+    const clampedA = hasAlpha ? Math.max(0, Math.min(1, Number(alpha))) : 1;
+
+    if (!SUPPORTS_OKLCH) {
+      const { r, g, b } = oklchToSrgb255(clampedL, clampedC, normH);
+      if (hasAlpha && clampedA < 1) {
+        return `rgba(${r}, ${g}, ${b}, ${+(clampedA.toFixed(3))})`;
+      }
+      return `rgb(${r}, ${g}, ${b})`;
+    }
+
     const lPct = +(clampedL * 100).toFixed(2);
     const cVal = +(clampedC.toFixed(4));
     const hVal = +(normH.toFixed(2));
 
-    if (alpha !== undefined && alpha !== null && Number.isFinite(Number(alpha))) {
-      const clampedA = Math.max(0, Math.min(1, Number(alpha)));
-      if (clampedA < 1) {
-        return `oklch(${lPct}% ${cVal} ${hVal} / ${+(clampedA.toFixed(3))})`;
-      }
+    if (hasAlpha && clampedA < 1) {
+      return `oklch(${lPct}% ${cVal} ${hVal} / ${+(clampedA.toFixed(3))})`;
     }
     return `oklch(${lPct}% ${cVal} ${hVal})`;
   }
@@ -1884,10 +1944,10 @@
   }
 
   function computeContrastText(hex) {
-    if (!isValidHexColor(hex)) return 'oklch(96.83% 0.0069 247.9)';
+    if (!isValidHexColor(hex)) return formatOklch(0.9683, 0.0069, 247.9);
     return isPerceptualLightColor(hex)
-      ? 'oklch(20.77% 0.0398 265.75)'
-      : 'oklch(98.42% 0.0034 247.86)';
+      ? formatOklch(0.2077, 0.0398, 265.75)
+      : formatOklch(0.9842, 0.0034, 247.86);
   }
 
   function computeBubbleTone(hex) {
@@ -1900,16 +1960,16 @@
     if (tone === 'light') {
       return {
         tone: 'light',
-        textShadow: '0 1px 1.5px oklch(100% 0 0 / 0.90)',
-        quoteBg: 'oklch(100% 0 0 / 0.72)',
-        quoteSnippet: 'oklch(27.95% 0.0368 260.03)'
+        textShadow: `0 1px 1.5px ${formatOklch(1, 0, 0, 0.90)}`,
+        quoteBg: formatOklch(1, 0, 0, 0.72),
+        quoteSnippet: formatOklch(0.2795, 0.0368, 260.03)
       };
     }
     return {
       tone: 'dark',
-      textShadow: '0 1px 2.5px oklch(12.88% 0.038 265 / 0.80), 0 0 1px oklch(12.88% 0.038 265 / 0.52)',
-      quoteBg: 'oklch(17.5% 0.035 264 / 0.58)',
-      quoteSnippet: 'oklch(92.88% 0.0126 255.51)'
+      textShadow: `0 1px 2.5px ${formatOklch(0.1288, 0.038, 265, 0.80)}, 0 0 1px ${formatOklch(0.1288, 0.038, 265, 0.52)}`,
+      quoteBg: formatOklch(0.175, 0.035, 264, 0.58),
+      quoteSnippet: formatOklch(0.9288, 0.0126, 255.51)
     };
   }
 
@@ -2276,7 +2336,9 @@
 
       if (liveUpdateAvailable) {
         setTimeout(() => {
-          window.location.reload();
+          const nextUrl = new URL(window.location.href);
+          nextUrl.searchParams.set('_v', targetVersion);
+          window.location.replace(nextUrl.toString());
         }, 250);
       } else {
         setTimeout(() => {

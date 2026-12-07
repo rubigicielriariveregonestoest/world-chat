@@ -10,3 +10,5 @@ services:
         value: production
     healthCheckPath: /api/health
     autoDeploy: true
+    previews:
+      generation: automatic
