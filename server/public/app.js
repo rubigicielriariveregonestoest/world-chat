@@ -580,7 +580,7 @@
   const NOUNS = ['Pulsar', 'Voyager', 'Comet', 'Falcon', 'Orion', 'Nomad', 'Spark', 'Phoenix', 'Star', 'Specter', 'Drifter', 'Echo'];
 
   const DISTINGUISHED_USER_ICONS = ['🌟', '🚀', '🌙', '☀️', '🪐', '🔥', '⚡', '🧭', '🦋', '🦊', '🐬', '💎'];
-  const CLIENT_APP_VERSION = '1.9.10';
+  const CLIENT_APP_VERSION = '1.9.12';
 
   function formatUpdateLabel(version) {
     const clean = String(version || '').trim().replace(/^v/i, '');
@@ -588,6 +588,29 @@
   }
 
   const DEFAULT_RELEASE_HISTORY = [
+    {
+      version: '1.9.12',
+      label: formatUpdateLabel('1.9.12'),
+      updateNumber: 21,
+      commit: 'latest',
+      title: 'Cache-Busted Asset Delivery, Render PR Previews & OKLCH Fallbacks',
+      highlights: [
+        'Added ?v=1.9.12 asset cache-busting, Cache-Control: no-cache HTML/CSS/JS revalidation, and _v version-queried update reloads so returning visitors always receive the latest build',
+        'Enabled automatic Render Pull Request previews in render.yaml so feature branches test cleanly in isolation without affecting main',
+        'Added @supports not (color: oklch(...)) CSS theme fallbacks and JS oklchToSrgb255 rgb/rgba conversion for older browsers and WebViews'
+      ]
+    },
+    {
+      version: '1.9.11',
+      label: formatUpdateLabel('1.9.11'),
+      updateNumber: 20,
+      commit: 'latest',
+      title: 'Perceptual OKLCH Color System & Contrast Engine',
+      highlights: [
+        'Migrated Midnight Dark, Serene Light, Message Card Moods, and Streak hierarchies on feat/oklch-colors to perceptually uniform OKLCH color tokens',
+        'Added a pure sRGB <-> OKLCH color & luminance engine for Color Widgets, neomorphic bubble domes, contrast text, and hue-locked 15m+ name flames while preserving hex picker and Socket.IO compatibility'
+      ]
+    },
     {
       version: '1.9.10',
       label: formatUpdateLabel('1.9.10'),
@@ -1309,7 +1332,9 @@
   // --- UI Update Helpers ---
   function renderAvatarElement(el, avatarUrl, username, color, userIcon = state.userIcon) {
     if (!el) return;
-    el.style.backgroundColor = color || 'var(--accent-cyan)';
+    const hasCustomColor = Boolean(color && normalizeSixHex(color, ''));
+    el.style.backgroundColor = '';
+    el.style.background = hasCustomColor ? buildAvatarDomeGradient(color) : 'var(--accent-cyan)';
     const icon = resolveUserIcon(userIcon, username);
     const validUrl = sanitizeAvatarUrl(avatarUrl, true);
     if (validUrl) {
@@ -1351,9 +1376,7 @@
       badge.textContent = icon;
       el.appendChild(badge);
     } else {
-      const topStop = adjustHexColor(safeColor, 18);
-      const bottomStop = adjustHexColor(safeColor, -22);
-      el.style.background = `linear-gradient(145deg, ${topStop}, ${bottomStop})`;
+      el.style.background = buildAvatarDomeGradient(safeColor);
       const glyph = document.createElement('span');
       glyph.className = 'msg-bubble-avatar-glyph';
       glyph.setAttribute('aria-hidden', 'true');
@@ -1391,10 +1414,8 @@
         </div>
       `;
     }
-    const topStop = adjustHexColor(safeColor, 18);
-    const bottomStop = adjustHexColor(safeColor, -22);
     return `
-      <div class="msg-bubble-avatar${streakCls}"${userAttr} title="${safeName} ${icon}" style="background: linear-gradient(145deg, ${topStop}, ${bottomStop});">
+      <div class="msg-bubble-avatar${streakCls}"${userAttr} title="${safeName} ${icon}" style="background: ${buildAvatarDomeGradient(safeColor)};">
         ${behindRingHtml}
         <span class="msg-bubble-avatar-glyph" aria-hidden="true">${icon}</span>
       </div>
@@ -1501,47 +1522,36 @@
 
   function buildUserNameFlameTheme(rawColor, theme) {
     const isLight = getThemeKey(theme) === 'neomorphism-light';
-    let baseHex = normalizeSixHex(rawColor, '#38bdf8');
-    let lum = getHexLuminance(baseHex);
+    const baseHex = normalizeSixHex(rawColor, '#38bdf8');
+    const { L, C, H } = hexToOklch(baseHex);
 
     if (isLight) {
-      let guard = 0;
-      while (lum > 0.30 && guard < 12) {
-        baseHex = adjustHexColor(baseHex, -18);
-        lum = getHexLuminance(baseHex);
-        guard += 1;
-      }
-      const c1 = adjustHexColor(baseHex, -14);
-      const c2 = lum < 0.10 ? adjustHexColor(baseHex, 36) : adjustHexColor(baseHex, 20);
-      const c3 = baseHex;
-      const { r, g, b } = hexToRgb(c2);
+      const baseL = Math.max(0.28, Math.min(L, 0.56));
+      const c1 = formatOklch(Math.max(0.20, baseL - 0.06), C * 1.05, H);
+      const midL = Math.min(0.70, baseL + (baseL < 0.42 ? 0.14 : 0.09));
+      const c2 = formatOklch(midL, C * 0.96, H);
+      const c3 = formatOklch(baseL, C, H);
       return {
-        baseColor: baseHex,
+        baseColor: c3,
         c1,
         c2,
         c3,
-        glow: `rgba(${r}, ${g}, ${b}, 0.34)`,
-        depth: 'rgba(15, 23, 42, 0.24)'
+        glow: formatOklch(midL, C * 0.96, H, 0.34),
+        depth: formatOklch(0.2077, 0.0398, 265.75, 0.24)
       };
     }
 
-    let guard = 0;
-    while (lum < 0.20 && guard < 12) {
-      baseHex = adjustHexColor(baseHex, 22);
-      lum = getHexLuminance(baseHex);
-      guard += 1;
-    }
-    const c1 = baseHex;
-    const c2 = adjustHexColor(baseHex, 52);
-    const c3 = adjustHexColor(baseHex, 26);
-    const { r, g, b } = hexToRgb(c1);
+    const baseL = Math.max(0.62, Math.min(L, 0.86));
+    const c1 = formatOklch(baseL, C, H);
+    const c2 = formatOklch(Math.min(0.95, baseL + 0.14), C * 0.78, H);
+    const c3 = formatOklch(Math.min(0.88, baseL + 0.07), C * 0.92, H);
     return {
-      baseColor: baseHex,
+      baseColor: c1,
       c1,
       c2,
       c3,
-      glow: `rgba(${r}, ${g}, ${b}, 0.56)`,
-      depth: 'rgba(0, 0, 0, 0.72)'
+      glow: formatOklch(baseL, C, H, 0.56),
+      depth: formatOklch(0, 0, 0, 0.72)
     };
   }
 
@@ -1780,13 +1790,15 @@
     }
   }
 
-  // --- Color Widget Contrast & Styling Helpers ---
+  // --- Color Widget Contrast & Perceptual OKLCH Engine ---
+  const SUPPORTS_OKLCH = typeof CSS !== 'undefined' && typeof CSS.supports === 'function' && CSS.supports('color', 'oklch(0.5 0.1 200)');
+
   function isValidHexColor(hex) {
     return /^#([0-9a-fA-F]{6})$/.test(String(hex || '').trim());
   }
 
   function hexToRgb(hex) {
-    const clean = hex.replace('#', '');
+    const clean = normalizeSixHex(hex, '#000000').replace('#', '');
     return {
       r: parseInt(clean.substring(0, 2), 16),
       g: parseInt(clean.substring(2, 4), 16),
@@ -1794,26 +1806,153 @@
     };
   }
 
-  function computeContrastText(hex) {
-    if (!isValidHexColor(hex)) return '#f1f5f9';
-    const { r, g, b } = hexToRgb(hex);
-    const luminance = (0.299 * r + 0.587 * g + 0.114 * b) / 255;
-    return luminance > 0.56 ? '#0f172a' : '#f8fafc';
+  function srgbChannelToLinear(channel255) {
+    const v = Math.max(0, Math.min(255, Number(channel255) || 0)) / 255;
+    return v <= 0.04045 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4);
   }
 
-  function adjustHexColor(hex, delta) {
-    if (!isValidHexColor(hex)) return hex;
+  function hexToLinearRgb(hex) {
     const { r, g, b } = hexToRgb(hex);
-    const clamp = v => Math.max(0, Math.min(255, v));
-    const toHex = v => clamp(v).toString(16).padStart(2, '0');
-    return `#${toHex(r + delta)}${toHex(g + delta)}${toHex(b + delta)}`;
+    return {
+      r: srgbChannelToLinear(r),
+      g: srgbChannelToLinear(g),
+      b: srgbChannelToLinear(b)
+    };
+  }
+
+  function linearRgbToOklch(lr, lg, lb) {
+    const l = 0.4122214708 * lr + 0.5363325363 * lg + 0.0514459929 * lb;
+    const m = 0.2119034982 * lr + 0.6806995451 * lg + 0.1073969566 * lb;
+    const s = 0.0883024619 * lr + 0.2817188376 * lg + 0.6299787005 * lb;
+
+    const l_ = Math.cbrt(l);
+    const m_ = Math.cbrt(m);
+    const s_ = Math.cbrt(s);
+
+    const L = Math.max(0, Math.min(1, 0.2104542553 * l_ + 0.7936177850 * m_ - 0.0040720468 * s_));
+    const a = 1.9779984951 * l_ - 2.4285922050 * m_ + 0.4505937099 * s_;
+    const bVal = 0.0259040371 * l_ + 0.7827717662 * m_ - 0.8086757660 * s_;
+
+    const rawC = Math.hypot(a, bVal);
+    if (rawC < 1e-4) {
+      return { L, C: 0, H: 0 };
+    }
+    const H = ((Math.atan2(bVal, a) * 180) / Math.PI + 360) % 360;
+    return { L, C: rawC, H };
+  }
+
+  function rgbToOklch(r, g, b) {
+    return linearRgbToOklch(
+      srgbChannelToLinear(r),
+      srgbChannelToLinear(g),
+      srgbChannelToLinear(b)
+    );
+  }
+
+  function hexToOklch(hex, fallbackHex = '#38bdf8') {
+    const safeHex = normalizeSixHex(hex, fallbackHex);
+    const { r, g, b } = hexToLinearRgb(safeHex);
+    return linearRgbToOklch(r, g, b);
+  }
+
+  function linearToSrgb255(c) {
+    const clamped = Math.max(0, Math.min(1, Number.isFinite(c) ? c : 0));
+    const srgb = clamped <= 0.0031308
+      ? 12.92 * clamped
+      : 1.055 * Math.pow(clamped, 1 / 2.4) - 0.055;
+    return Math.max(0, Math.min(255, Math.round(srgb * 255)));
+  }
+
+  function oklchToSrgb255(L, C, H) {
+    const clampedL = Math.max(0, Math.min(1, Number.isFinite(Number(L)) ? Number(L) : 0));
+    const rawC = Math.max(0, Number.isFinite(Number(C)) ? Number(C) : 0);
+    const clampedC = rawC < 1e-4 ? 0 : rawC;
+    const normH = clampedC === 0
+      ? 0
+      : (((Number.isFinite(Number(H)) ? Number(H) : 0) % 360) + 360) % 360;
+    const rad = (normH * Math.PI) / 180;
+    const a = clampedC * Math.cos(rad);
+    const b = clampedC * Math.sin(rad);
+
+    const l_ = clampedL + 0.3963377774 * a + 0.2158037573 * b;
+    const m_ = clampedL - 0.1055613458 * a - 0.0638541728 * b;
+    const s_ = clampedL - 0.0894841775 * a - 1.2914855480 * b;
+
+    const l = l_ * l_ * l_;
+    const m = m_ * m_ * m_;
+    const s = s_ * s_ * s_;
+
+    const lr = 4.0767416621 * l - 3.3077115913 * m + 0.2309699292 * s;
+    const lg = -1.2684380046 * l + 2.6097574011 * m - 0.3413193965 * s;
+    const lb = -0.0041960863 * l - 0.7034186147 * m + 1.7076147010 * s;
+
+    return {
+      r: linearToSrgb255(lr),
+      g: linearToSrgb255(lg),
+      b: linearToSrgb255(lb)
+    };
+  }
+
+  function formatOklch(L, C, H, alpha) {
+    const clampedL = Math.max(0, Math.min(1, Number.isFinite(Number(L)) ? Number(L) : 0));
+    const rawC = Math.max(0, Number.isFinite(Number(C)) ? Number(C) : 0);
+    const isAchromatic = rawC < 1e-4;
+    const clampedC = isAchromatic ? 0 : rawC;
+    const normH = isAchromatic
+      ? 0
+      : (((Number.isFinite(Number(H)) ? Number(H) : 0) % 360) + 360) % 360;
+
+    const hasAlpha = alpha !== undefined && alpha !== null && Number.isFinite(Number(alpha));
+    const clampedA = hasAlpha ? Math.max(0, Math.min(1, Number(alpha))) : 1;
+
+    if (!SUPPORTS_OKLCH) {
+      const { r, g, b } = oklchToSrgb255(clampedL, clampedC, normH);
+      if (hasAlpha && clampedA < 1) {
+        return `rgba(${r}, ${g}, ${b}, ${+(clampedA.toFixed(3))})`;
+      }
+      return `rgb(${r}, ${g}, ${b})`;
+    }
+
+    const lPct = +(clampedL * 100).toFixed(2);
+    const cVal = +(clampedC.toFixed(4));
+    const hVal = +(normH.toFixed(2));
+
+    if (hasAlpha && clampedA < 1) {
+      return `oklch(${lPct}% ${cVal} ${hVal} / ${+(clampedA.toFixed(3))})`;
+    }
+    return `oklch(${lPct}% ${cVal} ${hVal})`;
+  }
+
+  function adjustHexOklch(hex, { dL = 0, lScale = 1, cScale = 1, dC = 0, minL = 0, maxL = 1, alpha } = {}) {
+    const { L, C, H } = hexToOklch(hex);
+    const nextL = Math.max(minL, Math.min(maxL, L * lScale + dL));
+    const nextC = Math.max(0, C * cScale + dC);
+    return formatOklch(nextL, nextC, H, alpha);
+  }
+
+  function buildAvatarDomeGradient(hex) {
+    const safeColor = normalizeSixHex(hex, '#38bdf8');
+    const topStop = adjustHexOklch(safeColor, { dL: 0.085, cScale: 0.92 });
+    const bottomStop = adjustHexOklch(safeColor, { dL: -0.105, cScale: 1.05 });
+    return `linear-gradient(145deg, ${topStop}, ${bottomStop})`;
+  }
+
+  function isPerceptualLightColor(hex) {
+    const { L } = hexToOklch(hex);
+    const lum = getHexLuminance(hex);
+    return L >= 0.64 || (L >= 0.58 && lum > 0.30);
+  }
+
+  function computeContrastText(hex) {
+    if (!isValidHexColor(hex)) return formatOklch(0.9683, 0.0069, 247.9);
+    return isPerceptualLightColor(hex)
+      ? formatOklch(0.2077, 0.0398, 265.75)
+      : formatOklch(0.9842, 0.0034, 247.86);
   }
 
   function computeBubbleTone(hex) {
     if (!isValidHexColor(hex)) return 'dark';
-    const { r, g, b } = hexToRgb(hex);
-    const luminance = (0.299 * r + 0.587 * g + 0.114 * b) / 255;
-    return luminance > 0.56 ? 'light' : 'dark';
+    return isPerceptualLightColor(hex) ? 'light' : 'dark';
   }
 
   function buildSurfaceContrastMeta(hex) {
@@ -1821,32 +1960,32 @@
     if (tone === 'light') {
       return {
         tone: 'light',
-        textShadow: '0 1px 1.5px rgba(255, 255, 255, 0.90)',
-        quoteBg: 'rgba(255, 255, 255, 0.72)',
-        quoteSnippet: '#1e293b'
+        textShadow: `0 1px 1.5px ${formatOklch(1, 0, 0, 0.90)}`,
+        quoteBg: formatOklch(1, 0, 0, 0.72),
+        quoteSnippet: formatOklch(0.2795, 0.0368, 260.03)
       };
     }
     return {
       tone: 'dark',
-      textShadow: '0 1px 2.5px rgba(2, 6, 23, 0.80), 0 0 1px rgba(2, 6, 23, 0.52)',
-      quoteBg: 'rgba(9, 15, 29, 0.58)',
-      quoteSnippet: '#e2e8f0'
+      textShadow: `0 1px 2.5px ${formatOklch(0.1288, 0.038, 265, 0.80)}, 0 0 1px ${formatOklch(0.1288, 0.038, 265, 0.52)}`,
+      quoteBg: formatOklch(0.175, 0.035, 264, 0.58),
+      quoteSnippet: formatOklch(0.9288, 0.0126, 255.51)
     };
   }
 
-  // Derives convex 145deg dome gradient, translucent rim, and dual surrounding shadows for a custom bubble color
+  // Derives convex 145deg OKLCH dome gradient, translucent rim, and dual surrounding shadows for a custom bubble color
   function buildBubbleNeomorphicTokens(hex, isLight) {
-    const topStop = adjustHexColor(hex, isLight ? 9 : 11);
-    const bottomStop = adjustHexColor(hex, isLight ? -12 : -14);
-    const { r, g, b } = hexToRgb(hex);
-    const rimLight = `rgba(${Math.min(255, r + 42)}, ${Math.min(255, g + 42)}, ${Math.min(255, b + 42)}, ${isLight ? 0.65 : 0.16})`;
-    const ambientShade = `rgba(${Math.max(0, Math.round(r * 0.42))}, ${Math.max(0, Math.round(g * 0.42))}, ${Math.max(0, Math.round(b * 0.42))}, ${isLight ? 0.24 : 0.42})`;
+    const topStop = adjustHexOklch(hex, { dL: isLight ? 0.032 : 0.042, cScale: 0.94 });
+    const bottomStop = adjustHexOklch(hex, { dL: isLight ? -0.045 : -0.052, cScale: 1.04 });
+    const rimLight = adjustHexOklch(hex, { dL: isLight ? 0.14 : 0.16, cScale: isLight ? 0.55 : 0.80, alpha: isLight ? 0.65 : 0.16 });
+    const ambientShade = adjustHexOklch(hex, { lScale: 0.44, cScale: 0.85, alpha: isLight ? 0.24 : 0.42 });
+    const insetShade = adjustHexOklch(hex, { lScale: 0.34, cScale: 0.85, alpha: isLight ? 0.18 : 0.36 });
     const shadow = [
       `7px 7px 16px var(--neo-shadow-dark)`,
       `3px 3px 10px ${ambientShade}`,
       `-6px -6px 14px var(--neo-shadow-light)`,
       `inset 1.5px 1.5px 3px ${rimLight}`,
-      `inset -1.5px -1.5px 3px rgba(${Math.max(0, Math.round(r * 0.3))}, ${Math.max(0, Math.round(g * 0.3))}, ${Math.max(0, Math.round(b * 0.3))}, ${isLight ? 0.18 : 0.36})`
+      `inset -1.5px -1.5px 3px ${insetShade}`
     ].join(', ');
 
     return {
@@ -1880,25 +2019,24 @@
 
     // Surrounding canvas backdrop & global neomorphic shadow harmonization
     if (isValidHexColor(colors.backdrop)) {
-      const { r, g, b } = hexToRgb(colors.backdrop);
-      const isDarkBackdrop = ((0.299 * r + 0.587 * g + 0.114 * b) / 255) < 0.52;
-      root.style.setProperty('--bg-primary', colors.backdrop);
-      root.style.setProperty('--bg-secondary', adjustHexColor(colors.backdrop, isDarkBackdrop ? -6 : -8));
+      const isDarkBackdrop = !isPerceptualLightColor(colors.backdrop);
+      root.style.setProperty('--bg-primary', adjustHexOklch(colors.backdrop));
+      root.style.setProperty('--bg-secondary', adjustHexOklch(colors.backdrop, { dL: isDarkBackdrop ? -0.025 : -0.032 }));
       root.style.setProperty(
         '--neo-shadow-dark',
-        `rgba(${Math.max(0, Math.round(r * 0.45))}, ${Math.max(0, Math.round(g * 0.45))}, ${Math.max(0, Math.round(b * 0.45))}, ${isDarkBackdrop ? 0.78 : 0.44})`
+        adjustHexOklch(colors.backdrop, { lScale: 0.48, cScale: 0.85, alpha: isDarkBackdrop ? 0.78 : 0.44 })
       );
       root.style.setProperty(
         '--neo-shadow-light',
-        `rgba(${Math.min(255, r + 55)}, ${Math.min(255, g + 55)}, ${Math.min(255, b + 55)}, ${isDarkBackdrop ? 0.10 : 0.92})`
+        adjustHexOklch(colors.backdrop, { dL: isDarkBackdrop ? 0.18 : 0.20, cScale: isDarkBackdrop ? 0.75 : 0.45, alpha: isDarkBackdrop ? 0.10 : 0.92 })
       );
       root.style.setProperty(
         '--neo-inset-dark',
-        `rgba(${Math.max(0, Math.round(r * 0.40))}, ${Math.max(0, Math.round(g * 0.40))}, ${Math.max(0, Math.round(b * 0.40))}, ${isDarkBackdrop ? 0.84 : 0.46})`
+        adjustHexOklch(colors.backdrop, { lScale: 0.42, cScale: 0.85, alpha: isDarkBackdrop ? 0.84 : 0.46 })
       );
       root.style.setProperty(
         '--neo-inset-light',
-        `rgba(${Math.min(255, r + 55)}, ${Math.min(255, g + 55)}, ${Math.min(255, b + 55)}, ${isDarkBackdrop ? 0.08 : 0.90})`
+        adjustHexOklch(colors.backdrop, { dL: isDarkBackdrop ? 0.18 : 0.20, cScale: isDarkBackdrop ? 0.75 : 0.45, alpha: isDarkBackdrop ? 0.08 : 0.90 })
       );
     } else {
       root.style.removeProperty('--bg-primary');
@@ -1910,8 +2048,8 @@
     }
 
     if (isValidHexColor(colors.accent)) {
-      root.style.setProperty('--accent-cyan', colors.accent);
-      root.style.setProperty('--accent-hover', adjustHexColor(colors.accent, isLight ? -16 : 18));
+      root.style.setProperty('--accent-cyan', adjustHexOklch(colors.accent));
+      root.style.setProperty('--accent-hover', adjustHexOklch(colors.accent, { dL: isLight ? -0.06 : 0.065, cScale: 0.96 }));
       root.style.setProperty('--accent-btn-text', computeContrastText(colors.accent));
     } else {
       root.style.removeProperty('--accent-cyan');
@@ -1946,8 +2084,8 @@
     }
 
     if (isValidHexColor(colors.surface)) {
-      root.style.setProperty('--widget-surface-bg', colors.surface);
-      root.style.setProperty('--widget-surface-hover', adjustHexColor(colors.surface, isLight ? 8 : 10));
+      root.style.setProperty('--widget-surface-bg', adjustHexOklch(colors.surface));
+      root.style.setProperty('--widget-surface-hover', adjustHexOklch(colors.surface, { dL: isLight ? 0.03 : 0.038, cScale: 0.96 }));
     } else {
       root.style.removeProperty('--widget-surface-bg');
       root.style.removeProperty('--widget-surface-hover');
@@ -2198,7 +2336,9 @@
 
       if (liveUpdateAvailable) {
         setTimeout(() => {
-          window.location.reload();
+          const nextUrl = new URL(window.location.href);
+          nextUrl.searchParams.set('_v', targetVersion);
+          window.location.replace(nextUrl.toString());
         }, 250);
       } else {
         setTimeout(() => {
