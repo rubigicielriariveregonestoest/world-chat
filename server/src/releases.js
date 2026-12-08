@@ -1,7 +1,7 @@
 /*
  * Centralized Release Manifest & Semantic Versioning Registry
  * Traces the full patch progression chronologically from world_chat_plan.md
- * ("Update 1.0.0") to the present ("Update 1.9.12"), keeping /api/version,
+ * ("Update 1.0.0") to the present ("Update 1.9.13"), keeping /api/version,
  * Socket.IO popups, and Settings -> App Updates history cleanly synchronized.
  */
 const pkg = require('../package.json');
@@ -13,8 +13,20 @@ function formatUpdateLabel(version) {
   return SEMVER_REGEX.test(clean) ? `Update ${clean}` : `Update 1.0.0`;
 }
 
-// Chronological newest-first changelog tracing every milestone from initial launch (1.0.0) to present (1.9.12)
+// Chronological newest-first changelog tracing every milestone from initial launch (1.0.0) to present (1.9.13)
 const RELEASE_HISTORY = [
+  {
+    version: '1.9.13',
+    label: formatUpdateLabel('1.9.13'),
+    updateNumber: 22,
+    commit: 'latest',
+    title: 'Geometric Isometric Grid, Perceptual OKLCH Contrast & Constellation Canvas',
+    highlights: [
+      'Rebuilt the celestial starfield on a deterministic staggered hexagonal/triangular lattice with subtle 60°/120° constellation edges, harmonic wave twinkling, isometric meteor lanes, and full OKLCH/sRGB canvas color parity',
+      'Recalibrated Midnight Obsidian Dark and Crisp Alabaster Light OKLCH tokens with wider luminance separation, a subtle 60°/120° isometric backdrop grid, and stronger Color Widget figure-ground stepping',
+      'Unified 44px header pills, framed the Hero Stage with a 3-column grid and orbital globe rings, and elevated the unified composer dock and Send CTA'
+    ]
+  },
   {
     version: '1.9.12',
     label: formatUpdateLabel('1.9.12'),

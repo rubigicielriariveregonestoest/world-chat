@@ -7,44 +7,44 @@
 /* World Chat — Trust & Calm Neomorphism Design System */
 :root,
 [data-theme="neomorphism-dark"] {
-  --bg-primary: oklch(0.251 0.029 261.4);               /* Midnight Harbor Slate Base Canvas (Trust, Calm, Security) */
-  --bg-secondary: oklch(0.23 0.026 261);             /* Secondary Deep Slate Surface */
-  --bg-card: oklch(0.288 0.034 260.8);                  /* Convex Extruded Card Surface (Pop OUT) */
-  --bg-card-own: oklch(0.319 0.059 252.5);              /* Outgoing Message Trust-Slate Extrusion */
-  --bg-inset: oklch(0.217 0.022 260.5);                 /* Sunken / Inset Void Cavity (Pop IN) */
-  --bg-hover: oklch(0.323 0.038 259.4);                 /* Interactive Hover Elevation */
-  --text-main: oklch(0.968 0.007 247.9);
-  --text-muted: oklch(0.711 0.035 256.8);
-  --border-color: oklch(0.711 0.035 256.8 / 0.14);
-  --accent-cyan: oklch(0.754 0.139 232.7);              /* Aurora Cerulean (Calm Clarity & Trust) */
-  --accent-hover: oklch(0.828 0.101 230.3);             /* Soft Sky Hover */
-  --accent-starlight: oklch(0.828 0.101 230.3);         /* Calm Cerulean Starlight */
-  --accent-calm: oklch(0.785 0.133 181.9);              /* Serene Seafoam Teal */
-  --accent-btn-text: oklch(0.2 0.04 259.8);          /* High-Contrast Ink on Accent Buttons */
-  --neo-shadow-dark: oklch(0.149 0.017 259.9 / 0.80);
-  --neo-shadow-light: oklch(0.856 0.049 254.1 / 0.08);
-  --neo-inset-dark: oklch(0.144 0.017 258.6 / 0.86);
-  --neo-inset-light: oklch(0.856 0.049 254.1 / 0.07);
-  --bubble-incoming-bg: linear-gradient(145deg, oklch(0.32 0.039 260.4), oklch(0.264 0.033 261.6));
-  --bubble-incoming-text: oklch(0.968 0.007 247.9);
-  --bubble-incoming-border: oklch(0.856 0.049 254.1 / 0.08);
+  --bg-primary: oklch(0.175 0.026 262);               /* Midnight Obsidian Slate Base Canvas (Trust, Calm, Security) */
+  --bg-secondary: oklch(0.212 0.029 261);             /* Secondary Deep Slate Surface */
+  --bg-card: oklch(0.258 0.033 260);                  /* Convex Extruded Card Surface (Pop OUT) */
+  --bg-card-own: oklch(0.295 0.068 250);              /* Outgoing Message Trust-Slate Extrusion */
+  --bg-inset: oklch(0.135 0.020 262);                 /* Sunken / Inset Void Cavity (Pop IN) */
+  --bg-hover: oklch(0.305 0.038 259);                 /* Interactive Hover Elevation */
+  --text-main: oklch(0.975 0.006 248);
+  --text-muted: oklch(0.768 0.032 256);
+  --border-color: oklch(0.76 0.045 252 / 0.24);
+  --accent-cyan: oklch(0.765 0.165 230);              /* Aurora Cerulean (Calm Clarity & Trust) */
+  --accent-hover: oklch(0.835 0.125 228);             /* Soft Sky Hover */
+  --accent-starlight: oklch(0.835 0.125 228);         /* Calm Cerulean Starlight */
+  --accent-calm: oklch(0.790 0.145 182);              /* Serene Seafoam Teal */
+  --accent-btn-text: oklch(0.16 0.035 262);           /* High-Contrast Ink on Accent Buttons */
+  --neo-shadow-dark: oklch(0.095 0.018 263 / 0.86);
+  --neo-shadow-light: oklch(0.82 0.045 252 / 0.09);
+  --neo-inset-dark: oklch(0.085 0.016 263 / 0.90);
+  --neo-inset-light: oklch(0.82 0.045 252 / 0.08);
+  --bubble-incoming-bg: linear-gradient(145deg, oklch(0.282 0.036 260), oklch(0.236 0.030 261));
+  --bubble-incoming-text: oklch(0.975 0.006 248);
+  --bubble-incoming-border: oklch(0.80 0.045 252 / 0.16);
   --bubble-incoming-shadow:
     7px 7px 16px var(--neo-shadow-dark),
-    -6px -6px 14px var(--neo-shadow-light),
-    inset 1.5px 1.5px 3px oklch(0.856 0.049 254.1 / 0.09),
-    inset -1.5px -1.5px 3px oklch(0.149 0.017 259.9 / 0.35);
-  --bubble-outgoing-bg: linear-gradient(145deg, oklch(0.366 0.071 252.8), oklch(0.284 0.052 252.9));
-  --bubble-outgoing-text: oklch(0.968 0.007 247.9);
-  --bubble-outgoing-border: oklch(0.754 0.139 232.7 / 0.16);
+    -5px -5px 13px var(--neo-shadow-light),
+    inset 1.5px 1.5px 3px oklch(0.85 0.045 252 / 0.10),
+    inset -1.5px -1.5px 3px oklch(0.095 0.018 263 / 0.42);
+  --bubble-outgoing-bg: linear-gradient(145deg, oklch(0.335 0.078 249), oklch(0.262 0.058 251));
+  --bubble-outgoing-text: oklch(0.975 0.006 248);
+  --bubble-outgoing-border: oklch(0.765 0.165 230 / 0.30);
   --bubble-outgoing-shadow:
     7px 7px 16px var(--neo-shadow-dark),
-    -6px -6px 14px var(--neo-shadow-light),
-    inset 1.5px 1.5px 3px oklch(0.828 0.101 230.3 / 0.14),
-    inset -1.5px -1.5px 3px oklch(0.149 0.017 259.9 / 0.40);
-  --widget-surface-bg: oklch(0.288 0.034 260.8);
-  --widget-surface-hover: oklch(0.323 0.038 259.4);
+    -5px -5px 13px var(--neo-shadow-light),
+    inset 1.5px 1.5px 3px oklch(0.835 0.125 228 / 0.18),
+    inset -1.5px -1.5px 3px oklch(0.095 0.018 263 / 0.46);
+  --widget-surface-bg: oklch(0.258 0.033 260);
+  --widget-surface-hover: oklch(0.305 0.038 259);
   --accent-purple: oklch(0.709 0.159 293.5);
-  --accent-green: oklch(0.785 0.133 181.9);
+  --accent-green: oklch(0.790 0.145 182);
   --accent-red: oklch(0.711 0.166 22.2);
   --accent-amber: oklch(0.837 0.164 84.4);
   --font-family: 'Inter', 'Noto Color Emoji', system-ui, -apple-system, sans-serif;
@@ -80,9 +80,9 @@ body {
   font-family: var(--font-family);
   background-color: var(--bg-primary);
   background-image: 
-    radial-gradient(circle at 22% 18%, oklch(0.754 0.139 232.7 / 0.07) 0%, transparent 60%),
-    radial-gradient(ellipse at 80% 80%, oklch(0.785 0.133 181.9 / 0.05) 0%, transparent 65%),
-    radial-gradient(circle at 50% 50%, oklch(0.279 0.037 260 / 0.5) 0%, transparent 80%);
+    radial-gradient(circle at 22% 18%, oklch(0.765 0.165 230 / 0.07) 0%, transparent 60%),
+    radial-gradient(ellipse at 80% 80%, oklch(0.790 0.145 182 / 0.05) 0%, transparent 65%),
+    radial-gradient(circle at 50% 50%, oklch(0.212 0.029 261 / 0.55) 0%, transparent 80%);
   background-attachment: fixed;
   color: var(--text-main);
   height: 100vh;
@@ -93,6 +93,28 @@ body {
   overflow: hidden;
   -webkit-font-smoothing: antialiased;
   position: relative;
+}
+
+/* Subtle 60deg/120deg Isometric Geometric Lattice Backdrop */
+body::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 0;
+  background-image:
+    repeating-linear-gradient(
+      60deg,
+      oklch(0.765 0.165 230 / 0.045) 0 1px,
+      transparent 1px 48px
+    ),
+    repeating-linear-gradient(
+      120deg,
+      oklch(0.765 0.165 230 / 0.045) 0 1px,
+      transparent 1px 48px
+    );
+  -webkit-mask-image: radial-gradient(ellipse at 50% 45%, oklch(0 0 0 / 0.92) 30%, oklch(0 0 0 / 0.35) 85%, transparent 100%);
+  mask-image: radial-gradient(ellipse at 50% 45%, oklch(0 0 0 / 0.92) 30%, oklch(0 0 0 / 0.35) 85%, transparent 100%);
 }
 
 /* Fullscreen Celestial Canvas for Meteors & Stars */
@@ -141,11 +163,12 @@ body {
 .app-header {
   min-height: var(--header-height);
   height: auto;
-  padding: max(18px, env(safe-area-inset-top, 18px)) 20px 12px 20px;
+  padding: max(16px, env(safe-area-inset-top, 16px)) 20px 12px 20px;
   background: transparent;
   backdrop-filter: none;
   -webkit-backdrop-filter: none;
   border: none;
+  border-bottom: 1px solid var(--border-color);
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -214,7 +237,7 @@ body {
 }
 
 .brand-pill {
-  height: 40px;
+  height: 44px;
   display: inline-flex;
   align-items: center;
   gap: 8px;
@@ -230,11 +253,11 @@ body {
 }
 
 .presence-pill {
-  height: 34px;
+  height: 44px;
   display: inline-flex;
   align-items: center;
   gap: 7px;
-  padding: 5px 12px;
+  padding: 6px 14px;
   cursor: default;
   font-size: 0.78rem;
   color: var(--text-muted);
@@ -252,8 +275,8 @@ body {
 }
 
 .header-globe {
-  width: 36px;
-  height: 36px;
+  width: 32px;
+  height: 32px;
 }
 
 .banner-globe {
@@ -279,10 +302,10 @@ body {
   border-radius: 50%;
   overflow: hidden;
   position: relative;
-  background-color: #0c2340;
+  background-color: oklch(0.255 0.062 255.5);
   box-shadow: 
-    0 0 16px rgba(56, 189, 248, 0.45),
-    0 0 4px rgba(56, 189, 248, 0.6);
+    0 0 16px oklch(0.754 0.139 232.7 / 0.45),
+    0 0 4px oklch(0.754 0.139 232.7 / 0.6);
 }
 
 /* Seamless rotating earth map (Right to Left rotation) */
@@ -315,11 +338,11 @@ body {
   border-radius: 50%;
   background: linear-gradient(
     to right,
-    rgba(0, 0, 0, 0) 15%,
-    rgba(0, 0, 0, 0.12) 35%,
-    rgba(0, 0, 0, 0.55) 55%,
-    rgba(0, 0, 0, 0.86) 75%,
-    rgba(0, 0, 0, 0.96) 95%
+    oklch(0 0 0 / 0) 15%,
+    oklch(0 0 0 / 0.12) 35%,
+    oklch(0 0 0 / 0.55) 55%,
+    oklch(0 0 0 / 0.86) 75%,
+    oklch(0 0 0 / 0.96) 95%
   );
   pointer-events: none;
 }
@@ -331,10 +354,10 @@ body {
   border-radius: 50%;
   background: radial-gradient(
     circle at 24% 22%,
-    rgba(255, 255, 255, 1) 0%,
-    rgba(255, 255, 255, 0.75) 4%,
-    rgba(210, 245, 255, 0.45) 10%,
-    rgba(56, 189, 248, 0.25) 22%,
+    oklch(1 0 0 / 1) 0%,
+    oklch(1 0 0 / 0.75) 4%,
+    oklch(0.948 0.039 216.9 / 0.45) 10%,
+    oklch(0.754 0.139 232.7 / 0.25) 22%,
     transparent 42%
   );
   pointer-events: none;
@@ -346,22 +369,22 @@ body {
   inset: 0;
   border-radius: 50%;
   box-shadow: 
-    inset 2px 2px 5px rgba(255, 255, 255, 0.35),
-    inset -5px -2px 10px rgba(0, 0, 0, 0.85);
+    inset 2px 2px 5px oklch(1 0 0 / 0.35),
+    inset -5px -2px 10px oklch(0 0 0 / 0.85);
   pointer-events: none;
 }
 
 .brand-icon {
   font-size: 28px;
-  filter: drop-shadow(0 0 10px rgba(56, 189, 248, 0.45));
+  filter: drop-shadow(0 0 10px oklch(0.754 0.139 232.7 / 0.45));
 }
 
 .brand-title {
   font-size: 1.15rem;
   font-weight: 800;
   letter-spacing: -0.01em;
-  color: #f8fafc;
-  text-shadow: 0 0 12px rgba(56, 189, 248, 0.45), 0 1px 2px rgba(0, 0, 0, 0.85);
+  color: oklch(0.984 0.003 247.9);
+  text-shadow: 0 0 12px oklch(0.754 0.139 232.7 / 0.45), 0 1px 2px oklch(0 0 0 / 0.85);
 }
 
 .presence-badge {
@@ -393,7 +416,7 @@ body {
 }
 
 .icon-btn {
-  background: rgba(255, 255, 255, 0.05);
+  background: oklch(1 0 0 / 0.05);
   border: 1px solid var(--border-color);
   color: var(--text-muted);
   border-radius: 8px;
@@ -408,13 +431,13 @@ body {
 }
 
 .icon-btn:hover {
-  background: rgba(255, 255, 255, 0.1);
+  background: oklch(1 0 0 / 0.1);
   color: var(--text-main);
-  border-color: rgba(255, 255, 255, 0.2);
+  border-color: oklch(1 0 0 / 0.2);
 }
 
 .icon-btn.active {
-  background: rgba(56, 189, 248, 0.15);
+  background: oklch(0.754 0.139 232.7 / 0.15);
   border-color: var(--accent-cyan);
   color: var(--accent-cyan);
 }
@@ -425,7 +448,7 @@ body {
  * profile photos), truncated display name, and floating neomorphic settings menu.
  */
 .profile-pill {
-  height: 40px;
+  height: 44px;
   background: var(--widget-surface-bg);
   border: 1px solid var(--border-color);
   box-shadow: 5px 5px 12px var(--neo-shadow-dark), -4px -4px 10px var(--neo-shadow-light);
@@ -466,7 +489,7 @@ body {
   justify-content: center;
   font-weight: 700;
   font-size: 0.8rem;
-  color: #fff;
+  color: oklch(1 0 0);
   background-color: var(--accent-cyan);
   text-transform: uppercase;
   overflow: hidden;
@@ -683,28 +706,28 @@ body {
 }
 
 .dropdown-item-badge.on {
-  background: rgba(52, 211, 153, 0.18);
+  background: oklch(0.773 0.153 163.2 / 0.18);
   color: var(--accent-green);
-  border: 1px solid rgba(52, 211, 153, 0.35);
+  border: 1px solid oklch(0.773 0.153 163.2 / 0.35);
 }
 
 .dropdown-item-badge.off {
-  background: rgba(248, 113, 113, 0.15);
+  background: oklch(0.711 0.166 22.2 / 0.15);
   color: var(--accent-red);
-  border: 1px solid rgba(248, 113, 113, 0.3);
+  border: 1px solid oklch(0.711 0.166 22.2 / 0.3);
 }
 
 .dropdown-item-badge.theme {
-  background: rgba(192, 132, 252, 0.18);
+  background: oklch(0.722 0.177 305.5 / 0.18);
   color: var(--accent-purple);
-  border: 1px solid rgba(192, 132, 252, 0.35);
+  border: 1px solid oklch(0.722 0.177 305.5 / 0.35);
 }
 
 /* Chat Viewport */
 .chat-viewport {
   flex: 1;
   overflow-y: auto;
-  padding: 20px 20px 20px 34px;
+  padding: 20px;
   display: flex;
   flex-direction: column;
   gap: 16px;
@@ -717,22 +740,63 @@ body {
   width: 6px;
 }
 .chat-viewport::-webkit-scrollbar-thumb {
-  background: rgba(255, 255, 255, 0.15);
+  background: oklch(0.76 0.045 252 / 0.22);
   border-radius: 4px;
 }
 .chat-viewport::-webkit-scrollbar-thumb:hover {
-  background: rgba(255, 255, 255, 0.25);
+  background: oklch(0.76 0.045 252 / 0.36);
 }
 
-/* World Welcome Banner - Pure Open Starlight */
+/* World Welcome Banner - Architectural Hero Stage */
 .world-banner {
+  width: 100%;
+  max-width: 760px;
+  margin: 4px auto 10px auto;
   text-align: center;
-  padding: 24px 16px;
-  background: transparent;
-  border: none;
-  border-radius: 0;
-  margin-bottom: 8px;
-  box-shadow: none;
+  padding: 28px 24px 24px 24px;
+  background: linear-gradient(160deg, var(--bg-card), var(--bg-secondary));
+  border: 1px solid var(--border-color);
+  border-radius: 22px;
+  box-shadow:
+    8px 8px 22px var(--neo-shadow-dark),
+    -6px -6px 16px var(--neo-shadow-light),
+    inset 1px 1px 2px var(--neo-shadow-light);
+  position: relative;
+}
+
+.hero-globe-orbit {
+  position: relative;
+  width: 112px;
+  height: 112px;
+  margin: 0 auto 14px auto;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+  border: 1px solid oklch(0.765 0.165 230 / 0.28);
+  background: radial-gradient(circle, oklch(0.765 0.165 230 / 0.09) 0%, transparent 72%);
+}
+
+.hero-globe-orbit::before {
+  content: '';
+  position: absolute;
+  inset: 8px;
+  border-radius: 50%;
+  border: 1px dashed oklch(0.790 0.145 182 / 0.38);
+  pointer-events: none;
+}
+
+.hero-globe-orbit::after {
+  content: '';
+  position: absolute;
+  inset: -7px;
+  border-radius: 50%;
+  border: 1px solid oklch(0.765 0.165 230 / 0.16);
+  pointer-events: none;
+}
+
+.hero-globe-orbit .banner-globe {
+  margin: 0;
 }
 
 .banner-icon {
@@ -741,17 +805,19 @@ body {
 }
 
 .world-banner h2 {
-  font-size: 1.25rem;
-  font-weight: 700;
-  margin-bottom: 6px;
+  font-size: 1.45rem;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  color: var(--text-main);
+  margin-bottom: 8px;
 }
 
 .world-banner p {
   color: var(--text-muted);
-  font-size: 0.875rem;
-  max-width: 520px;
-  margin: 0 auto 12px auto;
-  line-height: 1.45;
+  font-size: 0.9rem;
+  max-width: 540px;
+  margin: 0 auto 18px auto;
+  line-height: 1.5;
 }
 
 /*
@@ -765,7 +831,7 @@ body {
   align-items: center;
   justify-content: center;
   flex-shrink: 0;
-  filter: drop-shadow(1px 1px 1.5px rgba(0, 0, 0, 0.55));
+  filter: drop-shadow(1px 1px 1.5px oklch(0 0 0 / 0.55));
   transition: transform 0.15s ease;
 }
 
@@ -790,44 +856,75 @@ body {
 }
 
 .banner-rules {
-  display: flex;
-  justify-content: center;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 12px;
-  flex-wrap: wrap;
   font-size: 0.8rem;
   margin-top: 6px;
+  width: 100%;
 }
 
-.banner-rules span {
+.banner-rules > span {
   display: inline-flex;
   align-items: center;
+  justify-content: center;
   gap: 8px;
-  background: var(--bg-card);
-  padding: 6px 14px;
+  background: var(--bg-inset);
+  padding: 8px 12px;
+  min-height: 44px;
   border-radius: 14px;
   border: 1px solid var(--border-color);
-  box-shadow: 4px 4px 10px var(--neo-shadow-dark), -3px -3px 8px var(--neo-shadow-light);
+  box-shadow: inset 2px 2px 5px var(--neo-inset-dark), inset -1.5px -1.5px 4px var(--neo-inset-light);
   color: var(--text-main);
   font-weight: 600;
-  letter-spacing: 0.2px;
-  transition: transform 0.16s ease;
+  letter-spacing: 0.15px;
+  transition: transform 0.16s ease, border-color 0.16s ease;
 }
 
-.banner-rules span .neo-icon-pod {
-  width: 22px;
-  height: 22px;
+.banner-rules > span > span:not(.neo-icon-pod) {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.banner-rules > span .neo-icon-pod {
+  width: 24px;
+  height: 24px;
   color: var(--accent-cyan);
 }
 
-:is([data-theme="neomorphism-light"], [data-theme="neomorphism"]) .banner-rules span {
-  background: var(--bg-card);
-  border: 1px solid oklch(1 0 0 / 0.9);
-  box-shadow: 4px 4px 10px var(--neo-shadow-dark), -4px -4px 10px var(--neo-shadow-light);
+:is([data-theme="neomorphism-light"], [data-theme="neomorphism"]) .world-banner {
+  background: linear-gradient(160deg, var(--bg-card), var(--bg-secondary));
+  border-color: var(--border-color);
+  box-shadow:
+    8px 8px 22px var(--neo-shadow-dark),
+    -6px -6px 16px var(--neo-shadow-light),
+    inset 1px 1px 2px oklch(1 0 0 / 0.88);
+}
+
+:is([data-theme="neomorphism-light"], [data-theme="neomorphism"]) .hero-globe-orbit {
+  border-color: oklch(0.520 0.225 260 / 0.26);
+  background: radial-gradient(circle, oklch(0.520 0.225 260 / 0.08) 0%, transparent 72%);
+}
+
+:is([data-theme="neomorphism-light"], [data-theme="neomorphism"]) .hero-globe-orbit::before {
+  border-color: oklch(0.550 0.125 184 / 0.34);
+}
+
+:is([data-theme="neomorphism-light"], [data-theme="neomorphism"]) .hero-globe-orbit::after {
+  border-color: oklch(0.520 0.225 260 / 0.14);
+}
+
+:is([data-theme="neomorphism-light"], [data-theme="neomorphism"]) .banner-rules > span {
+  background: var(--bg-inset);
+  border: 1px solid var(--border-color);
+  box-shadow: inset 2px 2px 5px var(--neo-inset-dark), inset -2px -2px 5px var(--neo-inset-light);
   color: var(--text-main);
 }
 
-:is([data-theme="neomorphism-light"], [data-theme="neomorphism"]) .banner-rules span .neo-icon-pod {
-  background: var(--bg-inset);
+:is([data-theme="neomorphism-light"], [data-theme="neomorphism"]) .banner-rules > span .neo-icon-pod {
+  background: var(--bg-card);
+  box-shadow: 2px 2px 5px var(--neo-shadow-dark), -2px -2px 5px var(--neo-shadow-light);
   color: var(--accent-cyan);
 }
 
@@ -900,7 +997,7 @@ body {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  filter: drop-shadow(0 1px 2px rgba(0, 0, 0, 0.35));
+  filter: drop-shadow(0 1px 2px oklch(0 0 0 / 0.35));
 }
 
 .msg-distinguished-badge {
@@ -1629,7 +1726,7 @@ body {
   font-weight: 700;
   margin-bottom: 4px;
   padding-left: 48px; /* Aligns flush with 38px avatar column + 10px row gap for all grouped bubbles */
-  text-shadow: 0 1px 3px rgba(0, 0, 0, 0.9);
+  text-shadow: 0 1px 3px oklch(0 0 0 / 0.9);
   user-select: none;
 }
 
@@ -1646,7 +1743,7 @@ body {
   opacity: 0.7; /* Opacity reduced by 30% for a softer aesthetic */
   margin-top: 4px;
   white-space: nowrap;
-  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.85);
+  text-shadow: 0 1px 2px oklch(0 0 0 / 0.85);
   user-select: none;
   flex-shrink: 0;
 }
@@ -1696,7 +1793,7 @@ body {
 }
 
 .msg-delete-btn:hover {
-  color: #f87171;
+  color: var(--accent-red);
   background: var(--bg-hover);
   box-shadow: 3px 3px 8px var(--neo-shadow-dark), -2px -2px 6px var(--neo-shadow-light);
 }
@@ -1761,11 +1858,11 @@ body {
 /* Jump to original message luminous pulse highlight */
 @keyframes replyPulseHighlight {
   0% {
-    box-shadow: 0 0 0 0 rgba(56, 189, 248, 0.65), 7px 7px 16px var(--neo-shadow-dark);
-    border-color: rgba(56, 189, 248, 0.9);
+    box-shadow: 0 0 0 0 oklch(0.754 0.139 232.7 / 0.65), 7px 7px 16px var(--neo-shadow-dark);
+    border-color: oklch(0.754 0.139 232.7 / 0.9);
   }
   35% {
-    box-shadow: 0 0 22px 6px rgba(56, 189, 248, 0.55), 7px 7px 16px var(--neo-shadow-dark);
+    box-shadow: 0 0 22px 6px oklch(0.754 0.139 232.7 / 0.55), 7px 7px 16px var(--neo-shadow-dark);
     border-color: var(--accent-cyan);
   }
   100% {
@@ -1789,7 +1886,7 @@ body {
   font-size: 0.86rem;
   font-weight: 700;
   cursor: pointer;
-  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.55);
+  text-shadow: 0 1px 2px oklch(0 0 0 / 0.55);
 }
 
 .msg-time {
@@ -1825,7 +1922,7 @@ body {
   max-height: 280px;
   border-radius: 10px;
   cursor: pointer;
-  border: 1px solid rgba(255, 255, 255, 0.1);
+  border: 1px solid oklch(1 0 0 / 0.1);
   transition: transform 0.2s ease, opacity 0.2s ease;
   display: block;
 }
@@ -1864,7 +1961,7 @@ body {
   transform: translate(-50%, -50%);
   background: var(--accent-cyan);
   color: var(--accent-btn-text);
-  border: 1px solid rgba(255, 255, 255, 0.28);
+  border: 1px solid oklch(1 0 0 / 0.28);
   padding: 7px 14px;
   border-radius: 999px;
   font-size: 0.76rem;
@@ -1904,7 +2001,7 @@ body {
   font-size: 0.8rem;
   color: var(--text-muted);
   padding: 4px 8px;
-  background: rgba(0, 0, 0, 0.2);
+  background: oklch(0 0 0 / 0.2);
   border-radius: 8px;
   align-self: flex-start;
 }
@@ -1963,7 +2060,7 @@ body {
 .reply-preview-bar {
   padding: 0 20px 8px 20px;
   animation: slideDownIn 0.2s cubic-bezier(0.16, 1, 0.3, 1);
-  max-width: 900px;
+  max-width: 100%;
   margin: 0 auto;
   width: 100%;
 }
@@ -2022,7 +2119,7 @@ body {
 
 .reply-bar-snippet {
   font-size: 0.78rem;
-  color: #94a3b8;
+  color: var(--text-muted);
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -2047,14 +2144,14 @@ body {
 
 .cancel-reply-btn:hover {
   color: var(--accent-red);
-  border-color: rgba(248, 113, 113, 0.4);
-  background: rgba(248, 113, 113, 0.12);
+  border-color: oklch(0.711 0.166 22.2 / 0.4);
+  background: oklch(0.711 0.166 22.2 / 0.12);
 }
 
 /* Attachment Preview Bar */
 .attachment-preview-bar {
   padding: 8px 20px;
-  background: rgba(31, 41, 55, 0.95);
+  background: var(--bg-card);
   border-top: 1px solid var(--border-color);
 }
 
@@ -2062,9 +2159,10 @@ body {
   display: flex;
   align-items: center;
   gap: 12px;
-  background: rgba(0, 0, 0, 0.3);
+  background: var(--bg-inset);
+  border: 1px solid var(--border-color);
   padding: 6px 12px;
-  border-radius: 8px;
+  border-radius: 10px;
   max-width: 400px;
 }
 
@@ -2096,9 +2194,9 @@ body {
 }
 
 .cancel-btn {
-  background: rgba(255, 255, 255, 0.1);
-  border: none;
-  color: #fff;
+  background: var(--bg-card);
+  border: 1px solid var(--border-color);
+  color: var(--text-main);
   width: 24px;
   height: 24px;
   border-radius: 50%;
@@ -2111,6 +2209,7 @@ body {
 
 .cancel-btn:hover {
   background: var(--accent-red);
+  color: oklch(1 0 0);
 }
 
 /*
@@ -2118,12 +2217,26 @@ body {
  * Houses the bottom photo attachment button, inset text input cavity,
  * swipe-to-send drag thumb, and beautifier popover trigger.
  */
-/* Detached Floating Input System */
+/* Unified Elevated Composer Dock & Floating Input System */
 .app-footer {
-  padding: 14px 20px;
+  padding: 12px 20px 16px 20px;
   background: transparent;
   border: none;
   z-index: 10;
+  flex-shrink: 0;
+}
+
+.composer-dock {
+  width: 100%;
+  background: var(--widget-surface-bg);
+  border: 1px solid var(--border-color);
+  border-radius: 28px;
+  padding: 8px 10px;
+  box-shadow:
+    8px 8px 20px var(--neo-shadow-dark),
+    -5px -5px 14px var(--neo-shadow-light),
+    inset 1px 1px 2px var(--neo-shadow-light);
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
 }
 
 .chat-form {
@@ -2225,7 +2338,7 @@ body {
 }
 
 .popup-item-btn:hover {
-  background: rgba(56, 189, 248, 0.14);
+  background: oklch(0.754 0.139 232.7 / 0.14);
   color: var(--accent-cyan);
 }
 
@@ -2252,10 +2365,11 @@ body {
 }
 
 .chat-input-bubble:focus-within {
+  border-color: var(--accent-cyan);
   box-shadow: 
     inset 4px 4px 10px var(--neo-inset-dark), 
-    inset -3px -3px 8px rgba(56, 189, 248, 0.18), 
-    0 0 0 1px rgba(56, 189, 248, 0.32);
+    inset -3px -3px 8px oklch(0.765 0.165 230 / 0.16), 
+    0 0 0 2px oklch(0.765 0.165 230 / 0.36);
 }
 
 .chat-input-bubble .message-input {
@@ -2345,27 +2459,41 @@ body {
   will-change: transform;
 }
 
-.attached-send-btn:hover:not(:disabled) {
-  background: var(--widget-surface-hover);
-  box-shadow: 
-    5px 5px 12px var(--neo-shadow-dark), 
-    -4px -4px 10px var(--neo-shadow-light);
+.attached-send-btn:not(:disabled):not(.countdown) {
+  background: linear-gradient(135deg, var(--accent-cyan), var(--accent-calm));
+  color: var(--accent-btn-text);
+  border-color: oklch(1 0 0 / 0.22);
+  box-shadow:
+    0 3px 12px oklch(0.765 0.165 230 / 0.36),
+    inset 1px 1px 2px oklch(1 0 0 / 0.35);
 }
 
-.attached-send-btn.is-dragging {
+.attached-send-btn:not(:disabled):not(.countdown) svg {
+  fill: currentColor;
+}
+
+.attached-send-btn:hover:not(:disabled):not(.countdown) {
+  background: linear-gradient(135deg, var(--accent-hover), var(--accent-calm));
+  box-shadow: 
+    0 4px 16px oklch(0.765 0.165 230 / 0.48),
+    inset 1px 1px 2px oklch(1 0 0 / 0.42);
+}
+
+.attached-send-btn.is-dragging:not(:disabled):not(.countdown) {
   cursor: grabbing;
-  background: var(--widget-surface-hover);
+  background: linear-gradient(135deg, var(--accent-hover), var(--accent-calm));
   transition: width 0.2s ease, border-radius 0.2s ease !important;
   box-shadow: 
-    6px 6px 16px var(--neo-shadow-dark), 
-    -4px -4px 12px rgba(56, 189, 248, 0.28);
+    0 6px 18px oklch(0.765 0.165 230 / 0.55),
+    inset 1px 1px 2px oklch(1 0 0 / 0.42);
 }
 
-.attached-send-btn.swipe-hint {
-  background: var(--widget-surface-hover);
+.attached-send-btn.swipe-hint:not(:disabled):not(.countdown) {
+  background: linear-gradient(135deg, var(--accent-cyan), var(--accent-calm));
+  color: var(--accent-btn-text);
   box-shadow: 
-    5px 5px 14px var(--neo-shadow-dark), 
-    -4px -4px 12px rgba(56, 189, 248, 0.22);
+    0 4px 16px oklch(0.765 0.165 230 / 0.45),
+    inset 1px 1px 2px oklch(1 0 0 / 0.38);
 }
 
 .attached-send-btn .send-btn-icon {
@@ -2383,7 +2511,7 @@ body {
   font-weight: 800;
   white-space: nowrap;
   margin-left: 6px;
-  color: var(--accent-cyan);
+  color: var(--accent-btn-text);
 }
 
 /* Inline Click Hint State */
@@ -2408,9 +2536,12 @@ body {
 
 .attached-send-btn:disabled,
 .attached-send-btn.countdown {
-  opacity: 0.45;
+  background: var(--bg-card);
+  color: var(--text-muted);
+  border-color: var(--border-color);
+  opacity: 0.72;
   cursor: not-allowed;
-  box-shadow: none;
+  box-shadow: inset 1.5px 1.5px 3px var(--neo-inset-dark), inset -1px -1px 2px var(--neo-inset-light);
 }
 
 .attached-send-btn.countdown {
@@ -2424,13 +2555,15 @@ body {
   padding: 0 10px;
   font-size: 0.76rem;
   font-weight: 700;
+  color: var(--text-main);
+  opacity: 0.88;
 }
 
 .char-counter {
   position: absolute;
   right: 14px;
   font-size: 0.72rem;
-  color: #6b7280;
+  color: var(--text-muted);
   pointer-events: none;
   font-weight: 500;
 }
@@ -2448,7 +2581,7 @@ body {
 .modal-overlay, .lightbox-overlay {
   position: fixed;
   inset: 0;
-  background: rgba(0, 0, 0, 0.78);
+  background: oklch(0 0 0 / 0.78);
   backdrop-filter: none;
   -webkit-backdrop-filter: none;
   display: flex;
@@ -2508,8 +2641,8 @@ body {
 }
 
 .close-btn:hover {
-  color: #fff;
-  background: rgba(255, 255, 255, 0.08);
+  color: var(--text-main);
+  background: oklch(1 0 0 / 0.08);
 }
 
 .modal-body label {
@@ -2535,7 +2668,7 @@ body {
 
 .modal-body input[type="text"]:focus {
   outline: none;
-  box-shadow: inset 3px 3px 6px var(--neo-inset-dark), inset -2px -2px 5px rgba(56, 189, 248, 0.16), 0 0 0 1px rgba(56, 189, 248, 0.3);
+  box-shadow: inset 3px 3px 6px var(--neo-inset-dark), inset -2px -2px 5px oklch(0.754 0.139 232.7 / 0.16), 0 0 0 1px oklch(0.754 0.139 232.7 / 0.3);
 }
 
 .input-hint {
@@ -2566,9 +2699,9 @@ body {
 }
 
 .color-dot.selected {
-  border-color: #fff;
+  border-color: oklch(1 0 0);
   transform: scale(1.1);
-  box-shadow: 0 0 10px rgba(255, 255, 255, 0.4);
+  box-shadow: 0 0 10px oklch(1 0 0 / 0.4);
 }
 
 .preview-section {
@@ -2629,7 +2762,7 @@ body {
 
 .primary-btn:active {
   background: var(--accent-cyan);
-  box-shadow: inset 2px 2px 5px rgba(0, 0, 0, 0.45), inset -1px -1px 3px rgba(255, 255, 255, 0.25);
+  box-shadow: inset 2px 2px 5px oklch(0 0 0 / 0.45), inset -1px -1px 3px oklch(1 0 0 / 0.25);
   transform: translateY(0);
 }
 
@@ -2747,9 +2880,9 @@ body {
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  background: rgba(255, 255, 255, 0.15);
-  color: #fff;
-  border: 1px solid rgba(255, 255, 255, 0.2);
+  background: oklch(1 0 0 / 0.15);
+  color: oklch(1 0 0);
+  border: 1px solid oklch(1 0 0 / 0.2);
   border-radius: 8px;
   padding: 8px 14px;
   font-size: 0.85rem;
@@ -2759,7 +2892,7 @@ body {
 }
 
 .lightbox-btn:hover {
-  background: rgba(255, 255, 255, 0.3);
+  background: oklch(1 0 0 / 0.3);
 }
 
 .lightbox-content {
@@ -2774,7 +2907,7 @@ body {
   max-width: 100%;
   max-height: 85vh;
   border-radius: 8px;
-  box-shadow: 0 20px 40px rgba(0, 0, 0, 0.8);
+  box-shadow: 0 20px 40px oklch(0 0 0 / 0.8);
   object-fit: contain;
 }
 
@@ -2809,12 +2942,12 @@ body {
 
 .toast.error {
   border-color: var(--accent-red);
-  background: #3a1515;
+  background: oklch(0.253 0.059 22.2);
 }
 
 .toast.warning {
   border-color: var(--accent-amber);
-  background: #3a2b15;
+  background: oklch(0.301 0.041 75.6);
 }
 
 .toast-icon {
@@ -2860,11 +2993,12 @@ body {
     flex-wrap: nowrap;
   }
   .header-globe {
-    width: 28px;
-    height: 28px;
+    width: 26px;
+    height: 26px;
   }
   .brand-pill {
     height: 36px;
+    min-height: 36px;
     padding: 3px 10px 3px 5px;
     gap: 6px;
   }
@@ -2872,8 +3006,9 @@ body {
     font-size: 0.95rem;
   }
   .presence-pill {
-    height: 32px;
-    padding: 4px 8px;
+    height: 36px;
+    min-height: 36px;
+    padding: 4px 10px;
     font-size: 0.74rem;
     gap: 5px;
   }
@@ -2882,6 +3017,7 @@ body {
   }
   .profile-pill {
     height: 36px;
+    min-height: 36px;
     padding: 3px 10px 3px 6px;
     gap: 8px;
   }
@@ -2895,13 +3031,34 @@ body {
     font-size: 0.8rem;
   }
   .chat-viewport {
-    padding: 12px 12px 12px 22px;
+    padding: 12px;
   }
   .messages-list {
-    padding: 6px 10px;
+    padding: 6px 4px;
+  }
+  .reply-preview-bar {
+    padding: 0 12px 8px 12px;
   }
   .app-footer {
-    padding: 10px 12px;
+    padding: 10px 12px 12px 12px;
+  }
+  .composer-dock {
+    padding: 6px 8px;
+    border-radius: 26px;
+  }
+}
+
+@media (max-width: 560px) {
+  .world-banner {
+    padding: 20px 14px 18px 14px;
+    border-radius: 18px;
+  }
+  .world-banner h2 {
+    font-size: 1.28rem;
+  }
+  .banner-rules {
+    grid-template-columns: 1fr;
+    gap: 8px;
   }
 }
 
@@ -2923,51 +3080,65 @@ body {
    ========================================================================== */
 
 :is([data-theme="neomorphism-light"], [data-theme="neomorphism"]) {
-  --bg-primary: oklch(0.944 0.013 255.5);
-  --bg-secondary: oklch(0.925 0.017 256.3);
-  --bg-card: oklch(0.962 0.011 256.7);
-  --bg-card-own: oklch(0.926 0.026 253.6);
-  --bg-inset: oklch(0.907 0.02 257.5);
-  --bg-hover: oklch(0.932 0.015 257.2);
-  --text-main: oklch(0.208 0.04 265.8);
-  --text-muted: oklch(0.446 0.037 257.3);
-  --border-color: oklch(0.711 0.035 256.8 / 0.28);
-  --accent-cyan: oklch(0.546 0.215 262.9);
-  --accent-hover: oklch(0.488 0.217 264.4);
-  --accent-starlight: oklch(0.588 0.139 242);
-  --accent-calm: oklch(0.6 0.104 184.7);
-  --accent-btn-text: oklch(1 0 0);
-  --neo-shadow-dark: oklch(0.711 0.035 256.8 / 0.42);
+  --bg-primary: oklch(0.912 0.016 254);
+  --bg-secondary: oklch(0.948 0.011 255);
+  --bg-card: oklch(0.985 0.005 256);
+  --bg-card-own: oklch(0.940 0.034 252);
+  --bg-inset: oklch(0.872 0.022 256);
+  --bg-hover: oklch(0.960 0.012 256);
+  --text-main: oklch(0.195 0.042 264);
+  --text-muted: oklch(0.415 0.038 258);
+  --border-color: oklch(0.55 0.045 256 / 0.24);
+  --accent-cyan: oklch(0.520 0.225 260);
+  --accent-hover: oklch(0.460 0.230 262);
+  --accent-starlight: oklch(0.560 0.165 242);
+  --accent-calm: oklch(0.550 0.125 184);
+  --accent-btn-text: oklch(0.99 0.004 250);
+  --neo-shadow-dark: oklch(0.640 0.042 257 / 0.36);
   --neo-shadow-light: oklch(1 0 0 / 0.96);
-  --neo-inset-dark: oklch(0.711 0.035 256.8 / 0.44);
+  --neo-inset-dark: oklch(0.620 0.044 258 / 0.42);
   --neo-inset-light: oklch(1 0 0 / 0.92);
-  --bubble-incoming-bg: linear-gradient(145deg, oklch(0.984 0.005 258.3), oklch(0.937 0.014 254.6));
-  --bubble-incoming-text: oklch(0.208 0.04 265.8);
-  --bubble-incoming-border: oklch(1 0 0 / 0.65);
+  --bubble-incoming-bg: linear-gradient(145deg, oklch(0.992 0.003 256), oklch(0.962 0.010 255));
+  --bubble-incoming-text: oklch(0.195 0.042 264);
+  --bubble-incoming-border: oklch(0.55 0.045 256 / 0.22);
   --bubble-incoming-shadow:
-    7px 7px 16px var(--neo-shadow-dark),
-    -6px -6px 14px var(--neo-shadow-light),
-    inset 1.5px 1.5px 3px oklch(1 0 0 / 0.85),
-    inset -1.5px -1.5px 3px oklch(0.711 0.035 256.8 / 0.18);
-  --bubble-outgoing-bg: linear-gradient(145deg, oklch(0.948 0.021 254.9), oklch(0.889 0.035 256.3));
-  --bubble-outgoing-text: oklch(0.208 0.04 265.8);
-  --bubble-outgoing-border: oklch(1 0 0 / 0.65);
+    6px 6px 15px var(--neo-shadow-dark),
+    -5px -5px 13px var(--neo-shadow-light),
+    inset 1.5px 1.5px 3px oklch(1 0 0 / 0.90),
+    inset -1.5px -1.5px 3px oklch(0.640 0.042 257 / 0.16);
+  --bubble-outgoing-bg: linear-gradient(145deg, oklch(0.955 0.028 252), oklch(0.908 0.046 254));
+  --bubble-outgoing-text: oklch(0.195 0.042 264);
+  --bubble-outgoing-border: oklch(0.520 0.225 260 / 0.28);
   --bubble-outgoing-shadow:
-    7px 7px 16px var(--neo-shadow-dark),
-    -6px -6px 14px var(--neo-shadow-light),
-    inset 1.5px 1.5px 3px oklch(1 0 0 / 0.80),
-    inset -1.5px -1.5px 3px oklch(0.602 0.077 258.3 / 0.20);
-  --widget-surface-bg: oklch(0.962 0.011 256.7);
-  --widget-surface-hover: oklch(0.978 0.006 255.5);
+    6px 6px 15px var(--neo-shadow-dark),
+    -5px -5px 13px var(--neo-shadow-light),
+    inset 1.5px 1.5px 3px oklch(1 0 0 / 0.85),
+    inset -1.5px -1.5px 3px oklch(0.520 0.225 260 / 0.16);
+  --widget-surface-bg: oklch(0.985 0.005 256);
+  --widget-surface-hover: oklch(0.960 0.012 256);
 }
 
 :is([data-theme="neomorphism-light"], [data-theme="neomorphism"]) body {
   background-color: var(--bg-primary);
   background-image: 
     radial-gradient(ellipse at 20% 15%, oklch(1 0 0 / 0.85) 0%, transparent 60%),
-    radial-gradient(ellipse at 80% 85%, oklch(0.901 0.027 251.7 / 0.75) 0%, transparent 70%),
-    radial-gradient(circle at 50% 50%, oklch(0.934 0.016 253.9 / 0.6) 0%, transparent 80%);
+    radial-gradient(ellipse at 80% 85%, oklch(0.880 0.028 252 / 0.72) 0%, transparent 70%),
+    radial-gradient(circle at 50% 50%, oklch(0.930 0.014 254 / 0.6) 0%, transparent 80%);
   color: var(--text-main);
+}
+
+:is([data-theme="neomorphism-light"], [data-theme="neomorphism"]) body::before {
+  background-image:
+    repeating-linear-gradient(
+      60deg,
+      oklch(0.520 0.225 260 / 0.052) 0 1px,
+      transparent 1px 48px
+    ),
+    repeating-linear-gradient(
+      120deg,
+      oklch(0.520 0.225 260 / 0.052) 0 1px,
+      transparent 1px 48px
+    );
 }
 
 /* --- Neomorphic Floating Header Mini-Bubbles --- */
@@ -2998,9 +3169,9 @@ body {
 :is([data-theme="neomorphism-light"], [data-theme="neomorphism"]) .profile-pill.active,
 :is([data-theme="neomorphism-light"], [data-theme="neomorphism"]) .profile-pill.active:hover {
   background: var(--bg-inset);
-  border-color: oklch(0.711 0.035 256.8 / 0.36);
+  border-color: oklch(0.55 0.045 256 / 0.36);
   box-shadow:
-    inset 3px 3px 7px oklch(0.653 0.039 258.9 / 0.54),
+    inset 3px 3px 7px var(--neo-inset-dark),
     inset -2px -2px 5px var(--neo-inset-light);
   transform: translateY(0);
   color: var(--accent-cyan);
@@ -3060,7 +3231,7 @@ body {
 }
 
 :is([data-theme="neomorphism-light"], [data-theme="neomorphism"]) .dropdown-divider {
-  background: oklch(0.703 0.026 79.7 / 0.25);
+  background: var(--border-color);
 }
 
 :is([data-theme="neomorphism-light"], [data-theme="neomorphism"]) .dropdown-item-btn {
@@ -3109,40 +3280,23 @@ body {
 :is([data-theme="neomorphism-light"], [data-theme="neomorphism"]) .btn-text,
 :is([data-theme="neomorphism-light"], [data-theme="neomorphism"]) #online-count,
 :is([data-theme="neomorphism-light"], [data-theme="neomorphism"]) .user-name {
-  color: oklch(0.372 0.039 257.3);
+  color: var(--text-main);
   text-shadow: none;
+}
+
+:is([data-theme="neomorphism-light"], [data-theme="neomorphism"]) .presence-pill #online-count {
+  color: var(--text-muted);
 }
 
 /* --- Neomorphic World Banner --- */
 :is([data-theme="neomorphism-light"], [data-theme="neomorphism"]) .banner-title {
-  color: oklch(0.208 0.04 265.8);
+  color: var(--text-main);
   text-shadow: 0 1px 2px oklch(1 0 0 / 0.9);
 }
 
 :is([data-theme="neomorphism-light"], [data-theme="neomorphism"]) .banner-desc {
-  color: oklch(0.446 0.037 257.3);
+  color: var(--text-muted);
   text-shadow: none;
-}
-
-:is([data-theme="neomorphism-light"], [data-theme="neomorphism"]) .banner-rules {
-  color: oklch(0.372 0.039 257.3);
-}
-
-:is([data-theme="neomorphism-light"], [data-theme="neomorphism"]) .banner-rules span {
-  background: oklch(0.935 0.012 84.6);
-  border: 1px solid oklch(1 0 0 / 0.9);
-  box-shadow: 
-    4px 4px 10px oklch(0.703 0.026 79.7 / 0.35),
-    -4px -4px 10px oklch(1 0 0 / 0.95);
-  color: oklch(0.279 0.037 260);
-}
-
-:is([data-theme="neomorphism-light"], [data-theme="neomorphism"]) .banner-rules span .neo-icon-pod {
-  background: oklch(0.905 0.016 82.8);
-  box-shadow: 
-    inset 1.5px 1.5px 3px oklch(0.703 0.026 79.7 / 0.4), 
-    inset -1.5px -1.5px 3px oklch(1 0 0 / 0.9);
-  color: oklch(0.588 0.139 242);
 }
 
 /* --- Serene Alabaster Neomorphic Chat Bubbles (Tailless) --- */
@@ -3244,12 +3398,21 @@ body {
   color: oklch(0.208 0.04 265.8);
 }
 
-/* Sunken Inset Chat Input Bubble */
+/* Elevated Composer Dock & Sunken Inset Chat Input Bubble */
+:is([data-theme="neomorphism-light"], [data-theme="neomorphism"]) .composer-dock {
+  background: var(--widget-surface-bg);
+  border: 1px solid var(--border-color);
+  box-shadow:
+    6px 6px 18px var(--neo-shadow-dark),
+    -5px -5px 15px var(--neo-shadow-light),
+    inset 1px 1px 2px oklch(1 0 0 / 0.90);
+}
+
 :is([data-theme="neomorphism-light"], [data-theme="neomorphism"]) .chat-input-bubble {
   background: var(--bg-inset);
   backdrop-filter: none;
   -webkit-backdrop-filter: none;
-  border: 1px solid oklch(0.711 0.035 256.8 / 0.32);
+  border: 1px solid oklch(0.55 0.045 256 / 0.28);
   box-shadow: 
     inset 3px 3px 7px var(--neo-inset-dark),
     inset -3px -3px 7px var(--neo-inset-light);
@@ -3260,19 +3423,19 @@ body {
   box-shadow: 
     inset 3px 3px 8px var(--neo-inset-dark),
     inset -3px -3px 8px var(--neo-inset-light),
-    0 0 0 2px oklch(0.546 0.215 262.9 / 0.14);
+    0 0 0 2.5px oklch(0.520 0.225 260 / 0.28);
 }
 
 :is([data-theme="neomorphism-light"], [data-theme="neomorphism"]) .chat-input-bubble .message-input {
-  color: oklch(0.208 0.04 265.8);
+  color: var(--text-main);
 }
 
 :is([data-theme="neomorphism-light"], [data-theme="neomorphism"]) .chat-input-bubble .message-input:empty::before {
-  color: oklch(0.554 0.041 257.4);
+  color: var(--text-muted);
 }
 
 :is([data-theme="neomorphism-light"], [data-theme="neomorphism"]) .char-counter {
-  color: oklch(0.554 0.041 257.4);
+  color: var(--text-muted);
 }
 
 /* Serene Alabaster Neomorphic Attached Send Button */
@@ -3286,84 +3449,100 @@ body {
   color: var(--accent-cyan);
 }
 
+:is([data-theme="neomorphism-light"], [data-theme="neomorphism"]) .attached-send-btn:not(:disabled):not(.countdown) {
+  background: linear-gradient(135deg, var(--accent-cyan), var(--accent-calm));
+  border-color: oklch(1 0 0 / 0.35);
+  color: var(--accent-btn-text);
+  box-shadow:
+    0 3px 10px oklch(0.520 0.225 260 / 0.32),
+    inset 1px 1px 2px oklch(1 0 0 / 0.35);
+}
+
 :is([data-theme="neomorphism-light"], [data-theme="neomorphism"]) .attached-send-btn svg,
 :is([data-theme="neomorphism-light"], [data-theme="neomorphism"]) .send-btn svg {
   fill: currentColor;
 }
 
-:is([data-theme="neomorphism-light"], [data-theme="neomorphism"]) .attached-send-btn .send-btn-label {
-  color: var(--accent-cyan);
+:is([data-theme="neomorphism-light"], [data-theme="neomorphism"]) .attached-send-btn:not(:disabled):not(.countdown) .send-btn-label {
+  color: var(--accent-btn-text);
 }
 
-:is([data-theme="neomorphism-light"], [data-theme="neomorphism"]) .attached-send-btn:hover:not(:disabled),
-:is([data-theme="neomorphism-light"], [data-theme="neomorphism"]) .send-btn:hover:not(:disabled) {
-  background: oklch(0.962 0.01 87.5);
-  border-color: oklch(1 0 0 / 1);
+:is([data-theme="neomorphism-light"], [data-theme="neomorphism"]) .attached-send-btn:hover:not(:disabled):not(.countdown),
+:is([data-theme="neomorphism-light"], [data-theme="neomorphism"]) .send-btn:hover:not(:disabled):not(.countdown) {
+  background: linear-gradient(135deg, var(--accent-hover), var(--accent-calm));
+  border-color: oklch(1 0 0 / 0.45);
   box-shadow: 
-    4px 4px 10px oklch(0.703 0.026 79.7 / 0.48),
-    -4px -4px 10px oklch(1 0 0 / 1);
+    0 4px 14px oklch(0.520 0.225 260 / 0.42),
+    inset 1px 1px 2px oklch(1 0 0 / 0.45);
 }
 
-:is([data-theme="neomorphism-light"], [data-theme="neomorphism"]) .attached-send-btn:hover:not(:disabled) svg,
-:is([data-theme="neomorphism-light"], [data-theme="neomorphism"]) .send-btn:hover:not(:disabled) svg {
-  fill: oklch(0.208 0.04 265.8);
+:is([data-theme="neomorphism-light"], [data-theme="neomorphism"]) .attached-send-btn:hover:not(:disabled):not(.countdown) svg,
+:is([data-theme="neomorphism-light"], [data-theme="neomorphism"]) .send-btn:hover:not(:disabled):not(.countdown) svg {
+  fill: currentColor;
 }
 
-:is([data-theme="neomorphism-light"], [data-theme="neomorphism"]) .attached-send-btn.swipe-hint {
-  background: oklch(0.962 0.01 87.5);
-  border-color: oklch(1 0 0 / 1);
+:is([data-theme="neomorphism-light"], [data-theme="neomorphism"]) .attached-send-btn.swipe-hint:not(:disabled):not(.countdown) {
+  background: linear-gradient(135deg, var(--accent-cyan), var(--accent-calm));
+  color: var(--accent-btn-text);
+  border-color: oklch(1 0 0 / 0.45);
   box-shadow: 
-    4px 4px 12px oklch(0.703 0.026 79.7 / 0.5),
-    -4px -4px 12px oklch(1 0 0 / 1);
+    0 4px 14px oklch(0.520 0.225 260 / 0.40),
+    inset 1px 1px 2px oklch(1 0 0 / 0.40);
 }
 
-:is([data-theme="neomorphism-light"], [data-theme="neomorphism"]) .attached-send-btn.is-dragging {
-  background: oklch(0.962 0.01 87.5);
+:is([data-theme="neomorphism-light"], [data-theme="neomorphism"]) .attached-send-btn.is-dragging:not(:disabled):not(.countdown) {
+  background: linear-gradient(135deg, var(--accent-hover), var(--accent-calm));
   box-shadow: 
-    5px 5px 14px oklch(0.703 0.026 79.7 / 0.52),
-    -5px -5px 14px oklch(1 0 0 / 1);
+    0 5px 16px oklch(0.520 0.225 260 / 0.48),
+    inset 1px 1px 2px oklch(1 0 0 / 0.42);
 }
 
 :is([data-theme="neomorphism-light"], [data-theme="neomorphism"]) .attached-send-btn:active:not(:disabled),
 :is([data-theme="neomorphism-light"], [data-theme="neomorphism"]) .send-btn:active:not(:disabled) {
-  background: oklch(0.908 0.015 84.6);
   box-shadow: 
-    inset 2px 2px 5px oklch(0.703 0.026 79.7 / 0.45),
-    inset -2px -2px 5px oklch(1 0 0 / 0.9);
+    inset 2px 2px 5px oklch(0.195 0.042 264 / 0.28),
+    inset -2px -2px 5px oklch(1 0 0 / 0.45);
 }
 
 :is([data-theme="neomorphism-light"], [data-theme="neomorphism"]) .attached-send-btn:disabled,
 :is([data-theme="neomorphism-light"], [data-theme="neomorphism"]) .attached-send-btn.countdown,
 :is([data-theme="neomorphism-light"], [data-theme="neomorphism"]) .send-btn:disabled,
 :is([data-theme="neomorphism-light"], [data-theme="neomorphism"]) .send-btn.countdown {
-  background: oklch(0.899 0.015 84.6);
-  border-color: oklch(0.703 0.026 79.7 / 0.25);
-  color: oklch(0.62 0.017 77);
+  background: var(--bg-card);
+  border-color: var(--border-color);
+  color: var(--text-muted);
+  opacity: 0.85;
   box-shadow: 
-    inset 1px 1px 3px oklch(0.703 0.026 79.7 / 0.3),
-    inset -1px -1px 3px oklch(1 0 0 / 0.7);
+    inset 1.5px 1.5px 3px var(--neo-inset-dark),
+    inset -1.5px -1.5px 3px var(--neo-inset-light);
+}
+
+:is([data-theme="neomorphism-light"], [data-theme="neomorphism"]) .attached-send-btn.countdown,
+:is([data-theme="neomorphism-light"], [data-theme="neomorphism"]) .send-btn.countdown {
+  color: var(--text-main);
+  opacity: 0.92;
 }
 
 /* Neomorphic Swipe Demo Graphic in Modal */
 :is([data-theme="neomorphism-light"], [data-theme="neomorphism"]) .swipe-demo-graphic {
-  background: oklch(0.905 0.016 82.8);
-  border: 1px solid oklch(0.703 0.026 79.7 / 0.3);
+  background: var(--bg-inset);
+  border: 1px solid var(--border-color);
   box-shadow: 
-    inset 2px 2px 5px oklch(0.703 0.026 79.7 / 0.35),
-    inset -2px -2px 5px oklch(1 0 0 / 0.9);
+    inset 2px 2px 5px var(--neo-inset-dark),
+    inset -2px -2px 5px var(--neo-inset-light);
 }
 
 :is([data-theme="neomorphism-light"], [data-theme="neomorphism"]) .demo-thumb {
-  background: oklch(0.935 0.012 84.6);
-  color: oklch(0.372 0.039 257.3);
-  border: 1px solid oklch(1 0 0 / 0.95);
+  background: var(--bg-card);
+  color: var(--accent-cyan);
+  border: 1px solid var(--border-color);
   box-shadow: 
-    2px 2px 6px oklch(0.703 0.026 79.7 / 0.4),
-    -2px -2px 6px oklch(1 0 0 / 1);
+    2px 2px 6px var(--neo-shadow-dark),
+    -2px -2px 6px var(--neo-shadow-light);
 }
 
 :is([data-theme="neomorphism-light"], [data-theme="neomorphism"]) .demo-arrow-trail {
-  color: oklch(0.588 0.139 242);
+  color: var(--accent-cyan);
   font-weight: 700;
 }
 
@@ -3506,11 +3685,21 @@ body {
 
 :is([data-theme="neomorphism-light"], [data-theme="neomorphism"]) .toast {
   background: var(--bg-card);
-  color: oklch(0.208 0.04 265.8);
+  color: var(--text-main);
   border: 1px solid oklch(1 0 0 / 0.92);
   box-shadow: 
     6px 6px 18px var(--neo-shadow-dark),
     -6px -6px 18px var(--neo-shadow-light);
+}
+
+:is([data-theme="neomorphism-light"], [data-theme="neomorphism"]) .toast.error {
+  border-color: oklch(0.637 0.208 25.3);
+  background: oklch(0.955 0.025 22.2);
+}
+
+:is([data-theme="neomorphism-light"], [data-theme="neomorphism"]) .toast.warning {
+  border-color: oklch(0.769 0.165 70.1);
+  background: oklch(0.960 0.030 82);
 }
 
 :is([data-theme="neomorphism-light"], [data-theme="neomorphism"]) .toast-icon {
@@ -3700,7 +3889,7 @@ body {
 .widget-swatch.selected {
   border-color: var(--accent-cyan);
   transform: scale(1.12);
-  box-shadow: 0 0 0 2px rgba(56, 189, 248, 0.25);
+  box-shadow: 0 0 0 2px oklch(0.754 0.139 232.7 / 0.25);
 }
 
 .widget-dual-preview {
@@ -4204,7 +4393,7 @@ body {
   background: var(--bg-card);
   border-color: var(--accent-cyan);
   transform: scale(1.12);
-  box-shadow: 0 0 0 2px rgba(56, 189, 248, 0.25), 3px 3px 8px var(--neo-shadow-dark);
+  box-shadow: 0 0 0 2px oklch(0.754 0.139 232.7 / 0.25), 3px 3px 8px var(--neo-shadow-dark);
 }
 
 .avatar-glyph {
@@ -4435,10 +4624,10 @@ body {
 .btn-danger-neo {
   flex: 1.4;
   height: 44px;
-  border: 1px solid rgba(248, 113, 113, 0.35);
+  border: 1px solid oklch(0.711 0.166 22.2 / 0.35);
   border-radius: 10px;
-  background: #dc2626;
-  color: #ffffff;
+  background: oklch(0.577 0.215 27.3);
+  color: oklch(1 0 0);
   font-weight: 700;
   font-size: 0.9rem;
   cursor: pointer;
@@ -4447,7 +4636,7 @@ body {
 }
 
 .btn-danger-neo:hover {
-  background: #b91c1c;
+  background: oklch(0.505 0.190 27.5);
   transform: translateY(-1px);
 }
 
@@ -5535,6 +5724,47 @@ html[data-streak-style="flame"] .orbit-flame-ring {
       radial-gradient(circle at 50% 50%, rgba(30, 41, 59, 0.5) 0%, transparent 80%);
   }
 
+  body::before {
+    background-image:
+      repeating-linear-gradient(
+        60deg,
+        rgba(56, 189, 248, 0.05) 0 1px,
+        transparent 1px 48px
+      ),
+      repeating-linear-gradient(
+        120deg,
+        rgba(56, 189, 248, 0.05) 0 1px,
+        transparent 1px 48px
+      );
+    -webkit-mask-image: radial-gradient(ellipse at 50% 45%, rgba(0, 0, 0, 0.92) 30%, rgba(0, 0, 0, 0.35) 85%, transparent 100%);
+    mask-image: radial-gradient(ellipse at 50% 45%, rgba(0, 0, 0, 0.92) 30%, rgba(0, 0, 0, 0.35) 85%, transparent 100%);
+  }
+
+  .hero-globe-orbit {
+    border-color: rgba(56, 189, 248, 0.28);
+    background: radial-gradient(circle, rgba(56, 189, 248, 0.09) 0%, transparent 72%);
+  }
+
+  .hero-globe-orbit::before {
+    border-color: rgba(45, 212, 191, 0.38);
+  }
+
+  .hero-globe-orbit::after {
+    border-color: rgba(56, 189, 248, 0.16);
+  }
+
+  .attached-send-btn:not(:disabled):not(.countdown) {
+    border-color: rgba(255, 255, 255, 0.22);
+    box-shadow: 0 3px 12px rgba(56, 189, 248, 0.36), inset 1px 1px 2px rgba(255, 255, 255, 0.35);
+  }
+
+  .chat-input-bubble:focus-within {
+    box-shadow:
+      inset 4px 4px 10px var(--neo-inset-dark),
+      inset -3px -3px 8px rgba(56, 189, 248, 0.16),
+      0 0 0 2px rgba(56, 189, 248, 0.36);
+  }
+
   .profile-pill:active,
   .profile-pill.active,
   .profile-pill.active:hover {
@@ -5589,6 +5819,46 @@ html[data-streak-style="flame"] .orbit-flame-ring {
       radial-gradient(ellipse at 80% 85%, rgba(210, 224, 240, 0.75) 0%, transparent 70%),
       radial-gradient(circle at 50% 50%, rgba(226, 234, 244, 0.6) 0%, transparent 80%);
     color: var(--text-main);
+  }
+
+  :is([data-theme="neomorphism-light"], [data-theme="neomorphism"]) body::before {
+    background-image:
+      repeating-linear-gradient(
+        60deg,
+        rgba(37, 99, 235, 0.052) 0 1px,
+        transparent 1px 48px
+      ),
+      repeating-linear-gradient(
+        120deg,
+        rgba(37, 99, 235, 0.052) 0 1px,
+        transparent 1px 48px
+      );
+  }
+
+  :is([data-theme="neomorphism-light"], [data-theme="neomorphism"]) .hero-globe-orbit {
+    border-color: rgba(37, 99, 235, 0.26);
+    background: radial-gradient(circle, rgba(37, 99, 235, 0.08) 0%, transparent 72%);
+  }
+
+  :is([data-theme="neomorphism-light"], [data-theme="neomorphism"]) .hero-globe-orbit::before {
+    border-color: rgba(13, 148, 136, 0.34);
+  }
+
+  :is([data-theme="neomorphism-light"], [data-theme="neomorphism"]) .hero-globe-orbit::after {
+    border-color: rgba(37, 99, 235, 0.14);
+  }
+
+  :is([data-theme="neomorphism-light"], [data-theme="neomorphism"]) .composer-dock {
+    box-shadow: 6px 6px 18px var(--neo-shadow-dark), -5px -5px 15px var(--neo-shadow-light), inset 1px 1px 2px rgba(255, 255, 255, 0.90);
+  }
+
+  :is([data-theme="neomorphism-light"], [data-theme="neomorphism"]) .attached-send-btn:not(:disabled):not(.countdown) {
+    border-color: rgba(255, 255, 255, 0.35);
+    box-shadow: 0 3px 10px rgba(37, 99, 235, 0.32), inset 1px 1px 2px rgba(255, 255, 255, 0.35);
+  }
+
+  :is([data-theme="neomorphism-light"], [data-theme="neomorphism"]) .chat-input-bubble:focus-within {
+    box-shadow: inset 3px 3px 8px var(--neo-inset-dark), inset -3px -3px 8px var(--neo-inset-light), 0 0 0 2.5px rgba(37, 99, 235, 0.28);
   }
 
   :is([data-theme="neomorphism-light"], [data-theme="neomorphism"]) .glass-pill {

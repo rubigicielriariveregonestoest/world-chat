@@ -580,7 +580,7 @@
   const NOUNS = ['Pulsar', 'Voyager', 'Comet', 'Falcon', 'Orion', 'Nomad', 'Spark', 'Phoenix', 'Star', 'Specter', 'Drifter', 'Echo'];
 
   const DISTINGUISHED_USER_ICONS = ['🌟', '🚀', '🌙', '☀️', '🪐', '🔥', '⚡', '🧭', '🦋', '🦊', '🐬', '💎'];
-  const CLIENT_APP_VERSION = '1.9.12';
+  const CLIENT_APP_VERSION = '1.9.13';
 
   function formatUpdateLabel(version) {
     const clean = String(version || '').trim().replace(/^v/i, '');
@@ -588,6 +588,18 @@
   }
 
   const DEFAULT_RELEASE_HISTORY = [
+    {
+      version: '1.9.13',
+      label: formatUpdateLabel('1.9.13'),
+      updateNumber: 22,
+      commit: 'latest',
+      title: 'Geometric Isometric Grid, Perceptual OKLCH Contrast & Constellation Canvas',
+      highlights: [
+        'Rebuilt the celestial starfield on a deterministic staggered hexagonal/triangular lattice with subtle 60°/120° constellation edges, harmonic wave twinkling, isometric meteor lanes, and full OKLCH/sRGB canvas color parity',
+        'Recalibrated Midnight Obsidian Dark and Crisp Alabaster Light OKLCH tokens with wider luminance separation, a subtle 60°/120° isometric backdrop grid, and stronger Color Widget figure-ground stepping',
+        'Unified 44px header pills, framed the Hero Stage with a 3-column grid and orbital globe rings, and elevated the unified composer dock and Send CTA'
+      ]
+    },
     {
       version: '1.9.12',
       label: formatUpdateLabel('1.9.12'),
@@ -1944,10 +1956,13 @@
   }
 
   function computeContrastText(hex) {
-    if (!isValidHexColor(hex)) return formatOklch(0.9683, 0.0069, 247.9);
-    return isPerceptualLightColor(hex)
-      ? formatOklch(0.2077, 0.0398, 265.75)
-      : formatOklch(0.9842, 0.0034, 247.86);
+    if (!isValidHexColor(hex)) return formatOklch(0.99, 0.004, 250);
+    const lum = getHexLuminance(hex);
+    const darkContrast = (lum + 0.05) / (0.0086 + 0.05);
+    const lightContrast = (0.974 + 0.05) / (lum + 0.05);
+    return (darkContrast >= lightContrast || isPerceptualLightColor(hex))
+      ? formatOklch(0.16, 0.035, 262)
+      : formatOklch(0.99, 0.004, 250);
   }
 
   function computeBubbleTone(hex) {
@@ -1996,6 +2011,34 @@
     };
   }
 
+  function stepSurfaceFromBackdrop(targetL, backdropL, isDarkCanvas, isLightTarget) {
+    if (isDarkCanvas) {
+      if (isLightTarget) {
+        return Math.max(0.74, targetL);
+      }
+      return Math.min(0.50, Math.max(targetL, backdropL + 0.072));
+    }
+    if (!isLightTarget) {
+      return Math.min(0.46, targetL);
+    }
+    if (backdropL <= 0.925) {
+      return Math.min(0.988, Math.max(targetL, backdropL + 0.060));
+    }
+    if ((0.990 - backdropL) >= 0.045 && targetL >= backdropL) {
+      return Math.min(0.990, Math.max(targetL, backdropL + 0.048));
+    }
+    return Math.max(0.82, Math.min(targetL, backdropL - 0.062));
+  }
+
+  function stepHoverLightness(surfaceL) {
+    if (surfaceL < 0.60) {
+      return Math.min(0.56, surfaceL + 0.040);
+    }
+    return surfaceL > 0.945
+      ? Math.max(0.80, surfaceL - 0.036)
+      : Math.min(0.992, surfaceL + 0.036);
+  }
+
   function applyWidgetColors(colorsObj = getActiveWidgetColors(), themeOverride = state.theme) {
     const root = document.documentElement;
     const isLight = getThemeKey(themeOverride) === 'neomorphism-light';
@@ -2017,30 +2060,53 @@
     root.style.setProperty('--bubble-incoming-quote-snippet', incomingMeta.quoteSnippet);
     root.style.setProperty('--bubble-outgoing-quote-snippet', outgoingMeta.quoteSnippet);
 
-    // Surrounding canvas backdrop & global neomorphic shadow harmonization
-    if (isValidHexColor(colors.backdrop)) {
-      const isDarkBackdrop = !isPerceptualLightColor(colors.backdrop);
-      root.style.setProperty('--bg-primary', adjustHexOklch(colors.backdrop));
-      root.style.setProperty('--bg-secondary', adjustHexOklch(colors.backdrop, { dL: isDarkBackdrop ? -0.025 : -0.032 }));
+    const hasCustomBackdrop = isValidHexColor(colors.backdrop);
+    const backdropOklch = hasCustomBackdrop ? hexToOklch(colors.backdrop) : null;
+    const isDarkCanvas = hasCustomBackdrop ? !isPerceptualLightColor(colors.backdrop) : !isLight;
+    const effectiveBackdropL = hasCustomBackdrop ? backdropOklch.L : (isLight ? 0.912 : 0.175);
+
+    // Surrounding canvas backdrop & perceptual figure-ground stepping (--bg-secondary, --bg-card, --bg-inset)
+    if (hasCustomBackdrop) {
+      const secondaryL = isDarkCanvas
+        ? Math.min(0.42, Math.max(backdropOklch.L + 0.042, 0.16))
+        : (backdropOklch.L <= 0.945
+          ? Math.min(0.985, backdropOklch.L + 0.040)
+          : Math.max(0.84, backdropOklch.L - 0.044));
+      const cardL = stepSurfaceFromBackdrop(
+        isDarkCanvas ? backdropOklch.L + 0.080 : backdropOklch.L + 0.060,
+        backdropOklch.L,
+        isDarkCanvas,
+        !isDarkCanvas
+      );
+      const insetL = isDarkCanvas
+        ? Math.max(0.08, backdropOklch.L - 0.042)
+        : Math.max(0.78, backdropOklch.L - 0.046);
+
+      root.style.setProperty('--bg-primary', formatOklch(backdropOklch.L, backdropOklch.C, backdropOklch.H));
+      root.style.setProperty('--bg-secondary', formatOklch(secondaryL, backdropOklch.C * 1.05, backdropOklch.H));
+      root.style.setProperty('--bg-card', formatOklch(cardL, backdropOklch.C * 1.04, backdropOklch.H));
+      root.style.setProperty('--bg-inset', formatOklch(insetL, backdropOklch.C * 0.92, backdropOklch.H));
       root.style.setProperty(
         '--neo-shadow-dark',
-        adjustHexOklch(colors.backdrop, { lScale: 0.48, cScale: 0.85, alpha: isDarkBackdrop ? 0.78 : 0.44 })
+        adjustHexOklch(colors.backdrop, { lScale: 0.48, cScale: 0.85, alpha: isDarkCanvas ? 0.78 : 0.44 })
       );
       root.style.setProperty(
         '--neo-shadow-light',
-        adjustHexOklch(colors.backdrop, { dL: isDarkBackdrop ? 0.18 : 0.20, cScale: isDarkBackdrop ? 0.75 : 0.45, alpha: isDarkBackdrop ? 0.10 : 0.92 })
+        adjustHexOklch(colors.backdrop, { dL: isDarkCanvas ? 0.18 : 0.20, cScale: isDarkCanvas ? 0.75 : 0.45, alpha: isDarkCanvas ? 0.10 : 0.92 })
       );
       root.style.setProperty(
         '--neo-inset-dark',
-        adjustHexOklch(colors.backdrop, { lScale: 0.42, cScale: 0.85, alpha: isDarkBackdrop ? 0.84 : 0.46 })
+        adjustHexOklch(colors.backdrop, { lScale: 0.42, cScale: 0.85, alpha: isDarkCanvas ? 0.84 : 0.46 })
       );
       root.style.setProperty(
         '--neo-inset-light',
-        adjustHexOklch(colors.backdrop, { dL: isDarkBackdrop ? 0.18 : 0.20, cScale: isDarkBackdrop ? 0.75 : 0.45, alpha: isDarkBackdrop ? 0.08 : 0.90 })
+        adjustHexOklch(colors.backdrop, { dL: isDarkCanvas ? 0.18 : 0.20, cScale: isDarkCanvas ? 0.75 : 0.45, alpha: isDarkCanvas ? 0.08 : 0.90 })
       );
     } else {
       root.style.removeProperty('--bg-primary');
       root.style.removeProperty('--bg-secondary');
+      root.style.removeProperty('--bg-card');
+      root.style.removeProperty('--bg-inset');
       root.style.removeProperty('--neo-shadow-dark');
       root.style.removeProperty('--neo-shadow-light');
       root.style.removeProperty('--neo-inset-dark');
@@ -2084,8 +2150,22 @@
     }
 
     if (isValidHexColor(colors.surface)) {
-      root.style.setProperty('--widget-surface-bg', adjustHexOklch(colors.surface));
-      root.style.setProperty('--widget-surface-hover', adjustHexOklch(colors.surface, { dL: isLight ? 0.03 : 0.038, cScale: 0.96 }));
+      const surfOklch = hexToOklch(colors.surface);
+      const isLightSurf = isPerceptualLightColor(colors.surface);
+      const surfaceL = stepSurfaceFromBackdrop(surfOklch.L, effectiveBackdropL, isDarkCanvas, isLightSurf);
+      const hoverL = stepHoverLightness(surfaceL);
+      root.style.setProperty('--widget-surface-bg', formatOklch(surfaceL, surfOklch.C, surfOklch.H));
+      root.style.setProperty('--widget-surface-hover', formatOklch(hoverL, surfOklch.C * 0.96, surfOklch.H));
+    } else if (hasCustomBackdrop) {
+      const derivedSurfaceL = stepSurfaceFromBackdrop(
+        isDarkCanvas ? backdropOklch.L + 0.080 : backdropOklch.L + 0.060,
+        backdropOklch.L,
+        isDarkCanvas,
+        !isDarkCanvas
+      );
+      const hoverL = stepHoverLightness(derivedSurfaceL);
+      root.style.setProperty('--widget-surface-bg', formatOklch(derivedSurfaceL, backdropOklch.C * 1.04, backdropOklch.H));
+      root.style.setProperty('--widget-surface-hover', formatOklch(hoverL, backdropOklch.C * 0.98, backdropOklch.H));
     } else {
       root.style.removeProperty('--widget-surface-bg');
       root.style.removeProperty('--widget-surface-hover');
