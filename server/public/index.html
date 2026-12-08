@@ -9,10 +9,10 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-  <meta name="worldchat-version" content="1.9.10">
+  <meta name="worldchat-version" content="1.9.13">
   <title>World Chat — Global Live Chat</title>
   <link rel="icon" type="image/svg+xml" href="favicon.svg">
-  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="style.css?v=1.9.13">
   <!-- Google Fonts: Inter & Noto Color Emoji -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -205,7 +205,7 @@
                   </svg>
                 </span>
                 <span class="dropdown-item-label">App Updates</span>
-                <span class="dropdown-item-badge on" id="dropdown-version-badge">Update 1.9.10</span>
+                <span class="dropdown-item-badge on" id="dropdown-version-badge">Update 1.9.13</span>
               </button>
             </div>
           </div>
@@ -217,13 +217,15 @@
     <main id="chat-viewport" class="chat-viewport">
       <!-- Welcome Banner -->
       <div class="world-banner">
-        <div class="globe-container banner-globe">
-          <div class="globe-tilt">
-            <div class="globe-sphere">
-              <div class="globe-map"></div>
-              <div class="globe-umbra"></div>
-              <div class="globe-sun-reflection"></div>
-              <div class="globe-atmosphere"></div>
+        <div class="hero-globe-orbit">
+          <div class="globe-container banner-globe">
+            <div class="globe-tilt">
+              <div class="globe-sphere">
+                <div class="globe-map"></div>
+                <div class="globe-umbra"></div>
+                <div class="globe-sun-reflection"></div>
+                <div class="globe-atmosphere"></div>
+              </div>
             </div>
           </div>
         </div>
@@ -320,7 +322,8 @@
 
     <!-- Bottom Detached Floating Input Area -->
     <footer class="app-footer">
-      <form id="chat-form" class="chat-form">
+      <div class="composer-dock">
+        <form id="chat-form" class="chat-form">
         <!-- Hidden File Input -->
         <input type="file" id="file-input" accept="image/*,.heic,.heif,.avif,.bmp,.tiff,.tif,.jfif,.ico,.svg,.webp,.png,.jpg,.jpeg,.gif" style="display: none;">
 
@@ -419,6 +422,7 @@
           <div id="char-counter" class="char-counter">0 / 350</div>
         </div>
       </form>
+      </div>
     </footer>
   </div>
 
@@ -485,7 +489,7 @@
             </svg>
           </span>
           <span>App Updates</span>
-          <span id="update-version-badge" class="update-version-pill">Update 1.9.10</span>
+          <span id="update-version-badge" class="update-version-pill">Update 1.9.13</span>
         </h3>
         <button type="button" id="close-update-notice" class="close-btn" title="Close">
           <svg class="neo-icon" viewBox="0 0 24 24" width="14" height="14" fill="currentColor">
@@ -495,7 +499,7 @@
       </div>
       <div class="modal-body">
         <p id="update-notice-subtitle" class="update-notice-subtitle">
-          World Chat Update 1.9.10 is ready! Review Latest Highlights below or click Update to apply.
+          World Chat Update 1.9.13 is ready! Review Latest Highlights below or click Update to apply.
         </p>
         <div class="update-highlights-card">
           <div class="update-highlights-heading">Latest Highlights</div>
@@ -758,8 +762,8 @@
   <!-- Load Socket.IO Client from Server -->
   <script src="/socket.io/socket.io.js"></script>
   <!-- Celestial Universe Engine (Shooting Stars & Meteor Showers) -->
-  <script src="celestial.js"></script>
+  <script src="celestial.js?v=1.9.13"></script>
   <!-- Main Application Script -->
-  <script src="app.js"></script>
+  <script src="app.js?v=1.9.13"></script>
 </body>
 </html>

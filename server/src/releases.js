@@ -1,7 +1,7 @@
 /*
  * Centralized Release Manifest & Semantic Versioning Registry
  * Traces the full patch progression chronologically from world_chat_plan.md
- * ("Update 1.0.0") to the present ("Update 1.9.10"), keeping /api/version,
+ * ("Update 1.0.0") to the present ("Update 1.9.13"), keeping /api/version,
  * Socket.IO popups, and Settings -> App Updates history cleanly synchronized.
  */
 const pkg = require('../package.json');
@@ -13,8 +13,43 @@ function formatUpdateLabel(version) {
   return SEMVER_REGEX.test(clean) ? `Update ${clean}` : `Update 1.0.0`;
 }
 
-// Chronological newest-first changelog tracing every milestone from initial launch (1.0.0) to present (1.9.10)
+// Chronological newest-first changelog tracing every milestone from initial launch (1.0.0) to present (1.9.13)
 const RELEASE_HISTORY = [
+  {
+    version: '1.9.13',
+    label: formatUpdateLabel('1.9.13'),
+    updateNumber: 22,
+    commit: 'latest',
+    title: 'Geometric Isometric Grid, Perceptual OKLCH Contrast & Constellation Canvas',
+    highlights: [
+      'Rebuilt the celestial starfield on a deterministic staggered hexagonal/triangular lattice with subtle 60°/120° constellation edges, harmonic wave twinkling, isometric meteor lanes, and full OKLCH/sRGB canvas color parity',
+      'Recalibrated Midnight Obsidian Dark and Crisp Alabaster Light OKLCH tokens with wider luminance separation, a subtle 60°/120° isometric backdrop grid, and stronger Color Widget figure-ground stepping',
+      'Unified 44px header pills, framed the Hero Stage with a 3-column grid and orbital globe rings, and elevated the unified composer dock and Send CTA'
+    ]
+  },
+  {
+    version: '1.9.12',
+    label: formatUpdateLabel('1.9.12'),
+    updateNumber: 21,
+    commit: 'latest',
+    title: 'Cache-Busted Asset Delivery, Render PR Previews & OKLCH Fallbacks',
+    highlights: [
+      'Added ?v=1.9.12 asset cache-busting, Cache-Control: no-cache HTML/CSS/JS revalidation, and _v version-queried update reloads so returning visitors always receive the latest build',
+      'Enabled automatic Render Pull Request previews in render.yaml so feature branches test cleanly in isolation without affecting main',
+      'Added @supports not (color: oklch(...)) CSS theme fallbacks and JS oklchToSrgb255 rgb/rgba conversion for older browsers and WebViews'
+    ]
+  },
+  {
+    version: '1.9.11',
+    label: formatUpdateLabel('1.9.11'),
+    updateNumber: 20,
+    commit: 'latest',
+    title: 'Perceptual OKLCH Color System & Contrast Engine',
+    highlights: [
+      'Migrated Midnight Dark, Serene Light, Message Card Moods, and Streak hierarchies on feat/oklch-colors to perceptually uniform OKLCH color tokens',
+      'Added a pure sRGB <-> OKLCH color & luminance engine for Color Widgets, neomorphic bubble domes, contrast text, and hue-locked 15m+ name flames while preserving hex picker and Socket.IO compatibility'
+    ]
+  },
   {
     version: '1.9.10',
     label: formatUpdateLabel('1.9.10'),
